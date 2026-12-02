@@ -1269,9 +1269,18 @@ const CSS = `
 .btn-row>.btn-ui{width:100%}
 @media(min-width:640px){.btn-row{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:fit-content;max-width:100%}}
 .btn-col{display:grid;gap:12px;max-width:520px}.btn-col>.btn-ui{width:100%}
-.hero-facts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0;padding:14px 18px;border-radius:22px;max-width:460px}
-.hero-facts>div{min-width:0;padding-right:12px}
-.hero-facts>div+div{padding:0 0 0 16px;border-left:1px solid var(--line)}
+.hero-facts{display:grid;grid-template-columns:1fr;gap:12px;margin:0;padding:14px 18px;border-radius:22px;max-width:480px}
+.hero-facts>div{min-width:0}
+.hero-facts>div+div{padding-top:12px;border-top:1px solid var(--line)}
+@media(min-width:440px){.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}.hero-facts>div{padding-right:12px}.hero-facts>div+div{padding:0 0 0 16px;border-top:0;border-left:1px solid var(--line)}}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:28px}
+.hero-side{display:none}
+@media(min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;align-items:center}.hero-side{display:block}}
+.pkg-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:860px){.pkg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.wiz-shell{display:grid;grid-template-columns:1fr;gap:28px}
+.wiz-aside{display:none}
+@media(min-width:960px){.wiz-shell.with-aside{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:start;gap:32px}.wiz-aside{display:block;position:sticky;top:88px}}
 .hero-facts dt{font-size:13px;line-height:1.3;color:var(--mute)}
 .hero-facts dd{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;font:500 20px/1.2 var(--f-serif),'Fraunces',Georgia,serif;color:var(--ink);white-space:normal}
 .hero-facts .dot{flex:none}
@@ -1330,6 +1339,7 @@ export default function App() {
   // monta. Ler o localStorage já no início deixava o HTML do servidor escuro e o React não corrigia.
   const [lang, setLang] = useState<Lang>('pt');
   const [theme, setTheme] = useState<Theme>('light');
+  const [discreet, setDiscreet] = useState(false);
   const [prefsReady, setPrefsReady] = useState(false);
   useEffect(() => {
     const l = store.get('thaly_lang');
@@ -1915,7 +1925,7 @@ export default function App() {
       <a href="#main" className="skip">{t('skip')}</a>
 
       <header className="sticky top-0" style={{ zIndex: 50, background: 'color-mix(in srgb,var(--bg) 90%,transparent)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--line)', paddingTop: 'env(safe-area-inset-top)' }}>
-        <div className="max-w-3xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+        <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
           <Button onClick={() => { vibrate(10); setProfileOpen(true); }} aria-label={t('openProfile')} aria-haspopup="dialog" className="btn-ui btn-ghost min-w-0 gap-3">
             <Avatar className="w-11 h-11 rounded-full" alt="" />
             <span className="serif brand whitespace-nowrap" style={{ fontSize: 17 }}>Relaxar hoje</span>
@@ -1926,6 +1936,18 @@ export default function App() {
                 <button key={l} type="button" aria-pressed={lang === l} aria-label={LANG_NAME[l]} onClick={() => { vibrate(10); setLang(l); }}>{l.toUpperCase()}</button>
               ))}
             </div>
+            {phase === 'site' && (
+              <Button
+                onClick={() => { vibrate(10); setDiscreet((d) => !d); }}
+                aria-pressed={discreet}
+                aria-label={lang === 'en' ? 'Discreet mode' : lang === 'es' ? 'Modo discreto' : 'Modo discreto'}
+                title={lang === 'en' ? 'Discreet mode' : 'Modo discreto'}
+                className="btn-ui btn-g btn-icon"
+                style={discreet ? { borderColor: 'var(--ok)', color: 'var(--ok)' } : undefined}
+              >
+                <Icon name="shield" size={18} />
+              </Button>
+            )}
             <Button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? t('srLight') : t('srDark')} title={t('theme')} className="btn-ui btn-g btn-icon">
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} />
             </Button>
@@ -1933,7 +1955,7 @@ export default function App() {
         </div>
       </header>
 
-      <main id="main" className="max-w-3xl mx-auto px-5">
+      <main id="main" className="max-w-5xl mx-auto px-5">
         {phase === 'welcome' && (
           <section className="max-w-xl mx-auto flex flex-col justify-center py-10" style={{ minHeight: '84vh' }} aria-labelledby="wt">
             <div className="relative mb-9 rise" style={{ width: 104, height: 104 }}>
@@ -1950,27 +1972,61 @@ export default function App() {
         )}
 
         {phase === 'site' && (<>
-          <section className="relative pt-12 pb-14 flex flex-col justify-center" style={{ minHeight: 'calc(100svh - 76px)' }}>
+          <section className="relative pt-10 pb-14 flex flex-col justify-center" style={{ minHeight: 'calc(100svh - 76px)' }}>
             <div className="glow" aria-hidden="true" />
-            <div className="relative">
-              <Reveal>
-                <p className="greet serif" aria-live="polite">{saudacao || '\u00A0'}</p>
-                <p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p>
-              </Reveal>
-              <Title as="h1" className="mb-4" style={{ fontSize: 'clamp(44px,11.5vw,84px)' }}>{t('h1')}</Title>
-              <Reveal delay={250}><p className="text-lg leading-relaxed mb-8 max-w-md c-mute">{isReturning ? t('smartSub') : t('sub')}</p></Reveal>
-              <Reveal delay={380}>
-                <div className="btn-row mb-6">
-                  <Button onClick={goBook} className="btn-ui btn-p btn-lg">{t('cta')}</Button>
-                  <Button onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ block: 'start' })} className="btn-ui btn-g btn-lg"><Icon name="star" size={18} /> {t('seeReviews')}</Button>
+            <div className="relative hero-grid">
+              <div>
+                <Reveal>
+                  <p className="greet serif" aria-live="polite">{saudacao || '\u00A0'}</p>
+                  <p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p>
+                </Reveal>
+                <Title as="h1" className="mb-4" style={{ fontSize: 'clamp(40px,9.5vw,74px)' }}>{discreet ? (lang === 'en' ? 'Therapeutic\nmassage in SP' : lang === 'es' ? 'Masaje\nterapéutico en SP' : 'Massagem\nterapêutica em SP') : t('h1')}</Title>
+                <Reveal delay={250}><p className="text-lg leading-relaxed mb-8 max-w-md c-mute">{discreet ? (lang === 'en' ? 'Individual wellness appointments in Bela Vista or at your address.' : 'Atendimento individual de bem-estar na Bela Vista ou no seu endereço.') : isReturning ? t('smartSub') : t('sub')}</p></Reveal>
+                <Reveal delay={380}>
+                  <div className="btn-row mb-6">
+                    <Button onClick={goBook} className="btn-ui btn-p btn-lg">{t('cta')}</Button>
+                    {nextFree && nextFree.k === 0 && (
+                      <Button
+                        onClick={() => {
+                          vibrate(15);
+                          if (!chosen) pickPkg(PACKAGES[1].id);
+                          set({ date: nextFree.d, time: nextFree.t });
+                          setView(3);
+                          setTimeout(() => bookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+                        }}
+                        className="btn-ui btn-g btn-lg"
+                      >
+                        <span className="dot" aria-hidden="true" /> {lang === 'en' ? `Book today · ${nextFree.t}` : lang === 'es' ? `Hoy · ${nextFree.t}` : `Vaga hoje · ${nextFree.t}`}
+                      </Button>
+                    )}
+                    <Button onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ block: 'start' })} className="btn-ui btn-g btn-lg"><Icon name="star" size={18} /> {t('seeReviews')}</Button>
+                  </div>
+                </Reveal>
+                <Reveal delay={500}>
+                  <dl className="hero-facts glass-ui">
+                    {nextFree && <div><dt>{t('nextFree')}</dt><dd className="num"><span className="dot" aria-hidden="true" /> {nextLabel}</dd></div>}
+                    <div><dt>{t('fromM')}</dt><dd className="num">{money(minVisual.disc > 0 ? minVisual.finalPrice : minMassagePrice)}{minVisual.disc > 0 && <span className="hero-facts-sub"> {t('firstShort')}</span>}</dd></div>
+                  </dl>
+                </Reveal>
+              </div>
+              <aside className="hero-side" aria-label={SITE_NAME}>
+                <div className="glass-ui p-7 space-y-5">
+                  <div className="flex items-center gap-4">
+                    <Avatar className="w-16 h-16 rounded-full" alt="Thalyson" />
+                    <div className="min-w-0">
+                      <p className="serif text-2xl leading-tight">Thalyson</p>
+                      <p className="text-sm c-mute">{t('badge')}</p>
+                    </div>
+                  </div>
+                  <div className="sep-ui" />
+                  <ul className="space-y-3 text-sm c-mute">
+                    <li className="flex items-center gap-2.5"><Icon name="shield" size={16} className="c-ok" /><span>{lang === 'en' ? '100% private · no reception' : lang === 'es' ? '100% privado · sin recepción' : '100% discreto · sem recepção'}</span></li>
+                    <li className="flex items-center gap-2.5"><Icon name="clock" size={16} /><span>{lang === 'en' ? 'Daily from 09:00 to 23:30' : lang === 'es' ? 'Todos los días de 09:00 a 23:30' : 'Todos os dias das 09h às 23h30'}</span></li>
+                    <li className="flex items-center gap-2.5"><span className="dot" aria-hidden="true" /><span>{liveCal ? t('liveCal') : t('demo')}</span></li>
+                  </ul>
+                  <Button onClick={goBook} className="btn-ui btn-p w-full">{t('cta')}</Button>
                 </div>
-              </Reveal>
-              <Reveal delay={500}>
-                <dl className="hero-facts glass-ui">
-                  {nextFree && <div><dt>{t('nextFree')}</dt><dd className="num"><span className="dot" aria-hidden="true" /> {nextLabel}</dd></div>}
-                  <div><dt>{t('fromM')}</dt><dd className="num">{money(minVisual.disc > 0 ? minVisual.finalPrice : minMassagePrice)}{minVisual.disc > 0 && <span className="hero-facts-sub"> {t('firstShort')}</span>}</dd></div>
-                </dl>
-              </Reveal>
+              </aside>
             </div>
           </section>
 
@@ -2036,7 +2092,8 @@ export default function App() {
                 </Card>
               </Reveal>
             ) : (
-              <div className="space-y-10">
+              <div className={cn('wiz-shell', chosen && view >= 2 && 'with-aside')}>
+              <div className="space-y-10 min-w-0">
                 <div className="wiz-top" aria-live="polite">
                   <p className="text-sm font-semibold numw">{t('wizStep').replace('{a}', String(view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view)).replace('{b}', String(isSolo ? 3 : 4))}</p>
                   <div className="wiz-bar" aria-hidden="true"><span style={{ width: `${((view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view) / (isSolo ? 3 : 4)) * 100}%` }} /></div>
@@ -2098,10 +2155,16 @@ export default function App() {
                 )}
                     </Card>
                   )}
-                  <RadioGroup value={data.packageId} onValueChange={pickPkg} aria-label={t('s1')} className="grid gap-3">
+                  <RadioGroup value={data.packageId} onValueChange={pickPkg} aria-label={t('s1')} className="pkg-grid">
                     {PACKAGES.map((p, i) => {
                       const on = data.packageId === p.id;
-                      const L = p.L[lang];
+                      const L = discreet
+                        ? {
+                            ...p.L[lang],
+                            title: lang === 'en' ? `Wellness Session ${i + 1}` : lang === 'es' ? `Sesión de Bienestar ${i + 1}` : `Sessão Bem-estar ${i + 1}`,
+                            subtitle: lang === 'en' ? 'Individual therapeutic massage.' : lang === 'es' ? 'Masaje terapéutico individual.' : 'Massagem terapêutica individual.',
+                          }
+                        : p.L[lang];
                       const isRec = p.id === recommendedPkgId;
                       const rgb = THEME_RGB[p.theme][theme];
                       const mine = narr.activeId === p.id;
@@ -2266,12 +2329,14 @@ export default function App() {
                           >
                             {days.map(({ d, i }) => {
                               const sel = sameDay(data.date, d);
+                              const dayCount = buildSlots(d, invoice.durMax, isHome, now, busy).filter((x) => x.ok).length;
+                              const dayCap = dayCount === 0 ? (lang === 'en' ? 'Full' : lang === 'es' ? 'Lleno' : 'Lotado') : dayCount === 1 ? (lang === 'en' ? '1 slot' : lang === 'es' ? '1 libre' : '1 vaga') : `${dayCount} ${lang === 'en' ? 'slots' : lang === 'es' ? 'libres' : 'vagas'}`;
                               return (
-                                <Label key={dateKey(d)} className={cn('chip-ui col shrink-0 snap-start num', sel && 'on')} style={{ width: 80, minWidth: 80, padding: '12px 4px' }}>
-                                  <RadioGroupItem value={dateKey(d)} aria-label={fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} />
+                                <Label key={dateKey(d)} className={cn('chip-ui col shrink-0 snap-start num', sel && 'on', dayCount === 0 && 'off')} style={{ width: 88, minWidth: 88, padding: '10px 4px' }}>
+                                  <RadioGroupItem value={dateKey(d)} disabled={dayCount === 0} aria-label={`${fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })} (${dayCap})`} />
                                   <span aria-hidden="true" className="text-xs font-bold capitalize">{dayName(d, i)}</span>
-                                  <span aria-hidden="true" className="serif text-[28px] leading-tight">{d.getDate()}</span>
-                                  <span aria-hidden="true" className="text-xs opacity-75">{fmt(d, { month: 'short' }).replace('.', '')}</span>
+                                  <span aria-hidden="true" className="serif text-[26px] leading-tight">{d.getDate()}</span>
+                                  <span aria-hidden="true" className="text-[11px] opacity-80">{dayCap}</span>
                                 </Label>
                               );
                             })}
@@ -2308,6 +2373,7 @@ export default function App() {
 
                         <div>
                           <Label htmlFor="nm" className="lbl-ui">{t('name')}</Label>
+                          <p className="text-xs c-mute mb-2 flex items-center gap-1.5"><Icon name="lock" size={13} /> {lang === 'en' ? 'Discreet · no reception, your name stays off the public calendar.' : lang === 'es' ? 'Discreto · sin recepción, tu nombre no sale en la agenda pública.' : 'Discrição total · sem recepção e seu nome não aparece na agenda pública.'}</p>
                           <Input id="nm" autoComplete="given-name" type="text" value={data.name} maxLength={60} placeholder={t('namePh')} onChange={(e) => set({ name: e.target.value })} aria-invalid={touched && !!errors.name} aria-describedby={touched && errors.name ? 'nm-err' : undefined} />
                           {touched && errors.name && <p id="nm-err" className="err" role="alert">{errors.name}</p>}
                           <input type="text" name="website" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
@@ -2453,6 +2519,32 @@ export default function App() {
                   </div>
                 )}
               </div>
+              {chosen && view >= 2 && (
+                <aside className="wiz-aside" aria-label={t('s4')}>
+                  <div className="glass-ui p-6 space-y-4">
+                    <p className="text-xs font-bold uppercase tracking-wider c-mute">{t('s4')}</p>
+                    <p className="serif text-2xl leading-tight">{discreet ? (lang === 'en' ? 'Selected session' : 'Sessão selecionada') : pt.title}</p>
+                    <div className="sep-ui" />
+                    <div className="space-y-2 text-sm">
+                      <Row label={t('sLoc')} value={isHome ? (data.bairro || t('home')) : t('sLocStudio')} />
+                      {data.date && <Row label={t('date')} value={`${fmt(data.date, { weekday: 'short', day: '2-digit', month: 'short' })}${data.time ? ` · ${data.time}` : ''}`} />}
+                      <Row label={t('session')} value={`${ranged ? `${invoice.dur}–${invoice.durMax}` : invoice.dur} ${t('min')}`} />
+                      {invoice.saved > 0 && <Row label={lang === 'en' ? 'Savings' : 'Economia'} value={`-${money(invoice.saved)}`} />}
+                    </div>
+                    <div className="sep-ui" />
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm c-mute">Total</span>
+                      <strong className="serif text-3xl num">{money(invoice.total)}</strong>
+                    </div>
+                    <p className="text-xs c-mute numw">
+                      {lang === 'en'
+                        ? `Deposit: ${money(invoice.sinal)} via Pix · Rest after: ${money(invoice.rest)}`
+                        : `Sinal: ${money(invoice.sinal)} via Pix · Restante após: ${money(invoice.rest)}`}
+                    </p>
+                  </div>
+                </aside>
+              )}
+              </div>
             )}
           </section>
 
@@ -2545,7 +2637,7 @@ export default function App() {
         </>)}
       </main>
 
-      <footer className="max-w-3xl mx-auto px-5 mt-16 pt-6 text-xs leading-relaxed c-mute" style={{ borderTop: '1px solid var(--line)' }}>
+      <footer className="max-w-5xl mx-auto px-5 mt-16 pt-6 text-xs leading-relaxed c-mute" style={{ borderTop: '1px solid var(--line)' }}>
         <nav aria-label={t('legalNav')} className="flex flex-wrap gap-x-2 -mx-2">
           {([['privacy', 'footPrivacy'], ['terms', 'footTerms'], ['refund', 'footRefund'], ['cookies', 'footCookies']] as [DocId, string][]).map(([id, k]) => (
             <Button key={id} onClick={() => setDoc(id)} className="lnk-ui lnk-block lnk-mute">{t(k)}</Button>
@@ -2566,7 +2658,7 @@ export default function App() {
 
       {showBar && !done && (
         <div className="bar">
-          <div className="max-w-3xl mx-auto flex items-center gap-4">
+          <div className="max-w-5xl mx-auto flex items-center gap-4">
             <div className="flex-1 min-w-0">
               <p className="text-xs leading-tight c-mute truncate">{chosen ? pt.title : t('fromM')}</p>
               <p className="serif text-xl sm:text-2xl leading-none num">
