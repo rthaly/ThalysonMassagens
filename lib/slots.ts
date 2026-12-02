@@ -21,7 +21,7 @@ export function spNow(now = new Date()) {
   return { date: `${g('year')}-${g('month')}-${g('day')}`, minutes: Number(g('hour')) * 60 + Number(g('minute')) }
 }
 
-export const instant = (date: string, minutes: number) => new Date(`${date}T${fromMin(minutes)}:00-03:00`)
+export const instant = (date: string, minutes: number) => new Date(new Date(`${date}T00:00:00-03:00`).getTime() + minutes * 60_000)
 
 export function addDays(date: string, n: number) {
   const d = new Date(`${date}T12:00:00-03:00`)

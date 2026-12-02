@@ -75,7 +75,7 @@ export async function createCalendarEvent(input: { name: string; phone: string; 
   const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ summary: `${session} · ${name}`, description: `WhatsApp: ${phone}\\nTotal: R$ ${input.total.toFixed(2)}\\nSinal: R$ ${input.deposit.toFixed(2)}`, location: input.location.trim().slice(0, 300), visibility: 'private', start: { dateTime: start.toISOString(), timeZone: 'America/Sao_Paulo' }, end: { dateTime: end.toISOString(), timeZone: 'America/Sao_Paulo' } }),
+    body: JSON.stringify({ summary: `${session} · ${name}`, description: `WhatsApp: ${phone}\nTotal: R$ ${input.total.toFixed(2)}\nSinal: R$ ${input.deposit.toFixed(2)}`, location: input.location.trim().slice(0, 300), visibility: 'private', start: { dateTime: start.toISOString(), timeZone: 'America/Sao_Paulo' }, end: { dateTime: end.toISOString(), timeZone: 'America/Sao_Paulo' } }),
     cache: 'no-store',
   })
   if (!response.ok) throw new Error('Não foi possível criar o evento no Google Calendar.')
@@ -84,7 +84,7 @@ export async function createCalendarEvent(input: { name: string; phone: string; 
 }
 
 
-type GoogleEvent = { id?: unknown; summary?: unknown; start?: { dateTime?: unknown }; end?: { dateTime?: unknown } }
+type GoogleEvent = { id?: unknown; summary?: unknown; start?: { dateTime?: unknown; date?: unknown }; end?: { dateTime?: unknown; date?: unknown } }
 
 // Próximos 30 dias da agenda principal, para a lista "Próximos atendimentos" da gestão.
 export async function listUpcomingEvents() {
@@ -97,12 +97,12 @@ export async function listUpcomingEvents() {
   if (!response.ok) throw new Error('Não foi possível ler a agenda.')
   const data = (await response.json()) as { items?: GoogleEvent[] }
   return (data.items ?? [])
-    .filter((e) => typeof e.id === 'string' && typeof e.start?.dateTime === 'string')
+    .filter((e) => typeof e.id === 'string' && (typeof e.start?.dateTime === 'string' || typeof e.start?.date === 'string'))
     .map((e) => ({
       id: e.id as string,
       summary: typeof e.summary === 'string' ? e.summary.slice(0, 120) : '(sem título)',
-      start: e.start?.dateTime as string,
-      end: typeof e.end?.dateTime === 'string' ? e.end.dateTime : '',
+      start: typeof e.start?.dateTime === 'string' ? e.start.dateTime : `${e.start?.date}T00:00:00-03:00`,
+      end: typeof e.end?.dateTime === 'string' ? e.end.dateTime : typeof e.end?.date === 'string' ? `${e.end.date}T00:00:00-03:00` : '',
     }))
 }
 

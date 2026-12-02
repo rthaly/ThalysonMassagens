@@ -22,14 +22,18 @@ export async function readPublicBusy(start: Date, end: Date): Promise<BusyInterv
       body: JSON.stringify({ timeMin: start.toISOString(), timeMax: end.toISOString(), timeZone: 'America/Sao_Paulo', items: [{ id: 'primary' }] }),
       cache: 'no-store',
     })
-    if (!response.ok) return null
+    if (!response.ok) {
+      console.error('Google Calendar freeBusy error:', response.status)
+      return null
+    }
     const data = await response.json()
     const busy: unknown = data?.calendars?.primary?.busy
     if (!Array.isArray(busy)) return []
     return busy
       .filter((item): item is BusyInterval => typeof item?.start === 'string' && typeof item?.end === 'string')
       .map(({ start: s, end: e }) => ({ start: s, end: e }))
-  } catch {
+  } catch (error) {
+    console.error('readPublicBusy failed:', error instanceof Error ? error.message : 'unknown error')
     return null
   }
 }

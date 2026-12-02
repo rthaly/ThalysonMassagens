@@ -702,23 +702,27 @@ const fromMin = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:$
 const sameDay = (a: Date | null, b: Date) => !!a && dateKey(a) === dateKey(b);
 const copyText = async (t: string) => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
 const waLink = (text: string) => `https://api.whatsapp.com/send?phone=${C.PHONE}&text=${encodeURIComponent(text)}`;
-const spNow = () => { try { return new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })); } catch { return new Date(); } };
+const spNow = () => {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const g = (k: string) => Number(parts.find((p) => p.type === k)?.value ?? 0);
+    return new Date(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second'));
+  } catch { return new Date(); }
+};
 
 type Slot = { t: string; ok: boolean };
 type Busy = Array<[number, number]>;
-// Converte um horário ISO para o "relógio de parede" de São Paulo, no mesmo formato que spNow() usa.
-const toSpWall = (iso: string) => { try { return new Date(new Date(iso).toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' })).getTime(); } catch { return new Date(iso).getTime(); } };
 const TRAVEL_BUFFER = 30;
 function buildSlots(date: Date, dur: number, isHome: boolean, now: Date, busy: Busy = []): Slot[] {
   const lead = isHome ? C.LEAD_H : C.LEAD_S;
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const today = sameDay(date, now);
-  const day0 = new Date(date); day0.setHours(0, 0, 0, 0);
+  const spMidnight = new Date(`${dateKey(date)}T00:00:00-03:00`).getTime();
   const buf = isHome ? TRAVEL_BUFFER : 0;
   const out: Slot[] = [];
   for (let m = C.OPEN; m + dur <= C.LAST_END; m += C.STEP) {
-    const a = day0.getTime() + (m - buf) * 60000;
-    const b = day0.getTime() + (m + dur + buf) * 60000;
+    const a = spMidnight + (m - buf) * 60000;
+    const b = spMidnight + (m + dur + buf) * 60000;
     const clash = busy.some(([s, e]) => s < b && e > a);
     out.push({ t: fromMin(m), ok: !(today && m < nowMin + lead) && !clash });
   }
@@ -1435,7 +1439,13 @@ export default function App() {
       .then((j) => {
         if (!alive || !j) return;
         setLiveCal(!!j.live);
-        if (Array.isArray(j.busy)) setBusy(j.busy.map((b: { start: string; end: string }) => [toSpWall(b.start), toSpWall(b.end)] as [number, number]));
+        if (Array.isArray(j.busy)) {
+          setBusy(
+            j.busy
+              .map((b: { start: string; end: string }) => [Date.parse(b.start), Date.parse(b.end)] as [number, number])
+              .filter(([s, e]: [number, number]) => Number.isFinite(s) && Number.isFinite(e)),
+          );
+        }
       })
       .catch(() => { /* sem agenda: mantém horários padrão */ });
     load();
@@ -1709,9 +1719,14 @@ export default function App() {
 
   const googleCalendarLink = () => {
     if (!data.date || !data.time) return '';
-    const day = dateKey(data.date).replace(/-/g, '');
-    const startDateTime = `${day}T${data.time.replace(':', '')}00`;
-    const endDateTime = `${day}T${fromMin(toMin(data.time) + invoice.dur).replace(':', '')}00`;
+    const startMin = toMin(data.time);
+    const endMinTotal = startMin + invoice.dur;
+    const startDay = dateKey(data.date).replace(/-/g, '');
+    const endDate = new Date(data.date);
+    endDate.setDate(endDate.getDate() + Math.floor(endMinTotal / 1440));
+    const endDay = dateKey(endDate).replace(/-/g, '');
+    const startDateTime = `${startDay}T${data.time.replace(':', '')}00`;
+    const endDateTime = `${endDay}T${fromMin(endMinTotal % 1440).replace(':', '')}00`;
     const text = encodeURIComponent(`Massagem: ${pkg.L.pt.title} - Thalyson`);
     const hygieneNote = isHome ? 'Estar já de banho tomado quando o massagista chegar.' : 'Ir já de banho tomado.';
     const details = encodeURIComponent(`Total: ${money(invoice.total)}. Sinal: ${money(invoice.sinal)} via Pix (${C.PIX_KEY}). Restante após a sessão: ${money(invoice.rest)}. ${hygieneNote}`);
