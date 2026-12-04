@@ -359,49 +359,34 @@ const PACKAGES: { id: string; price: number; min: number; max: number; combo: nu
       flow: ['Me dices dónde estás más tenso', 'Todo el cuerpo con presión firme: pies, piernas, glúteos, espalda, cuello, brazos y manos', 'Pistola masajeadora en los nudos más duros'],
     },
   } },
-  { id: 'sensitiva', price: 220, min: 60, max: 80, combo: 85, theme: 'amber', L: {
+  { id: 'sensitiva', price: 250, min: 60, max: 80, combo: 85, theme: 'amber', L: {
     pt: PT('sensitiva'),
     en: {
-      title: 'Sensitive + Lingam',
-      subtitle: 'Therapeutic massage, feather-light touch and lingam at the end.',
-      desc: 'Only you are undressed, if you want.',
-      flow: ['Therapeutic massage on the whole body', 'Touch so light it feels like feathers, from head to toe', 'Lingam: slow massage of the penis with gel until you relax completely'],
+      title: 'Sensitive',
+      subtitle: 'Both of us nude. Therapeutic massage, light touch, beard and lingam at the end. You just receive.',
+      desc: 'Both of us undressed. You lie down and receive, nothing else to do.',
+      flow: ['Therapeutic massage on the whole body', 'Feather-light touch and my beard across your body', 'Lingam at the end: slow massage of the penis with gel until you relax completely'],
     },
     es: {
-      title: 'Sensitiva + Lingam',
-      subtitle: 'Masaje terapéutico, toques suaves como plumas y lingam al final.',
-      desc: 'Solo tú quedas sin ropa, si quieres.',
-      flow: ['Masaje terapéutico en todo el cuerpo', 'Toques tan suaves que parecen plumas, de la cabeza a los pies', 'Lingam: masaje lento en el pene con gel hasta relajarte por completo'],
-    },
-  } },
-  { id: 'fusion', price: 290, min: 60, max: 80, combo: 75, theme: 'crimson', L: {
-    pt: PT('fusion'),
-    en: {
-      title: 'Beard Sensations + Lingam',
-      subtitle: 'Both of us nude, with beard touch and lingam at the end.',
-      desc: 'Naturist session: both of us undressed.',
-      flow: ['Therapeutic massage', 'Light touch and my beard on some parts of the body', 'Lingam at the end, with gel and no rush'],
-    },
-    es: {
-      title: 'Sensaciones con Barba + Lingam',
-      subtitle: 'Los dos desnudos, con el toque de la barba y lingam al final.',
-      desc: 'Sesión naturista: los dos sin ropa.',
-      flow: ['Masaje terapéutico', 'Toques suaves y mi barba en algunos puntos del cuerpo', 'Lingam al final, con gel y sin prisa'],
+      title: 'Sensitiva',
+      subtitle: 'Los dos desnudos. Masaje terapéutico, toques suaves, barba y lingam al final. Tú solo recibes.',
+      desc: 'Los dos sin ropa. Te acuestas y recibes, sin hacer nada.',
+      flow: ['Masaje terapéutico en todo el cuerpo', 'Toques suaves como plumas y mi barba por tu cuerpo', 'Lingam al final: masaje lento en el pene con gel hasta relajarte por completo'],
     },
   } },
   { id: 'completa', price: 390, min: 60, max: 80, combo: 60, theme: 'midnight', L: {
     pt: PT('completa'),
     en: {
-      title: 'Body to Body + Lingam',
-      subtitle: 'Both nude, skin to skin, you can massage me too, and lingam at the end.',
-      desc: 'Both of us undressed.',
-      flow: ['Therapeutic massage', 'Light touch, beard and body-to-body contact', 'You can touch me and massage me too', 'Lingam at the end'],
+      title: 'Tantric Mix',
+      subtitle: 'Both of us nude, with interaction: you can touch and massage me too. Lingam at the end.',
+      desc: 'Both of us undressed. We agree on the exchange before we start.',
+      flow: ['Therapeutic massage', 'Light touch, beard and body-to-body contact', 'Exchange: you can touch and massage me too, at your pace', 'Lingam at the end'],
     },
     es: {
-      title: 'Cuerpo a Cuerpo + Lingam',
-      subtitle: 'Los dos desnudos, piel con piel, tú también puedes masajearme y lingam al final.',
-      desc: 'Los dos sin ropa.',
-      flow: ['Masaje terapéutico', 'Toques suaves, barba y contacto cuerpo a cuerpo', 'Puedes tocarme y masajearme', 'Lingam al final'],
+      title: 'Mix Tántrico',
+      subtitle: 'Los dos desnudos, con interacción: tú también me tocas y me masajeas. Lingam al final.',
+      desc: 'Los dos sin ropa. El intercambio lo acordamos antes.',
+      flow: ['Masaje terapéutico', 'Toques suaves, barba y contacto cuerpo a cuerpo', 'Intercambio: tú también puedes tocarme y masajearme, a tu ritmo', 'Lingam al final'],
     },
   } },
   { id: 'aparo_solo', price: 130, min: 40, max: 60, combo: 0, theme: 'slate', L: {
@@ -730,8 +715,8 @@ function buildSlots(date: Date, dur: number, isHome: boolean, now: Date, busy: B
 }
 
 const SLUG_TO_PKG: Record<string, string> = {
-  'massagem-classica': 'classica', 'massagem-sensitiva': 'sensitiva', 'sessao-sensacoes': 'fusion', 'sessao-completa': 'completa', 'aparo-masculino': 'aparo_solo', 'sensitiva-lingam': 'sensitiva', 'sensacoes-barba-lingam': 'fusion', 'corpo-a-corpo-lingam': 'completa', 'apenas-aparo': 'aparo_solo',
-  classica: 'classica', sensitiva: 'sensitiva', fusion: 'fusion', completa: 'completa', aparo: 'aparo_solo', aparo_solo: 'aparo_solo',
+  'massagem-classica': 'classica', 'massagem-sensitiva': 'sensitiva', 'sessao-sensacoes': 'sensitiva', 'sessao-completa': 'completa', 'massagem-mix': 'completa', 'mix': 'completa', 'aparo-masculino': 'aparo_solo', 'sensitiva-lingam': 'sensitiva', 'sensacoes-barba-lingam': 'sensitiva', 'corpo-a-corpo-lingam': 'completa', 'apenas-aparo': 'aparo_solo',
+  classica: 'classica', sensitiva: 'sensitiva', fusion: 'sensitiva', completa: 'completa', aparo: 'aparo_solo', aparo_solo: 'aparo_solo',
 };
 type Draft = { packageId: string; offer: Offer; date: string; time: string; locType: 'studio' | 'home'; at: number };
 const DRAFT_KEY = 'thaly_draft';
@@ -1860,7 +1845,7 @@ export default function App() {
   const quizResult = useMemo(() => {
     if (quiz.step < 4) return null;
     const first = quiz.first === 'yes';
-    const id = quiz.need === 'muscle' ? 'classica' : quiz.need === 'relax' ? 'sensitiva' : quiz.need === 'intense' ? (first ? 'fusion' : 'completa') : 'aparo_solo';
+    const id = quiz.need === 'muscle' ? 'classica' : quiz.need === 'relax' ? 'sensitiva' : quiz.need === 'intense' ? 'completa' : 'aparo_solo';
     const p = PACKAGES.find((x) => x.id === id) || PACKAGES[1];
     const plan: Offer = quiz.freq === 'routine' && id !== 'aparo_solo' ? 'biweekly' : 'single';
     const planSave = plan === 'biweekly' ? p.price * 2 - Math.round(p.price * 2 * (1 - C.BIWEEKLY_DISC)) : 0;
@@ -1878,7 +1863,7 @@ export default function App() {
   const applyQuiz = () => {
     if (!quizResult) return;
     safeTrack('quiz_concluido', { sessao: quizResult.p.id, plano: quizResult.plan });
-    pickPkg(quizResult.p.id); setOffer(quizResult.plan); setView(quizResult.p.id === 'aparo_solo' ? 3 : 2);
+    pickPkg(quizResult.p.id); setOffer(quizResult.plan); setView(3);
   };
 
   // ---- Ajuda na hora certa: quem escolheu e parou, ou vai sair, recebe um convite para tirar dúvida ----
@@ -2095,7 +2080,7 @@ export default function App() {
               <div className={cn('wiz-shell', chosen && view >= 2 && 'with-aside')}>
               <div className="space-y-10 min-w-0">
                 <div className="wiz-top" aria-live="polite">
-                  <p className="text-sm font-semibold numw">{t('wizStep').replace('{a}', String(view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view)).replace('{b}', String(isSolo ? 3 : 4))}</p>
+                  <p className="text-sm font-semibold numw">{t('wizStep').replace('{a}', String(view === 1 ? 1 : view - 1)).replace('{b}', '3')}</p>
                   <div className="wiz-bar" aria-hidden="true"><span style={{ width: `${((view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view) / (isSolo ? 3 : 4)) * 100}%` }} /></div>
                 </div>
                 {view === 1 && (<div>
@@ -2223,7 +2208,7 @@ export default function App() {
                                   )}
                                 </div>
                                 {!narr.supported && <p className="text-xs mt-2 c-mute" role="status">{t('noTts')}</p>}
-                                <Button onClick={() => { vibrate(15); setView(p.id === 'aparo_solo' ? 3 : 2); }} className="btn-ui btn-p btn-md w-full mt-5">{t('wizPkg')}</Button>
+                                <Button onClick={() => { vibrate(15); setView(3); }} className="btn-ui btn-p btn-md w-full mt-5">{t('wizPkg')}</Button>
                                 
                               </div>
                             )}
@@ -2389,7 +2374,7 @@ export default function App() {
 
                         <div>
                           <div className="wiz-nav">
-                            <Button onClick={() => setView(isSolo ? 1 : 2)} className="btn-ui btn-g btn-md">{t('wizBack')}</Button>
+                            <Button onClick={() => setView(1)} className="btn-ui btn-g btn-md">{t('wizBack')}</Button>
                             <Button className="btn-ui btn-p btn-md" onClick={goReview}>{t('cont')}</Button>
                           </div>
                           <p className="text-sm mt-4 c-mute">{t('chatQ')} <a href={chatLink} onClick={onChat} target="_blank" rel="noopener noreferrer" className="lnk-ui" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{t('chatBtn')}</a></p>

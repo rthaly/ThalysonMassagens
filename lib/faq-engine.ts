@@ -13,7 +13,7 @@ type Msg = { role: 'user' | 'assistant'; content: string }
 
 // Regras do negócio (as mesmas do fluxo de reserva em components/legacy-experience.tsx)
 const SIGNAL = 40, FIRST = 15, PEAK_FEE = 18, REQ_FEE = 140, TIME_ADD = 75
-const COMBO_APARO: Record<string, number> = { classica: 90, sensitiva: 85, fusion: 75, completa: 60 }
+const COMBO_APARO: Record<string, number> = { classica: 90, sensitiva: 85, completa: 60 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const L = (lang: Lang, pt: string, en: string, es: string) => (lang === 'en' ? en : lang === 'es' ? es : pt)
@@ -23,7 +23,7 @@ const dur = (label: string, lang: Lang) => (lang === 'en' ? label.replace(' a ',
 
 const SESSION_PATTERNS: [string, RegExp][] = [
   ['aparo_solo', /(aparo|aparar|depila|trim)/],
-  ['fusion', /(barba|sensacoes|sensacao|beard|barba)/],
+  ['completa', /(mix|tantricw*|interagw*|troca)/],
   ['completa', /(completa|corpo a corpo|corpo-a-corpo|body to body|cuerpo a cuerpo)/],
   ['sensitiva', /(sensitiva|sensitive)/],
   ['classica', /(classica|terapeutica|classic|clasica|therapeutic|terapeutico)/],
@@ -84,7 +84,7 @@ export function answer(messages: Msg[], lang: Lang, busy: Busy[], now = new Date
 
   // ---- Reserva: só propõe se o horário estiver mesmo livre ----
   if (wantsBook) {
-    if (!sid) return { reply: L(lang, 'Qual sessão você quer: Clássica, Sensitiva, Sensações com Barba ou Corpo a Corpo?', 'Which session do you want: Classic, Sensitive, Beard Sensations or Body to Body?', '¿Qué sesión quieres: Clásica, Sensitiva, Sensaciones con Barba o Cuerpo a Cuerpo?') }
+    if (!sid) return { reply: L(lang, 'Qual sessão você quer: Clássica, Sensitiva ou Mix Tântrico?', 'Which session do you want: Classic, Sensitive or Tantric Mix?', '¿Qué sesión quieres: Clásica, Sensitiva o Mix Tántrico?') }
     if (!date) return { reply: L(lang, 'Para qual dia? Pode dizer hoje, amanhã, um dia da semana ou uma data como 25/11.', 'For which day? You can say today, tomorrow, a weekday or a date like 25/11.', '¿Para qué día? Puedes decir hoy, mañana, un día de la semana o una fecha como 25/11.') + avisoTxt }
     const slots = freeSlots(date, PKG_MINUTES[sid], isHome, busy, now)
     if (!time) return slots.length ? { reply: L(lang, `${dayLabel(date, lang)} tenho estes horários: ${slots.join(', ')}. Qual prefere?`, `On ${dayLabel(date, lang)} I have: ${slots.join(', ')}. Which one?`, `El ${dayLabel(date, lang)} tengo: ${slots.join(', ')}. ¿Cuál prefieres?`) + avisoTxt } : { reply: L(lang, `Em ${dayLabel(date, lang)} não tenho horário livre. Quer tentar outro dia?`, `No free time on ${dayLabel(date, lang)}. Want another day?`, `No hay horario libre el ${dayLabel(date, lang)}. ¿Otro día?`) + avisoTxt }
@@ -129,10 +129,10 @@ export function answer(messages: Msg[], lang: Lang, busy: Busy[], now = new Date
   }
 
   if (ask(/(quanto tempo|duracao|dura\b|how long|cuanto dura|duration)/))
-    return { reply: L(lang, 'A Clássica dura de 40 a 60 minutos. A Sensitiva, a Sensações com Barba e a Corpo a Corpo duram de 60 a 80 minutos. O aparo, de 40 a 60 minutos. O tempo varia de acordo com o ritmo da sessão.', 'The Classic lasts 40 to 60 minutes. Sensitive, Beard Sensations and Body to Body last 60 to 80 minutes. The trim, 40 to 60 minutes. The time varies with the pace of the session.', 'La Clásica dura de 40 a 60 minutos. Sensitiva, Sensaciones con Barba y Cuerpo a Cuerpo duran de 60 a 80 minutos. El recorte, de 40 a 60 minutos. El tiempo varía según el ritmo de la sesión.') }
+    return { reply: L(lang, 'A Clássica dura de 40 a 60 minutos. A Sensitiva e o Mix Tântrico duram de 60 a 80 minutos. O aparo, de 40 a 60 minutos. O tempo varia de acordo com o ritmo da sessão.', 'The Classic lasts 40 to 60 minutes. Sensitive and Tantric Mix last 60 to 80 minutes. The trim, 40 to 60 minutes. The time varies with the pace of the session.', 'La Clásica dura de 40 a 60 minutos. Sensitiva y Mix Tántrico duran de 60 a 80 minutos. El recorte, de 40 a 60 minutos. El tiempo varía según el ritmo de la sesión.') }
 
   if (ask(/(\bnu\b|\bnua\b|pelad|sem roupa|cueca|tirar a roupa|roupa|naked|nude|undress|desnud|ropa)/))
-    return { reply: L(lang, 'Em todas as sessões você pode ficar sem roupa. Na Sensitiva só você fica sem roupa. Na Sensações com Barba e na Corpo a Corpo, nós dois ficamos nus. Na Clássica não tem toques íntimos. Qualquer limite seu eu respeito, é só dizer antes de começar.', 'In every session you can be undressed. In Sensitive only you are undressed. In Beard Sensations and Body to Body, we are both nude. The Classic has no intimate touch. I respect any limit you have, just say so before we start.', 'En todas las sesiones puedes quedarte sin ropa. En Sensitiva solo tú. En Sensaciones con Barba y Cuerpo a Cuerpo, los dos estamos desnudos. La Clásica no tiene toques íntimos. Respeto cualquier límite tuyo, dímelo antes de empezar.') }
+    return { reply: L(lang, 'Em todas as sessões você pode ficar sem roupa. Na Sensitiva e no Mix Tântrico, nós dois ficamos nus. Na Sensitiva você só recebe; no Mix você também me toca e me massageia. Na Clássica não tem toques íntimos. Qualquer limite seu eu respeito, é só dizer antes de começar.', 'In every session you can be undressed. In Sensitive and Tantric Mix, we are both nude. In Sensitive you just receive; in the Mix you also touch and massage me. The Classic has no intimate touch. I respect any limit you have, just say so before we start.', 'En todas las sesiones puedes quedarte sin ropa. En Sensitiva y Mix Tántrico, los dos estamos desnudos. En Sensitiva solo recibes; en el Mix también me tocas y me masajeas. La Clásica no tiene toques íntimos. Respeto cualquier límite tuyo, dímelo antes de empezar.') }
 
   if (ask(/(primeira vez|nunca fiz|nunca fui|first time|primera vez|vergonha|timid|nervos)/))
     return { reply: L(lang, `Super normal na primeira vez. A gente conversa uns 2 minutos antes de começar, você me diz o que prefere e o que não quer, e tudo acontece no seu ritmo. Na primeira sessão tem ${money(FIRST)} de desconto automático. Se quiser ajuda para escolher, use o botão "Descobrir minha sessão" na página.`, `Totally normal on your first time. We chat for about 2 minutes before starting, you tell me what you prefer and what you do not want, and everything goes at your pace. Your first session gets ${money(FIRST)} off automatically.`, `Totalmente normal la primera vez. Conversamos unos 2 minutos antes de empezar, me dices qué prefieres y qué no quieres, y todo va a tu ritmo. La primera sesión tiene ${money(FIRST)} de descuento automático.`) }
@@ -173,9 +173,9 @@ export function answer(messages: Msg[], lang: Lang, busy: Busy[], now = new Date
 
   // Recomendação: palavras-chave do que a pessoa precisa
   if (ask(/(qual (sessao|massagem)|recomend|indica|combina|which session|que sesion|nao sei|duvida entre)/) || /\b(dor|dores|travad\w*|costas|ombros?|pescoco|treino|stress|estresse|cansad\w*|relaxar|desligar|ansios\w*|barba|intens\w*)\b/.test(last)) {
-    const pid = /(barba|naturista|nus)/.test(last) ? 'fusion' : /(intens|completa|mais contato|corpo a corpo)/.test(last) ? 'completa' : /(relaxar|desligar|estress|ansios|cabeca)/.test(last) ? 'sensitiva' : /\b(dor|dores|travad\w*|costas|ombros?|pescoco|treino|cansad\w*)\b/.test(last) ? 'classica' : null
+    const pid = /(intens|completa|mais contato|corpo a corpo|mix|interag|troca)/.test(last) ? 'completa' : /(barba|naturista|nus)/.test(last) ? 'sensitiva' : /(relaxar|desligar|estress|ansios|cabeca)/.test(last) ? 'sensitiva' : /\b(dor|dores|travad\w*|costas|ombros?|pescoco|treino|cansad\w*)\b/.test(last) ? 'classica' : null
     if (pid) { const s = byPkg(pid); return { reply: L(lang, `Pelo que você contou, eu indicaria a ${s.name} (${s.durationLabel} min, ${money(s.price)}). ${s.summary} Quer ver horários livres?`, `From what you told me, I would suggest ${s.name} (${s.durationLabel} min, ${money(s.price)}). Want to see free times?`, `Por lo que me cuentas, te sugeriría ${s.name} (${s.durationLabel} min, ${money(s.price)}). ¿Quieres ver horarios libres?`) } }
-    return { reply: L(lang, 'Me conta o que você mais precisa hoje: soltar costas e ombros travados (Clássica), desligar a cabeça e relaxar o corpo todo (Sensitiva), algo mais intenso e com mais contato (Sensações ou Corpo a Corpo) ou só aparar os pelos?', 'Tell me what you need most today: loosen a stiff back and shoulders (Classic), switch off and relax the whole body (Sensitive), something more intense with more contact (Beard Sensations or Body to Body) or just a trim?', 'Cuéntame qué necesitas más hoy: soltar espalda y hombros trabados (Clásica), desconectar y relajar todo el cuerpo (Sensitiva), algo más intenso y con más contacto (Sensaciones o Cuerpo a Cuerpo) o solo recortar el vello?') }
+    return { reply: L(lang, 'Me conta o que você mais precisa hoje: soltar costas e ombros travados (Clássica), desligar a cabeça e relaxar o corpo todo (Sensitiva), algo com troca, em que você também toca e massageia (Mix Tântrico) ou só aparar os pelos?', 'Tell me what you need most today: loosen a stiff back and shoulders (Classic), switch off and relax the whole body (Sensitive), something with exchange, where you touch and massage too (Tantric Mix) or just a trim?', 'Cuéntame qué necesitas más hoy: soltar espalda y hombros trabados (Clásica), desconectar y relajar todo el cuerpo (Sensitiva), algo con intercambio, donde tú también tocas y masajeas (Mix Tántrico) o solo recortar el vello?') }
   }
 
   if (lastSession) { const s = byPkg(lastSession); return { reply: L(lang, `${s.name}: ${s.durationLabel} min, ${money(s.price)}. ${s.summary} Quer ver os horários livres ou saber mais sobre ela?`, `${s.name}: ${s.durationLabel} min, ${money(s.price)}. Want to see free times?`, `${s.name}: ${s.durationLabel} min, ${money(s.price)}. ¿Quieres ver horarios libres?`) } }

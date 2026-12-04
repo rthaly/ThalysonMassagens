@@ -14,9 +14,8 @@ export const SITE_NAME = 'Relaxar hoje com Thalyson'
 // Nomes públicos (seguem a regra do marketing: nada explícito em canais indexados pelo Google).
 export const PUBLIC_SERVICES = [
   { name: 'Massagem Terapêutica Relaxante', description: 'Massagem terapêutica do corpo todo, com pressão firme e pistola massageadora nos pontos mais tensos.', minutes: '40 a 60', price: 180 },
-  { name: 'Massagem Sensitiva', description: 'Começa com a massagem terapêutica e segue com toques leves pelo corpo todo.', minutes: '60 a 80', price: 220 },
-  { name: 'Massagem Sensorial', description: 'Sessão de relaxamento profundo, com massagem terapêutica e toques variados, no seu ritmo.', minutes: '60 a 80', price: 290 },
-  { name: 'Massagem Relaxante Completa', description: 'A sessão mais completa, com massagem terapêutica e atenção ao corpo todo, no seu ritmo.', minutes: '60 a 80', price: 390 },
+  { name: 'Massagem Sensitiva', description: 'Massagem terapêutica com toques leves pelo corpo todo, para desligar a cabeça.', minutes: '60 a 80', price: 250 },
+  { name: 'Massagem Mix', description: 'Massagem terapêutica com toques variados e troca de massagem entre os dois, no seu ritmo.', minutes: '60 a 80', price: 390 },
   { name: 'Aparo Masculino na Máquina', description: 'Aparo na máquina com pentes higienizados, sem lâmina, em até 3 regiões.', minutes: '40 a 60', price: 130 },
 ]
 
@@ -33,7 +32,6 @@ export const PUBLIC_FAQ = [
 export const PUBLIC_BY_SLUG: Record<string, { name: string; description: string }> = {
   'massagem-classica': { name: PUBLIC_SERVICES[0].name, description: PUBLIC_SERVICES[0].description },
   'massagem-sensitiva': { name: PUBLIC_SERVICES[1].name, description: PUBLIC_SERVICES[1].description },
-  'sessao-sensacoes': { name: PUBLIC_SERVICES[2].name, description: PUBLIC_SERVICES[2].description },
-  'sessao-completa': { name: PUBLIC_SERVICES[3].name, description: PUBLIC_SERVICES[3].description },
-  'aparo-masculino': { name: PUBLIC_SERVICES[4].name, description: PUBLIC_SERVICES[4].description },
+  'massagem-mix': { name: PUBLIC_SERVICES[2].name, description: PUBLIC_SERVICES[2].description },
+  'aparo-masculino': { name: PUBLIC_SERVICES[3].name, description: PUBLIC_SERVICES[3].description },
 }

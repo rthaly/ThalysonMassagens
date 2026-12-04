@@ -6,8 +6,10 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/sessoes/sensitiva-lingam', destination: '/sessoes/massagem-sensitiva', permanent: true },
-      { source: '/sessoes/sensacoes-barba-lingam', destination: '/sessoes/sessao-sensacoes', permanent: true },
-      { source: '/sessoes/corpo-a-corpo-lingam', destination: '/sessoes/sessao-completa', permanent: true },
+      { source: '/sessoes/sensacoes-barba-lingam', destination: '/sessoes/massagem-sensitiva', permanent: true },
+      { source: '/sessoes/sessao-sensacoes', destination: '/sessoes/massagem-sensitiva', permanent: true },
+      { source: '/sessoes/sessao-completa', destination: '/sessoes/massagem-mix', permanent: true },
+      { source: '/sessoes/corpo-a-corpo-lingam', destination: '/sessoes/massagem-mix', permanent: true },
       { source: '/sessoes/apenas-aparo', destination: '/sessoes/aparo-masculino', permanent: true },
     ]
   },

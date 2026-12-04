@@ -20,7 +20,7 @@ export const LOCAIS: Local[] = [
     blocos: [
       { h2: 'Para quem é este atendimento', p: 'Para quem trabalha sentado o dia inteiro, treina pesado ou chega ao fim da semana com o corpo travado e a cabeça ligada. Muita gente que passa por aqui nunca fez uma sessão assim, e tudo bem: antes de começar eu pergunto o que você prefere e o que não quer.' },
       { h2: 'Como funciona a reserva', p: 'Você escolhe a sessão e o horário no site, manda o pedido pelo WhatsApp e faz o Pix do sinal de R$ 40, que entra como desconto no valor total. Eu confirmo pessoalmente. O endereço exato da suíte vai pelo WhatsApp depois da reserva.' },
-      { h2: 'Sessões e valores', p: 'A Massagem Terapêutica Relaxante (40 a 60 minutos) custa a partir de R$ 180 e é a mais indicada para costas, ombros e pescoço travados. A Massagem Sensitiva (60 a 80 minutos), a partir de R$ 220, é a mais pedida por quem quer desligar da rotina. O aparo masculino na máquina custa R$ 130.' },
+      { h2: 'Sessões e valores', p: 'A Massagem Terapêutica Relaxante (40 a 60 minutos) custa a partir de R$ 180 e é a mais indicada para costas, ombros e pescoço travados. A Massagem Sensitiva (60 a 80 minutos), a partir de R$ 250, é a mais pedida por quem quer desligar da rotina. O aparo masculino na máquina custa R$ 130.' },
     ],
     faq: [
       { q: 'A suíte fica em qual região da Bela Vista?', a: 'Na região da Avenida 9 de Julho, perto do Metrô Anhangabaú. O endereço exato eu mando pelo WhatsApp depois da reserva.' },
@@ -87,7 +87,7 @@ export const LOCAIS: Local[] = [
     intro: 'Mora ou trabalha na Liberdade? Atendo na Bela Vista, bairro vizinho, numa suíte reservada perto do Metrô Anhangabaú. Uma pessoa por horário e sessão sem pressa.',
     blocos: [
       { h2: 'Para quem vem da Liberdade', p: 'Muita gente chega aqui depois de um dia em pé no comércio ou sentado no escritório. Antes de começar, você me diz onde está travado e qual pressão prefere. A Massagem Terapêutica Relaxante trabalha o corpo todo e usa a pistola massageadora nos nós mais duros.' },
-      { h2: 'Valores antes de marcar', p: 'A Massagem Terapêutica Relaxante dura de 40 a 60 minutos e custa R$ 180. Para desligar por mais tempo, a Massagem Sensitiva dura de 60 a 80 minutos e custa R$ 220. Com o cupom RELAX25 você paga R$ 25 a menos.' },
+      { h2: 'Valores antes de marcar', p: 'A Massagem Terapêutica Relaxante dura de 40 a 60 minutos e custa R$ 180. Para desligar por mais tempo, a Massagem Sensitiva dura de 60 a 80 minutos e custa R$ 250. Com o cupom RELAX25 você paga R$ 25 a menos.' },
       { h2: 'Como reservar', p: 'No site você vê os horários livres, escolhe a sessão e manda o pedido pelo WhatsApp. O sinal de R$ 40 no Pix segura o horário e sai do valor total.' },
     ],
     faq: [
@@ -103,7 +103,7 @@ export const LOCAIS: Local[] = [
     h1: 'Massagem perto da República',
     intro: 'Quem passa pela República sabe como o Centro cansa. Atendo na Bela Vista, perto do Metrô Anhangabaú, com hora marcada e atenção só para você.',
     blocos: [
-      { h2: 'Uma pausa no meio do Centro', p: 'Dá para encaixar a sessão no almoço estendido ou na saída do trabalho. A Massagem Terapêutica Relaxante leva de 40 a 60 minutos. Se quiser mais tempo, a Massagem Sensorial e a Massagem Relaxante Completa duram de 60 a 80 minutos.' },
+      { h2: 'Uma pausa no meio do Centro', p: 'Dá para encaixar a sessão no almoço estendido ou na saída do trabalho. A Massagem Terapêutica Relaxante leva de 40 a 60 minutos. Se quiser mais tempo, a Massagem Sensitiva e a Massagem Mix duram de 60 a 80 minutos.' },
       { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 22h. O site mostra o próximo horário livre, então você não precisa ficar perguntando pelo WhatsApp.' },
       { h2: 'Sinal e pagamento', p: 'O sinal de R$ 40 no Pix confirma o horário e é descontado do total. O endereço exato vai pelo WhatsApp depois da reserva.' },
     ],
@@ -120,7 +120,7 @@ export const LOCAIS: Local[] = [
     h1: 'Massagem perto da Consolação',
     intro: 'Da Consolação até a Bela Vista é um pulo. Atendo numa suíte reservada, com hora marcada e um cliente por vez, para você chegar, deitar e esquecer o relógio.',
     blocos: [
-      { h2: 'Escolha pela sessão', p: 'A Massagem Terapêutica Relaxante (R$ 180) foca em costas, ombros e pescoço travados. A Massagem Sensitiva (R$ 220) junta a terapêutica com toques leves pelo corpo todo. A Massagem Sensorial (R$ 290) e a Massagem Relaxante Completa (R$ 390) são as mais longas.' },
+      { h2: 'Escolha pela sessão', p: 'A Massagem Terapêutica Relaxante (R$ 180) foca em costas, ombros e pescoço travados. A Massagem Sensitiva (R$ 250) junta a terapêutica com toques leves pelo corpo todo. A Massagem Mix (R$ 390) inclui troca de massagem entre os dois.' },
       { h2: 'Atendimento no seu endereço', p: 'Se preferir não sair de casa, vou até você em São Paulo. Nos horários de trânsito pesado há uma taxa de deslocamento de R$ 18.' },
       { h2: 'Como reservar', p: 'Veja os horários livres no site, monte o pedido e envie pelo WhatsApp. Eu confirmo pessoalmente.' },
     ],
