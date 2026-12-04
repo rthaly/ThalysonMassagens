@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   keywords: ['massagem Bela Vista', 'massagem Anhangabaú', 'massagem centro SP', 'massagem masculina São Paulo', 'massagem relaxante SP', 'massagem perto da Paulista'],
   openGraph: { type: 'website', locale: 'pt_BR', url: SITE_URL, siteName: SITE_NAME, title: 'Tire o peso do corpo. Desligue a cabeça.', description: 'Sessões individuais na Bela Vista ou no seu endereço em São Paulo. Direto com Thalyson, sem intermediários.' },
   twitter: { card: 'summary_large_image', title: SITE_NAME, description: 'Massagem individual na Bela Vista, São Paulo.' },
-  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  icons: { icon: '/icon.svg' },
   manifest: '/manifest.webmanifest',
   formatDetection: { telephone: false },
 }
