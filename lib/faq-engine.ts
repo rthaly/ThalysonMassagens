@@ -158,8 +158,10 @@ export function answer(messages: Msg[], lang: Lang, busy: Busy[], now = new Date
   if (ask(/(banho|higiene|limpo|shower|ducha)/))
     return { reply: L(lang, 'Peço que você venha já de banho tomado, para aproveitar o tempo inteiro na maca.', 'I ask that you arrive freshly showered, so you can enjoy the full time on the table.', 'Te pido que vengas ya duchado, para aprovechar todo el tiempo en la camilla.') }
 
+  if (ask(/(recep|portaria|documento|identidade|rg|front desk|photo id|id)/))
+    return { reply: L(lang, 'O prédio tem recepção. Traga um documento com foto para se identificar na entrada.', 'The building has a front desk. Bring a photo ID to check in at the entrance.', 'El edificio tiene recepción. Trae un documento con foto para identificarte en la entrada.') }
   if (ask(/(levar|trazer|preciso de algo|bring)/))
-    return { reply: L(lang, 'Só venha de banho tomado.', 'Just arrive freshly showered.', 'Solo ven ya duchado.') }
+    return { reply: L(lang, 'Venha de banho tomado e traga um documento com foto: o prédio tem recepção.', 'Arrive freshly showered and bring a photo ID: the building has a front desk.', 'Ven ya duchado y trae un documento con foto: el edificio tiene recepción.') }
 
   if (ask(/(\bidade\b|menor de|18 anos|age limit|\bedad\b)/))
     return { reply: L(lang, 'O atendimento é só para maiores de 18 anos.', 'The service is only for people 18 or older.', 'La atención es solo para mayores de 18 años.') }

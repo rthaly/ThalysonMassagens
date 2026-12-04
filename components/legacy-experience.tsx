@@ -111,7 +111,7 @@ const T: Record<Lang, Record<string, string>> = {
     name: 'Como você quer ser chamado?', namePh: 'Seu nome ou apelido', nameErr: 'Digite pelo menos 3 letras.',
     place: 'Onde vai ser?', studio: 'Na minha suíte (Bela Vista)', home: 'No seu endereço (SP)',
     homeInfo: 'Vou até o seu endereço levando os cremes. Esteja de banho tomado na hora combinada. Nos horários de trânsito pesado há taxa de deslocamento de R$ 18.',
-    studioInfo: 'Suíte simples e reservada na Bela Vista, perto do Metrô Anhangabaú. Venha de banho tomado. Mando a localização exata quando confirmar.',
+    studioInfo: 'Suíte simples e reservada na Bela Vista, perto do Metrô Anhangabaú. Venha de banho tomado. O prédio tem recepção: traga um documento com foto. Mando a localização exata quando confirmar.',
     cep: 'CEP', street: 'Rua ou Avenida', number: 'Nº', comp: 'Apto / Bloco', bairro: 'Bairro', addrErr: 'Preencha rua, número e bairro.', cepFail: 'CEP não encontrado. Preencha manualmente.',
     date: 'Dia', time: 'Horário de início', session: 'Duração:', peak: 'Trânsito', noSlots: 'Agenda cheia neste dia. Escolha outra data acima.',
     demo: 'Horários sujeitos a confirmação rápida no WhatsApp.', dateErr: 'Escolha um dia.', timeErr: 'Escolha um horário.', from: 'Das', to: 'às', unavailable: 'ocupado',
@@ -150,7 +150,7 @@ const T: Record<Lang, Record<string, string>> = {
     close: 'Fechar', theme: 'Mudar cor da tela', lang: 'Idioma', srLight: 'Mudar para tema claro', srDark: 'Mudar para tema escuro', legalNote: '',
     profile: 'Sobre o atendimento', openProfile: 'Ver perfil de Thalyson', gd: 'Boa madrugada', gm: 'Bom dia', ga: 'Boa tarde', gn: 'Boa noite',
     pBul1: 'Conversa rápida antes de começar para alinhar pressão, música e incenso',
-    pBul2: 'Horário exclusivo: você não cruza com ninguém na entrada ou saída',
+    pBul2: 'O prédio tem recepção: traga um documento com foto para se identificar',
     pBul3: 'Suíte residencial reservada na Bela Vista ou no seu endereço em SP (esteja já de banho tomado)',
     pHours: 'Horários', pHoursV: 'Todos os dias, das {a} às {b}', pPay: 'Pagamento', pPayV: 'Pix, cartão por aproximação no celular ou dinheiro',
     pWhere: 'Local', pWhereV: 'Bela Vista (perto do Metrô Anhangabaú) ou no seu endereço', pCancel: 'Cancelamento', pCancelV: 'Grátis avisando até 12h antes',
@@ -214,7 +214,7 @@ const T: Record<Lang, Record<string, string>> = {
     name: 'What should I call you?', namePh: 'Your first name or nickname', nameErr: 'Enter at least 3 letters.',
     place: 'Where will it be?', studio: 'At my suite (Bela Vista)', home: 'At your address (SP)',
     homeInfo: 'I come to your address bringing the creams. Be freshly showered by the scheduled time. Heavy traffic hours carry an R$ 18 travel fee.',
-    studioInfo: 'A simple, private suite in Bela Vista, near Anhangabaú Metro. Arrive freshly showered. I send the exact location once confirmed.',
+    studioInfo: 'A simple, private suite in Bela Vista, near Anhangabaú Metro. Arrive freshly showered. The building has a front desk: bring a photo ID. I send the exact location once confirmed.',
     cep: 'ZIP code', street: 'Street or Avenue', number: 'No.', comp: 'Apt / Unit', bairro: 'Neighborhood', addrErr: 'Fill in street, number and neighborhood.', cepFail: 'ZIP code not found. Fill in manually.',
     date: 'Day', time: 'Start time', session: 'Duration:', peak: 'Traffic', noSlots: 'Fully booked on this day. Pick another date above.',
     demo: 'Times subject to quick confirmation on WhatsApp.', dateErr: 'Choose a day.', timeErr: 'Choose a time.', from: 'From', to: 'to', unavailable: 'booked',
@@ -253,7 +253,7 @@ const T: Record<Lang, Record<string, string>> = {
     close: 'Close', theme: 'Switch screen theme', lang: 'Language', srLight: 'Switch to light theme', srDark: 'Switch to dark theme', legalNote: 'Legal documents are provided in Portuguese, which is the binding version.',
     profile: 'About the session', openProfile: 'Open Thalyson’s profile', gd: 'Good night', gm: 'Good morning', ga: 'Good afternoon', gn: 'Good evening',
     pBul1: 'Quick chat before starting to align pressure, music and incense',
-    pBul2: 'Exclusive slot: you never cross paths with anyone entering or leaving',
+    pBul2: 'The building has a front desk: bring a photo ID',
     pBul3: 'Private residential suite in Bela Vista or at your SP address (please be freshly showered)',
     pHours: 'Hours', pHoursV: 'Every day, from {a} to {b}', pPay: 'Payment', pPayV: 'Pix, card by tap on my phone, or cash',
     pWhere: 'Location', pWhereV: 'Bela Vista (near Anhangabaú Metro) or at your address', pCancel: 'Cancellation', pCancelV: 'Free up to 12h in advance',
@@ -317,7 +317,7 @@ const T: Record<Lang, Record<string, string>> = {
     name: '¿Cómo quieres que te llame?', namePh: 'Tu nombre o apodo', nameErr: 'Escribe al menos 3 letras.',
     place: '¿Dónde será?', studio: 'En mi suite (Bela Vista)', home: 'En tu dirección (SP)',
     homeInfo: 'Voy hasta tu dirección llevando las cremas. Ten la ducha hecha a la hora acordada. En horarios de tráfico intenso hay tasa de traslado de R$ 18.',
-    studioInfo: 'Suite simple y reservada en Bela Vista, cerca del Metro Anhangabaú. Ven recién duchado. Envío la ubicación exacta al confirmar.',
+    studioInfo: 'Suite simple y reservada en Bela Vista, cerca del Metro Anhangabaú. Ven recién duchado. El edificio tiene recepción: trae un documento con foto. Envío la ubicación exacta al confirmar.',
     cep: 'CEP', street: 'Calle o Avenida', number: 'Nº', comp: 'Depto / Bloque', bairro: 'Barrio', addrErr: 'Completa calle, número y barrio.', cepFail: 'CEP no encontrado. Completa manualmente.',
     date: 'Día', time: 'Hora de inicio', session: 'Duración:', peak: 'Tráfico', noSlots: 'Agenda llena este día. Elige otra fecha arriba.',
     demo: 'Horarios sujetos a confirmación rápida en WhatsApp.', dateErr: 'Elige un día.', timeErr: 'Elige un horario.', from: 'De', to: 'a', unavailable: 'ocupado',
@@ -356,7 +356,7 @@ const T: Record<Lang, Record<string, string>> = {
     close: 'Cerrar', theme: 'Cambiar color de pantalla', lang: 'Idioma', srLight: 'Cambiar a tema claro', srDark: 'Cambiar a tema oscuro', legalNote: 'Los documentos legales están en portugués, que es la versión vinculante.',
     profile: 'Sobre la atención', openProfile: 'Ver perfil de Thalyson', gd: 'Buenas noches', gm: 'Buenos días', ga: 'Buenas tardes', gn: 'Buenas noches',
     pBul1: 'Charla rápida antes de empezar para alinear presión, música e incienso',
-    pBul2: 'Horario exclusivo: no te cruzas con nadie al entrar ni al salir',
+    pBul2: 'El edificio tiene recepción: trae un documento con foto',
     pBul3: 'Suite residencial reservada en Bela Vista o en tu dirección en SP (estate ya duchado)',
     pHours: 'Horarios', pHoursV: 'Todos los días, de {a} a {b}', pPay: 'Pago', pPayV: 'Pix, tarjeta por aproximación en el celular o efectivo',
     pWhere: 'Lugar', pWhereV: 'Bela Vista (cerca del Metro Anhangabaú) o en tu dirección', pCancel: 'Cancelación', pCancelV: 'Gratis avisando hasta 12h antes',
@@ -1721,7 +1721,7 @@ export default function App() {
     const vibeTxt = `Incenso: ${data.incense ? 'Sim' : 'Não'} • Música: ${data.music ? 'Sim' : 'Não'}`;
     const hygieneTxt = isHome
       ? 'Saúde em dia e já estarei de banho tomado quando você chegar.'
-      : 'Saúde em dia e irei já de banho tomado.';
+      : 'Saúde em dia, irei já de banho tomado e levo documento com foto para a recepção.';
 
     const discLines: string[] = [];
     if (invoice.comboSave > 0) discLines.push(`  - Desconto combo aparo: -${money(invoice.comboSave)}`);
@@ -2031,7 +2031,7 @@ export default function App() {
                   </div>
                   <div className="sep-ui" />
                   <ul className="space-y-3 text-sm c-mute">
-                    <li className="flex items-center gap-2.5"><Icon name="shield" size={16} className="c-ok" /><span>{lang === 'en' ? '100% private · no reception' : lang === 'es' ? '100% privado · sin recepción' : '100% discreto · sem recepção'}</span></li>
+                    <li className="flex items-center gap-2.5"><Icon name="shield" size={16} className="c-ok" /><span>{lang === 'en' ? 'Front desk: bring a photo ID' : lang === 'es' ? 'Recepción: trae documento con foto' : 'Recepção: traga documento com foto'}</span></li>
                     <li className="flex items-center gap-2.5"><Icon name="clock" size={16} /><span>{lang === 'en' ? 'Daily from 09:00 to 22:00' : lang === 'es' ? 'Todos los días de 09:00 a 22:00' : 'Todos os dias das 09h às 22h'}</span></li>
                     <li className="flex items-center gap-2.5"><span className="dot" aria-hidden="true" /><span>{liveCal ? t('liveCal') : t('demo')}</span></li>
                   </ul>
@@ -2368,7 +2368,7 @@ export default function App() {
 
                         <div>
                           <Label htmlFor="nm" className="lbl-ui">{t('name')}</Label>
-                          <p className="text-xs c-mute mb-2 flex items-center gap-1.5"><Icon name="lock" size={13} /> {lang === 'en' ? 'Discreet · no reception, your name stays off the public calendar.' : lang === 'es' ? 'Discreto · sin recepción, tu nombre no sale en la agenda pública.' : 'Discrição total · sem recepção e seu nome não aparece na agenda pública.'}</p>
+                          <p className="text-xs c-mute mb-2 flex items-center gap-1.5"><Icon name="lock" size={13} /> {lang === 'en' ? 'Your name stays off the public calendar.' : lang === 'es' ? 'Tu nombre no sale en la agenda pública.' : 'Seu nome não aparece na agenda pública.'}</p>
                           <Input id="nm" autoComplete="given-name" type="text" value={data.name} maxLength={60} placeholder={t('namePh')} onChange={(e) => set({ name: e.target.value })} aria-invalid={touched && !!errors.name} aria-describedby={touched && errors.name ? 'nm-err' : undefined} />
                           {touched && errors.name && <p id="nm-err" className="err" role="alert">{errors.name}</p>}
                           <input type="text" name="website" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />

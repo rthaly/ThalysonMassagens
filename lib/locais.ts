@@ -25,7 +25,7 @@ export const LOCAIS: Local[] = [
     faq: [
       { q: 'A suíte fica em qual região da Bela Vista?', a: 'Na região da Avenida 9 de Julho, perto do Metrô Anhangabaú. O endereço exato eu mando pelo WhatsApp depois da reserva.' },
       { q: 'Posso remarcar se algo mudar?', a: 'Pode. Avisando até 12 horas antes, devolvo o sinal no Pix ou troco o dia sem custo.' },
-      { q: 'Preciso levar alguma coisa?', a: 'Só venha de banho tomado.' },
+      { q: 'Preciso levar alguma coisa?', a: 'Venha de banho tomado e traga um documento com foto: o prédio tem recepção.' },
     ],
   },
   {
@@ -93,7 +93,7 @@ export const LOCAIS: Local[] = [
     faq: [
       { q: 'O atendimento é na Liberdade?', a: 'O atendimento é na Bela Vista, bairro vizinho, perto do Metrô Anhangabaú. Também vou até o seu endereço em São Paulo.' },
       { q: 'Tem cupom de desconto?', a: 'Tem: o cupom RELAX25 dá R$ 25 a menos em qualquer massagem.' },
-      { q: 'Preciso levar alguma coisa?', a: 'Só venha de banho tomado.' },
+      { q: 'Preciso levar alguma coisa?', a: 'Venha de banho tomado e traga um documento com foto: o prédio tem recepção.' },
     ],
   },
   {
