@@ -70,6 +70,7 @@ const LANG_NAME: Record<Lang, string> = { pt: 'Português', en: 'English', es: '
 
 const T: Record<Lang, Record<string, string>> = {
   pt: {
+    slidesAlt: 'Homens relaxando durante a massagem',
     bookS: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp e eu confirmo por lá.',
     bookH: 'Agende seu horário',
     ar4D: 'Sinal de R$ 40 no Pix para segurar o horário. O resto você paga depois da sessão, no Pix, cartão ou dinheiro.',
@@ -197,6 +198,7 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Horários conferidos agora na minha agenda.',
   },
   en: {
+    slidesAlt: 'Men relaxing during a massage',
     bookS: 'Takes a minute. The request goes ready to my WhatsApp and I confirm there.',
     bookH: 'Book your time',
     ar4D: 'R$ 40 Pix deposit to hold your time. The rest is paid after the session, by Pix, card or cash.',
@@ -324,6 +326,7 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Times checked live on my calendar.',
   },
   es: {
+    slidesAlt: 'Hombres relajándose durante el masaje',
     bookS: 'Toma un minuto. El pedido va listo a mi WhatsApp y confirmo por ahí.',
     bookH: 'Reserva tu horario',
     ar4D: 'Seña de R$ 40 por Pix para reservar la hora. El resto lo pagas después de la sesión, por Pix, tarjeta o efectivo.',
@@ -1035,6 +1038,25 @@ const Icon = memo(({ name, size = 20, className = '' }: { name: IconName; size?:
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true"><path d={ICONS[name]} /></svg>
 ));
 
+// Fotos de bem-estar do topo (Unsplash, licença livre). Trocam a cada 5 s com esmaecer; com "reduzir animação" fica só a primeira.
+const SLIDES = [1, 2, 3, 4, 5].map((n) => `/bem-estar/${n}.jpg`);
+function HeroSlides({ alt }: { alt: string }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setI((v) => (v + 1) % SLIDES.length), 5000);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div className="slides" role="img" aria-label={alt}>
+      {SLIDES.map((src, k) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={src} src={src} alt="" aria-hidden="true" loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : 'low'} className={k === i ? 'on' : ''} />
+      ))}
+    </div>
+  );
+}
+
 function Avatar({ className, alt, style }: { className: string; alt: string; style?: CSSProperties }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true} className={`${className} serif inline-flex items-center justify-center`} style={{ background: 'var(--acc)', color: 'var(--onacc)' }}>T</span>;
@@ -1437,7 +1459,7 @@ const CSS = `
 .hero-chips{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:8px}.hero-chips li{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;background:color-mix(in srgb,var(--surf) 70%,transparent)}
 .hero-next{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0}
 .show-grid{display:grid;gap:16px}@media(min-width:860px){.show-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.show-card{height:100%;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;border-top:3px solid var(--c)}
+.show-card{height:100%;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;border-top:3px solid var(--c);overflow:hidden}.show-img{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 4px;aspect-ratio:3/2;object-fit:cover}.slides{position:relative;width:100%;height:100%}.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}.slides img.on{opacity:1}@media (prefers-reduced-motion:reduce){.slides img{transition:none}}
 .show-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .show-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .show-tag{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
@@ -2096,7 +2118,7 @@ export default function App() {
             <div className="glow" aria-hidden="true" />
             <div className="relative hero-grid">
               <div className="min-w-0">
-                <div className="hero-photo-mob rise"><Avatar className="w-full h-full" alt="Thalyson, massagista na Bela Vista" /></div>
+                <div className="hero-photo-mob rise"><HeroSlides alt={t('slidesAlt')} /></div>
                 <Reveal><p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p></Reveal>
                 <Title as="h1" className="mb-4" style={{ fontSize: 'clamp(40px,9.5vw,74px)' }}>{t('h1')}</Title>
                 <Reveal delay={200}><p className="text-lg leading-relaxed mb-6 max-w-md c-mute">{isReturning ? t('smartSub') : t('sub')}</p></Reveal>
@@ -2115,7 +2137,7 @@ export default function App() {
               </div>
               <aside className="hero-side" aria-label={SITE_NAME}>
                 <div className="glass-ui p-7 space-y-5">
-                  <div className="hero-photo-card"><Avatar className="w-full h-full" alt="Thalyson, massagista na Bela Vista" /></div>
+                  <div className="hero-photo-card"><HeroSlides alt={t('slidesAlt')} /></div>
                   <div className="flex items-center gap-4">
                     <div className="min-w-0">
                       <p className="serif text-2xl leading-tight">Thalyson</p>
@@ -2175,6 +2197,8 @@ export default function App() {
                 return (
                   <Reveal key={p.id} delay={i * 80} className="h-full">
                     <article className="show-card glass-ui" style={{ ['--c' as string]: `rgb(${THEME_RGB[p.theme][theme]})` } as CSSProperties}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="show-img" src={`/bem-estar/${p.id === 'classica' ? 2 : p.id === 'sensitiva' ? 4 : 5}-card.jpg`} alt="" aria-hidden="true" loading="lazy" width={720} height={480} />
                       <div className="show-top">
                         <span className="show-ico" aria-hidden="true"><Icon name={ico} size={20} /></span>
                         <span className="show-tag">{t(`ssTag_${p.id}`)}</span>
