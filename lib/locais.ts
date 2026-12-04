@@ -20,7 +20,7 @@ export const LOCAIS: Local[] = [
     blocos: [
       { h2: 'Para quem é este atendimento', p: 'Para quem trabalha sentado o dia inteiro, treina pesado ou chega ao fim da semana com o corpo travado e a cabeça ligada. Muita gente que passa por aqui nunca fez uma sessão assim, e tudo bem: antes de começar eu pergunto o que você prefere e o que não quer.' },
       { h2: 'Como funciona a reserva', p: 'Você escolhe a sessão e o horário no site, manda o pedido pelo WhatsApp e faz o Pix do sinal de R$ 40, que entra como desconto no valor total. Eu confirmo pessoalmente. O endereço exato da suíte vai pelo WhatsApp depois da reserva.' },
-      { h2: 'Sessões e valores', p: 'A Massagem Clássica (40 a 60 minutos) custa a partir de R$ 180 e é a mais indicada para costas, ombros e pescoço travados. A Massagem Sensitiva (60 a 80 minutos), a partir de R$ 220, é a mais pedida por quem quer desligar da rotina. O aparo masculino na máquina custa R$ 130.' },
+      { h2: 'Sessões e valores', p: 'A Massagem Terapêutica Relaxante (40 a 60 minutos) custa a partir de R$ 180 e é a mais indicada para costas, ombros e pescoço travados. A Massagem Sensitiva (60 a 80 minutos), a partir de R$ 220, é a mais pedida por quem quer desligar da rotina. O aparo masculino na máquina custa R$ 130.' },
     ],
     faq: [
       { q: 'A suíte fica em qual região da Bela Vista?', a: 'Na região da Avenida 9 de Julho, perto do Metrô Anhangabaú. O endereço exato eu mando pelo WhatsApp depois da reserva.' },
@@ -35,14 +35,14 @@ export const LOCAIS: Local[] = [
     h1: 'Massagem perto da Avenida Paulista',
     intro: 'Se você trabalha na Paulista ou na Consolação, dá para marcar uma sessão depois do expediente. Atendo na Bela Vista, vizinha da Paulista, com horário marcado e só uma pessoa por vez.',
     blocos: [
-      { h2: 'Depois do expediente na Paulista', p: 'Se você sai do escritório com o pescoço duro e os ombros sobrecarregados, a Massagem Clássica foi feita para isso. Ela dura de 40 a 60 minutos, cabe numa saída do trabalho e trabalha o corpo todo com pressão firme, de pés e panturrilhas a costas, pescoço, braços e mãos.' },
+      { h2: 'Depois do expediente na Paulista', p: 'Se você sai do escritório com o pescoço duro e os ombros sobrecarregados, a Massagem Terapêutica Relaxante foi feita para isso. Ela dura de 40 a 60 minutos, cabe numa saída do trabalho e trabalha o corpo todo com pressão firme, de pés e panturrilhas a costas, pescoço, braços e mãos.' },
       { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 23h30. O site mostra os horários livres e o próximo disponível. Se preferir, também vou até o seu endereço em São Paulo; nos horários de trânsito pesado há uma taxa de deslocamento de R$ 18.' },
-      { h2: 'Como reservar', p: 'Escolha a sessão no site e envie o pedido pelo WhatsApp. O sinal de R$ 40 no Pix segura o horário e é descontado do total. Na primeira sessão há R$ 15 de desconto automático.' },
+      { h2: 'Como reservar', p: 'Escolha a sessão no site e envie o pedido pelo WhatsApp. O sinal de R$ 40 no Pix segura o horário e é descontado do total.' },
     ],
     faq: [
       { q: 'Você atende em hotel ou escritório perto da Paulista?', a: 'Atendo no endereço do cliente em São Paulo. Combinamos os detalhes pelo WhatsApp antes de confirmar.' },
-      { q: 'Quanto custa a primeira sessão?', a: 'A Massagem Clássica começa em R$ 180 e a primeira sessão tem R$ 15 de desconto automático. Os valores de cada sessão aparecem antes de você enviar o pedido.' },
-      { q: 'Dá para fazer uma sessão curta?', a: 'A Massagem Clássica dura de 40 a 60 minutos e o aparo masculino, de 40 a 60. As demais sessões duram de 60 a 80 minutos, e o tempo exato varia de acordo com o ritmo da sessão.' },
+      { q: 'Quanto custa a primeira sessão?', a: 'A Massagem Terapêutica Relaxante começa em R$ 180. Os valores de cada sessão aparecem antes de você enviar o pedido.' },
+      { q: 'Dá para fazer uma sessão curta?', a: 'A Massagem Terapêutica Relaxante dura de 40 a 60 minutos e o aparo masculino, de 40 a 60. As demais sessões duram de 60 a 80 minutos, e o tempo exato varia de acordo com o ritmo da sessão.' },
     ],
   },
   {

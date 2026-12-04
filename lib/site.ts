@@ -13,11 +13,11 @@ export const SITE_NAME = 'Relaxar hoje com Thalyson'
 
 // Nomes públicos (seguem a regra do marketing: nada explícito em canais indexados pelo Google).
 export const PUBLIC_SERVICES = [
-  { name: 'Massagem Clássica', description: 'Massagem terapêutica do corpo todo, com pressão firme e pistola massageadora nos pontos mais tensos.', minutes: '40 a 60', price: 180 },
+  { name: 'Massagem Terapêutica Relaxante', description: 'Massagem terapêutica do corpo todo, com pressão firme e pistola massageadora nos pontos mais tensos.', minutes: '40 a 60', price: 180 },
   { name: 'Massagem Sensitiva', description: 'Começa com a massagem terapêutica e segue com toques leves pelo corpo todo.', minutes: '60 a 80', price: 220 },
-  { name: 'Sessão Sensações', description: 'Sessão de relaxamento profundo, com massagem terapêutica e toques variados, no seu ritmo.', minutes: '60 a 80', price: 290 },
-  { name: 'Sessão Completa', description: 'A sessão mais completa, com massagem terapêutica e atenção ao corpo todo, no seu ritmo.', minutes: '60 a 80', price: 390 },
-  { name: 'Aparo masculino', description: 'Aparo na máquina com pentes higienizados, sem lâmina, em até 3 regiões.', minutes: '40 a 60', price: 130 },
+  { name: 'Massagem Sensorial', description: 'Sessão de relaxamento profundo, com massagem terapêutica e toques variados, no seu ritmo.', minutes: '60 a 80', price: 290 },
+  { name: 'Massagem Relaxante Completa', description: 'A sessão mais completa, com massagem terapêutica e atenção ao corpo todo, no seu ritmo.', minutes: '60 a 80', price: 390 },
+  { name: 'Aparo Masculino na Máquina', description: 'Aparo na máquina com pentes higienizados, sem lâmina, em até 3 regiões.', minutes: '40 a 60', price: 130 },
 ]
 
 export const PUBLIC_FAQ = [
