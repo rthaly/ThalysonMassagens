@@ -36,7 +36,7 @@ const C = {
     { code: 'RELAX25', pct: 0 },
   ],
   SIGNAL: 40,
-  FIRST: 15,
+  FIRST: 0,
   REQ_FEE: 140,
   PEAK_FEE: 18,
   PIX_DISC: 0, // sem desconto por forma de pagamento: preço único e redondo
@@ -85,8 +85,8 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Escolha a sessão', s2: 'Avulsa, combo ou plano', s3: 'Onde, dia e horário', s4: 'Confira e envie',
-    min: 'min', flowH: 'O que acontece', firstBadge: '1ª vez: R$ 15 off', firstShort: '1ª vez', pixHint: 'no Pix',
-    oSingle: 'Sessão avulsa', oSingleD: 'Sem compromisso. Já entra com R$ 15 de desconto na primeira vez.',
+    min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: '1ª vez', pixHint: 'no Pix',
+    oSingle: 'Sessão avulsa', oSingleD: 'Sem compromisso. Com o cupom RELAX25 você paga R$ 25 a menos.',
     oCombo: 'Sessão + aparo de pelos', oComboD: 'Faço o aparo na máquina em até 3 regiões no mesmo atendimento.',
     oBiweekly: '2x no mês (Quinzenal • 10% off)', oBiweeklyD: '2 sessões para usar em até {n} dias. Você marca a 1ª agora e combina a 2ª direto comigo.',
     oPack: 'Pacote 5 sessões (1 grátis)', oPackD: 'Pague 4 e ganhe a 5ª. Validade de {n} dias para agendar pelo WhatsApp.',
@@ -142,7 +142,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horários', pHoursV: 'Todos os dias, das {a} às {b}', pPay: 'Pagamento', pPayV: 'Pix, cartão por aproximação no celular ou dinheiro',
     pWhere: 'Local', pWhereV: 'Bela Vista (perto do Metrô Anhangabaú) ou no seu endereço', pCancel: 'Cancelamento', pCancelV: 'Grátis avisando até 12h antes',
     pForget: 'Apagar meus dados deste aparelho', forgot: 'Pronto, dados apagados.',
-    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Como funciona', howS: 'Sem cadastro e sem pagar nada no site.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Na primeira vez você paga R$ 15 a menos. O aparo avulso não tem desconto.', 
+    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Como funciona', howS: 'Sem cadastro e sem pagar nada no site.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Com o cupom RELAX25 você paga R$ 25 a menos em qualquer massagem. O aparo avulso não tem desconto.', 
     quizH: 'Não sabe qual escolher?', quizS: '3 toques e eu te indico a sessão certa para hoje.', quizStart: 'Descobrir minha sessão',
     quizQ1: 'O que você mais precisa hoje?', quizA1a: 'Soltar costas e ombros travados', quizA1b: 'Desligar a cabeça e relaxar o corpo todo', quizA1c: 'Algo mais intenso e com mais contato', quizA1d: 'Só aparar os pelos',
     quizQ2: 'Já fez uma sessão assim antes?', quizA2a: 'É minha primeira vez', quizA2b: 'Já fiz outras vezes',
@@ -153,7 +153,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'Com o plano 2x no mês você economiza {v}.', quizFirst: 'Primeira vez: R$ 15 de desconto já aplicado.',
+    quizPlan: 'Com o plano 2x no mês você economiza {v}.', quizFirst: 'Use o cupom RELAX25 e pague R$ 25 a menos.',
     draftH: 'Continuar sua reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Começar do zero',
     nudgeH: 'Ficou alguma dúvida?', nudgeP: 'Me chama no WhatsApp que eu respondo rápido. Sua sessão já vai escrita na mensagem.', nudgeBtn: 'Tirar dúvida no WhatsApp', nudgeClose: 'Agora não',
     nudgeMsg: 'Oi Thalyson! Estava vendo a sessão {s} no site e fiquei com uma dúvida:',
@@ -175,8 +175,8 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Choose your session', s2: 'Single, combo or plan', s3: 'Where, day and time', s4: 'Review and send',
-    min: 'min', flowH: 'What happens', firstBadge: '1st visit: R$ 15 off', firstShort: '1st visit', pixHint: 'on Pix',
-    oSingle: 'Single session', oSingleD: 'No commitment. Includes R$ 15 off your first visit.',
+    min: 'min', flowH: 'What happens', firstBadge: 'RELAX25: R$ 25 off', firstShort: '1st visit', pixHint: 'on Pix',
+    oSingle: 'Single session', oSingleD: 'No commitment. With the RELAX25 coupon you pay R$ 25 less.',
     oCombo: 'Session + body trimming', oComboD: 'Clipper trimming on up to 3 areas in the same appointment.',
     oBiweekly: '2x a month (Biweekly • 10% off)', oBiweeklyD: '2 sessions to use within {n} days. Book your 1st now and schedule the 2nd directly with me.',
     oPack: '5-session pack (1 free)', oPackD: 'Pay for 4 and get the 5th free. Valid for {n} days via WhatsApp.',
@@ -232,7 +232,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Hours', pHoursV: 'Every day, from {a} to {b}', pPay: 'Payment', pPayV: 'Pix, card by tap on my phone, or cash',
     pWhere: 'Location', pWhereV: 'Bela Vista (near Anhangabaú Metro) or at your address', pCancel: 'Cancellation', pCancelV: 'Free up to 12h in advance',
     pForget: 'Clear my data from this device', forgot: 'Done, data cleared.',
-    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'How it works', howS: 'No sign-up and nothing to pay on the site.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'On your first visit you pay R$ 15 less. The trim alone has no discount.', 
+    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'How it works', howS: 'No sign-up and nothing to pay on the site.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'With the RELAX25 coupon you pay R$ 25 less on any massage. The trim alone has no discount.', 
     quizH: 'Not sure which one?', quizS: '3 taps and I’ll point you to the right session for today.', quizStart: 'Find my session',
     quizQ1: 'What do you need most today?', quizA1a: 'Loosen a stiff back and shoulders', quizA1b: 'Switch off and relax the whole body', quizA1c: 'Something more intense, with more contact', quizA1d: 'Just a trim',
     quizQ2: 'Have you done a session like this before?', quizA2a: 'It’s my first time', quizA2b: 'I’ve done it before',
@@ -243,7 +243,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'With the 2x a month plan you save {v}.', quizFirst: 'First time: R$ 15 off already applied.',
+    quizPlan: 'With the 2x a month plan you save {v}.', quizFirst: 'Use the RELAX25 coupon and pay R$ 25 less.',
     draftH: 'Continue your booking?', draftP: '{s} • {d}', draftBtn: 'Continue', draftNo: 'Start fresh',
     nudgeH: 'Any questions?', nudgeP: 'Message me on WhatsApp and I’ll reply fast. Your session is already in the message.', nudgeBtn: 'Ask on WhatsApp', nudgeClose: 'Not now',
     nudgeMsg: 'Hi Thalyson! I was looking at the {s} session on your site and have a question:',
@@ -265,8 +265,8 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Elige la sesión', s2: 'Individual, combo o plan', s3: 'Dónde, día y horario', s4: 'Revisa y envía',
-    min: 'min', flowH: 'Qué pasa', firstBadge: '1ª vez: R$ 15 off', firstShort: '1ª vez', pixHint: 'en Pix',
-    oSingle: 'Sesión individual', oSingleD: 'Sin compromiso. Ya entra con R$ 15 de descuento la primera vez.',
+    min: 'min', flowH: 'Qué pasa', firstBadge: 'RELAX25: R$ 25 off', firstShort: '1ª vez', pixHint: 'en Pix',
+    oSingle: 'Sesión individual', oSingleD: 'Sin compromiso. Con el cupón RELAX25 pagas R$ 25 menos.',
     oCombo: 'Sesión + recorte de vello', oComboD: 'Recorte a máquina en hasta 3 zonas en la misma atención.',
     oBiweekly: '2x al mes (Quincenal • 10% off)', oBiweeklyD: '2 sesiones para usar en hasta {n} días. Agendas la 1ª ahora y combinas la 2ª directo conmigo.',
     oPack: 'Paquete 5 sesiones (1 gratis)', oPackD: 'Paga 4 y gana la 5ª. Validez de {n} días para agendar por WhatsApp.',
@@ -322,7 +322,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horarios', pHoursV: 'Todos los días, de {a} a {b}', pPay: 'Pago', pPayV: 'Pix, tarjeta por aproximación en el celular o efectivo',
     pWhere: 'Lugar', pWhereV: 'Bela Vista (cerca del Metro Anhangabaú) o en tu dirección', pCancel: 'Cancelación', pCancelV: 'Gratis avisando hasta 12h antes',
     pForget: 'Borrar mis datos de este dispositivo', forgot: 'Listo, datos borrados.',
-    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Cómo funciona', howS: 'Sin registro y sin pagar nada en el sitio.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'En tu primera vez pagas R$ 15 menos. El recorte solo no tiene descuento.', 
+    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Cómo funciona', howS: 'Sin registro y sin pagar nada en el sitio.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Con el cupón RELAX25 pagas R$ 25 menos en cualquier masaje. El recorte solo no tiene descuento.', 
     quizH: '¿No sabes cuál elegir?', quizS: '3 toques y te indico la sesión ideal para hoy.', quizStart: 'Descubrir mi sesión',
     quizQ1: '¿Qué necesitas más hoy?', quizA1a: 'Soltar espalda y hombros trabados', quizA1b: 'Apagar la cabeza y relajar todo el cuerpo', quizA1c: 'Algo más intenso y con más contacto', quizA1d: 'Solo recortar el vello',
     quizQ2: '¿Ya hiciste una sesión así?', quizA2a: 'Es mi primera vez', quizA2b: 'Ya lo hice antes',
@@ -333,7 +333,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'Con el plan 2x al mes ahorras {v}.', quizFirst: 'Primera vez: R$ 15 de descuento ya aplicado.',
+    quizPlan: 'Con el plan 2x al mes ahorras {v}.', quizFirst: 'Usa el cupón RELAX25 y paga R$ 25 menos.',
     draftH: '¿Continuar tu reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Empezar de cero',
     nudgeH: '¿Te quedó alguna duda?', nudgeP: 'Escríbeme por WhatsApp y respondo rápido. Tu sesión ya va en el mensaje.', nudgeBtn: 'Preguntar por WhatsApp', nudgeClose: 'Ahora no',
     nudgeMsg: '¡Hola Thalyson! Estaba viendo la sesión {s} en tu sitio y tengo una duda:',

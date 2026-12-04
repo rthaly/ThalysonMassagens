@@ -1149,7 +1149,7 @@ function Links({ setAviso }: { setAviso: (s: string) => void }) {
           </button>
         </div>
       ))}
-      <p className="admin-note">Cupom ativo: RELAX25 (R$ 25 de desconto em cada sessão, no lugar dos R$ 15 da primeira vez). Para trocar o código ou o valor, peça para eu ajustar.</p>
+      <p className="admin-note">Cupom ativo: RELAX25 (R$ 25 de desconto em cada massagem). Para trocar o código ou o valor, peça para eu ajustar.</p>
     </section>
   )
 }
