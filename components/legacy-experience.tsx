@@ -1909,7 +1909,7 @@ export default function App() {
           <span className="ring" /><span className="ring" style={{ animationDelay: '1.2s' }} /><span className="ring" style={{ animationDelay: '2.4s' }} />
           <div className="core" style={{ display: 'grid', placeItems: 'center', background: 'var(--acc)', color: 'var(--onacc)' }}><span className="serif" style={{ fontSize: 64, lineHeight: 1 }}>T</span></div>
         </div>
-        <h1 className="serif font-light mt-10 rise" style={{ fontSize: 'clamp(30px,7vw,44px)', letterSpacing: '-0.01em', animationDelay: '.3s' }}>{SITE_NAME}</h1>
+        <p className="serif font-light mt-10 rise" style={{ fontSize: 'clamp(30px,7vw,44px)', letterSpacing: '-0.01em', lineHeight: 1.1, animationDelay: '.3s' }}>{SITE_NAME}</p>
         <p className="mt-3 rise text-sm c-mute" style={{ animationDelay: '.7s' }}>{t('loadMsg')}</p>
         <div className="mt-8 w-48 rounded-full overflow-hidden" style={{ height: 3, background: 'var(--line)' }}><div className="loadbar h-full" style={{ background: 'var(--acc)' }} /></div>
       </div>

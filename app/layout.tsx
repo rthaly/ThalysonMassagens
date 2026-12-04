@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
 import { Fraunces, Poppins } from 'next/font/google'
-import { PUBLIC_FAQ, PUBLIC_SERVICES, SITE_NAME, SITE_URL } from '@/lib/site'
+import { PUBLIC_SERVICES, SITE_NAME, SITE_URL } from '@/lib/site'
 import './globals.css'
 
 // Fontes servidas pelo próprio site: sem pedir ao Google na hora de abrir a página
@@ -11,7 +11,7 @@ const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Relaxar hoje com Thalyson | Massagem na Bela Vista, SP', template: '%s | Relaxar hoje com Thalyson' },
-  description: 'Atendimento individual de massagem na Bela Vista, São Paulo, perto do Metrô Anhangabaú. Veja horários livres, escolha sua sessão e confirme direto com Thalyson pelo WhatsApp.',
+  description: 'Massagem individual na Bela Vista, SP, perto do Metrô Anhangabaú. Veja os horários livres, escolha a sessão e reserve direto com Thalyson.',
   applicationName: SITE_NAME,
   keywords: ['massagem Bela Vista', 'massagem Anhangabaú', 'massagem centro SP', 'massagem masculina São Paulo', 'massagem relaxante SP', 'massagem perto da Paulista'],
   openGraph: { type: 'website', locale: 'pt_BR', url: SITE_URL, siteName: SITE_NAME, title: 'Tire o peso do corpo. Desligue a cabeça.', description: 'Sessões individuais na Bela Vista ou no seu endereço em São Paulo. Direto com Thalyson, sem intermediários.' },
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     url: SITE_URL,
     telephone: '+55 17 99136-0413',
     priceRange: 'R$ 130–390',
-    image: `${SITE_URL}/apple-icon.png`,
+    image: `${SITE_URL}/opengraph-image`,
     address: { '@type': 'PostalAddress', streetAddress: 'Avenida 9 de Julho', addressLocality: 'São Paulo', addressRegion: 'SP', addressCountry: 'BR', postalCode: '01313-000' },
     geo: { '@type': 'GeoCoordinates', latitude: -23.55, longitude: -46.64 },
     areaServed: ['Bela Vista', 'Bixiga', 'Centro', 'República', 'Consolação', 'Liberdade', 'Av. Paulista'].map((name) => ({ '@type': 'Place', name: `${name}, São Paulo` })),
@@ -47,6 +47,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       itemListElement: PUBLIC_SERVICES.map((s) => ({ '@type': 'Offer', price: s.price, priceCurrency: 'BRL', itemOffered: { '@type': 'Service', name: s.name, description: `${s.description} ${s.minutes} minutos.` } })),
     },
   }
-  const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: PUBLIC_FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
-  return <html lang="pt-BR" data-theme="light" className={`${fraunces.variable} ${poppins.variable}`}><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([business, faq]) }}/>{children}{process.env.NODE_ENV === 'production' && <Analytics/>}</body></html>
+  return <html lang="pt-BR" data-theme="light" className={`${fraunces.variable} ${poppins.variable}`}><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }}/>{children}{process.env.NODE_ENV === 'production' && <Analytics/>}</body></html>
 }

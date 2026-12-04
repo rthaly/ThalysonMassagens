@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ local: st
   const { local } = await params
   const l = getLocal(local)
   if (!l) return {}
-  return { title: { absolute: `${l.title} | Thalyson` }, description: l.description, alternates: { canonical: `/massagem/${l.slug}` }, openGraph: { title: l.h1, description: l.description, url: `${SITE_URL}/massagem/${l.slug}` } }
+  return { title: { absolute: `${l.title} | Thalyson` }, description: l.description, alternates: { canonical: `/massagem/${l.slug}` }, openGraph: { title: l.h1, description: l.description, url: `${SITE_URL}/massagem/${l.slug}`, images: [`${SITE_URL}/opengraph-image`] } }
 }
 
 export default async function Page({ params }: { params: Promise<{ local: string }> }) {

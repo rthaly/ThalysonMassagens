@@ -12,6 +12,8 @@ Site Next.js de massagem individual na Bela Vista, São Paulo (https://relaxarho
 4. `.claude/skills/stop-slop/SKILL.md` e `.claude/skills/humanizer/SKILL.md` (texto direto, sem clichê de IA).
 5. `marketing/INSTRUCOES-DO-PROJETO.md` (arquivo local) e `marketing/CONHECIMENTO-NEGOCIO.md` (tabela oficial de sessões e preços).
 
+6. Para conteúdo de marketing (legenda, criativo, WhatsApp): `.claude/skills/criativos-instagram/SKILL.md` e `.claude/skills/conferir-precos/SKILL.md`. Rode `node marketing/criativos/conferir-precos.mjs` antes de entregar qualquer texto com "R$".
+
 `.claude/skills/design-taste-frontend` também está na pasta, mas é um fluxo de site estático com regras que conflitam com este projeto (fundo escuro, legenda sobre foto). Use só como referência de princípios, não rode o fluxo dele.
 
 **Qualquer alteração de interface ou de texto** aplica 1 a 4. **Antes de finalizar**, rode `npm run build`, informe erro ou aviso, e rode a checagem da skill `relaxar-revisao` (termos proibidos, 360 px, toque de 44 px, contraste).
