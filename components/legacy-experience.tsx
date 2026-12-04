@@ -70,6 +70,8 @@ const LANG_NAME: Record<Lang, string> = { pt: 'Português', en: 'English', es: '
 
 const T: Record<Lang, Record<string, string>> = {
   pt: {
+    heroLine: 'Sessões a partir de {a}. Você reserva com sinal de {s} no Pix e paga o resto depois.',
+    restH1: 'Na 1ª sessão: {v}',
     sFormat: 'Formato',
     stepOf: 'Passo {a} de {b}',
     noCouponPlan: 'Planos já têm desconto, por isso o cupom não vale aqui.',
@@ -113,9 +115,9 @@ const T: Record<Lang, Record<string, string>> = {
     cep: 'CEP', street: 'Rua ou Avenida', number: 'Nº', comp: 'Apto / Bloco', bairro: 'Bairro', addrErr: 'Preencha rua, número e bairro.', cepFail: 'CEP não encontrado. Preencha manualmente.',
     date: 'Dia', time: 'Horário de início', session: 'Duração:', peak: 'Trânsito', noSlots: 'Agenda cheia neste dia. Escolha outra data acima.',
     demo: 'Horários sujeitos a confirmação rápida no WhatsApp.', dateErr: 'Escolha um dia.', timeErr: 'Escolha um horário.', from: 'Das', to: 'às', unavailable: 'ocupado',
-    cont: 'Revisar pedido', fill: 'Preencha os campos destacados acima', change: 'Alterar dados', sPack: 'Sessão', sWhen: 'Data e horário', sLoc: 'Local', sLocStudio: 'Suíte Bela Vista (próximo ao Metrô Anhangabaú)',
+    cont: 'Ver resumo', fill: 'Preencha os campos destacados acima', change: 'Alterar dados', sPack: 'Sessão', sWhen: 'Quando', sLoc: 'Local', sLocStudio: 'Suíte Bela Vista (próximo ao Metrô Anhangabaú)',
     lPack: 'Sessão escolhida', lPack2: '2 sessões', lPack5: '5 sessões', lCombo: 'Aparo de pelos (combo)', lTime: '+30 minutos extras', lReq: 'Pedido específico', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano/pacote', lFirst: 'Desconto 1ª sessão', lCoupon: 'Cupom aplicado', lPeak: 'Deslocamento / trânsito', lPix: 'Desconto Pix (3%)',
-    saved: 'Total economizado', total: 'Valor total final', signal: 'Sinal da reserva (Pix agora)', rest: 'Restante após a sessão',
+    saved: 'Total economizado', total: 'Total', signal: 'Sinal da reserva (Pix agora)', rest: 'Restante após a sessão',
     prefsH: 'Clima da sessão (opcional)', prefIncenseS: 'Incenso aceso', prefMusicS: 'Música ambiente', seeReviews: 'Ver avaliações', aboutN: 'Thalyson, na Bela Vista (SP)',
     prefIncense: 'Gosto de incenso aceso',
     prefMusic: 'Quero música ambiente tocando',
@@ -153,7 +155,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horários', pHoursV: 'Todos os dias, das {a} às {b}', pPay: 'Pagamento', pPayV: 'Pix, cartão por aproximação no celular ou dinheiro',
     pWhere: 'Local', pWhereV: 'Bela Vista (perto do Metrô Anhangabaú) ou no seu endereço', pCancel: 'Cancelamento', pCancelV: 'Grátis avisando até 12h antes',
     pForget: 'Apagar meus dados deste aparelho', forgot: 'Pronto, dados apagados.',
-    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Como funciona', howS: 'Sem cadastro e sem pagar nada no site.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Com o cupom RELAX25 você paga R$ 25 a menos em qualquer massagem. O aparo avulso não tem desconto.', 
+    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Como funciona', howS: 'Sem cadastro e sem pagar nada no site.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Toque numa sessão para ver o passo a passo.', 
     quizH: 'Não sabe qual escolher?', quizS: '2 toques e eu te indico a sessão certa para hoje.', quizStart: 'Descobrir minha sessão',
     quizQ1: 'O que você mais precisa hoje?', quizA1a: 'Soltar costas e ombros travados', quizA1b: 'Desligar a cabeça e relaxar o corpo todo', quizA1c: 'Algo mais intenso e com mais contato', quizA1d: 'Só aparar os pelos',
     quizQ2: 'Já fez uma sessão assim antes?', quizA2a: 'É minha primeira vez', quizA2b: 'Já fiz outras vezes',
@@ -171,6 +173,8 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Horários conferidos agora na agenda do Thalyson.',
   },
   en: {
+    heroLine: 'Sessions from {a}. Hold your time with a {s} Pix deposit and pay the rest after.',
+    restH1: 'At the 1st session: {v}',
     sFormat: 'Format',
     stepOf: 'Step {a} of {b}',
     noCouponPlan: 'Plans are already discounted, so the coupon does not apply.',
@@ -214,7 +218,7 @@ const T: Record<Lang, Record<string, string>> = {
     cep: 'ZIP code', street: 'Street or Avenue', number: 'No.', comp: 'Apt / Unit', bairro: 'Neighborhood', addrErr: 'Fill in street, number and neighborhood.', cepFail: 'ZIP code not found. Fill in manually.',
     date: 'Day', time: 'Start time', session: 'Duration:', peak: 'Traffic', noSlots: 'Fully booked on this day. Pick another date above.',
     demo: 'Times subject to quick confirmation on WhatsApp.', dateErr: 'Choose a day.', timeErr: 'Choose a time.', from: 'From', to: 'to', unavailable: 'booked',
-    cont: 'Review request', fill: 'Fill in the highlighted fields above', change: 'Edit details', sPack: 'Session', sWhen: 'Date & time', sLoc: 'Location', sLocStudio: 'Bela Vista Suite (near Anhangabaú Metro)',
+    cont: 'See summary', fill: 'Fill in the highlighted fields above', change: 'Edit details', sPack: 'Session', sWhen: 'Date & time', sLoc: 'Location', sLocStudio: 'Bela Vista Suite (near Anhangabaú Metro)',
     lPack: 'Chosen session', lPack2: '2 sessions', lPack5: '5 sessions', lCombo: 'Body trimming (combo)', lTime: '+30 extra minutes', lReq: 'Specific request', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Plan/pack discount', lFirst: '1st session discount', lCoupon: 'Coupon applied', lPeak: 'Travel / traffic', lPix: 'Pix discount (3%)',
     saved: 'Total saved', total: 'Final total', signal: 'Booking deposit (Pix now)', rest: 'Balance after session',
     prefsH: 'Session atmosphere (optional)', prefIncenseS: 'Incense on', prefMusicS: 'Background music', seeReviews: 'See reviews', aboutN: 'Thalyson, in Bela Vista (SP)',
@@ -254,7 +258,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Hours', pHoursV: 'Every day, from {a} to {b}', pPay: 'Payment', pPayV: 'Pix, card by tap on my phone, or cash',
     pWhere: 'Location', pWhereV: 'Bela Vista (near Anhangabaú Metro) or at your address', pCancel: 'Cancellation', pCancelV: 'Free up to 12h in advance',
     pForget: 'Clear my data from this device', forgot: 'Done, data cleared.',
-    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'How it works', howS: 'No sign-up and nothing to pay on the site.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'With the RELAX25 coupon you pay R$ 25 less on any massage. The trim alone has no discount.', 
+    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'How it works', howS: 'No sign-up and nothing to pay on the site.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'Tap a session to see it step by step.', 
     quizH: 'Not sure which one?', quizS: '2 taps and I\'ll suggest the right session for today.', quizStart: 'Find my session',
     quizQ1: 'What do you need most today?', quizA1a: 'Loosen a stiff back and shoulders', quizA1b: 'Switch off and relax the whole body', quizA1c: 'Something more intense, with more contact', quizA1d: 'Just a trim',
     quizQ2: 'Have you done a session like this before?', quizA2a: 'It’s my first time', quizA2b: 'I’ve done it before',
@@ -272,6 +276,8 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Times checked live on Thalyson’s calendar.',
   },
   es: {
+    heroLine: 'Sesiones desde {a}. Reservas con una seña de {s} por Pix y pagas el resto después.',
+    restH1: 'En la 1ª sesión: {v}',
     sFormat: 'Formato',
     stepOf: 'Paso {a} de {b}',
     noCouponPlan: 'Los planes ya tienen descuento, por eso el cupón no aplica.',
@@ -315,9 +321,9 @@ const T: Record<Lang, Record<string, string>> = {
     cep: 'CEP', street: 'Calle o Avenida', number: 'Nº', comp: 'Depto / Bloque', bairro: 'Barrio', addrErr: 'Completa calle, número y barrio.', cepFail: 'CEP no encontrado. Completa manualmente.',
     date: 'Día', time: 'Hora de inicio', session: 'Duración:', peak: 'Tráfico', noSlots: 'Agenda llena este día. Elige otra fecha arriba.',
     demo: 'Horarios sujetos a confirmación rápida en WhatsApp.', dateErr: 'Elige un día.', timeErr: 'Elige un horario.', from: 'De', to: 'a', unavailable: 'ocupado',
-    cont: 'Revisar pedido', fill: 'Completa los campos marcados arriba', change: 'Cambiar datos', sPack: 'Sesión', sWhen: 'Fecha y horario', sLoc: 'Lugar', sLocStudio: 'Suite Bela Vista (cerca del Metro Anhangabaú)',
+    cont: 'Ver resumen', fill: 'Completa los campos marcados arriba', change: 'Cambiar datos', sPack: 'Sesión', sWhen: 'Fecha y horario', sLoc: 'Lugar', sLocStudio: 'Suite Bela Vista (cerca del Metro Anhangabaú)',
     lPack: 'Sesión elegida', lPack2: '2 sesiones', lPack5: '5 sesiones', lCombo: 'Recorte de vello (combo)', lTime: '+30 minutos extra', lReq: 'Pedido específico', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento plan/paquete', lFirst: 'Descuento 1ª sesión', lCoupon: 'Cupón aplicado', lPeak: 'Traslado / tráfico', lPix: 'Descuento Pix (3%)',
-    saved: 'Total ahorrado', total: 'Valor total final', signal: 'Señal de reserva (Pix ahora)', rest: 'Restante después de la sesión',
+    saved: 'Total ahorrado', total: 'Total', signal: 'Señal de reserva (Pix ahora)', rest: 'Restante después de la sesión',
     prefsH: 'Ambiente de la sesión (opcional)', prefIncenseS: 'Incienso encendido', prefMusicS: 'Música ambiente', seeReviews: 'Ver reseñas', aboutN: 'Thalyson, en Bela Vista (SP)',
     prefIncense: 'Me gusta con incienso encendido',
     prefMusic: 'Quiero música ambiental sonando',
@@ -355,7 +361,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horarios', pHoursV: 'Todos los días, de {a} a {b}', pPay: 'Pago', pPayV: 'Pix, tarjeta por aproximación en el celular o efectivo',
     pWhere: 'Lugar', pWhereV: 'Bela Vista (cerca del Metro Anhangabaú) o en tu dirección', pCancel: 'Cancelación', pCancelV: 'Gratis avisando hasta 12h antes',
     pForget: 'Borrar mis datos de este dispositivo', forgot: 'Listo, datos borrados.',
-    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Cómo funciona', howS: 'Sin registro y sin pagar nada en el sitio.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Con el cupón RELAX25 pagas R$ 25 menos en cualquier masaje. El recorte solo no tiene descuento.', 
+    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Cómo funciona', howS: 'Sin registro y sin pagar nada en el sitio.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Toca una sesión para ver el paso a paso.', 
     quizH: '¿No sabes cuál elegir?', quizS: '2 toques y te indico la sesión adecuada para hoy.', quizStart: 'Descubrir mi sesión',
     quizQ1: '¿Qué necesitas más hoy?', quizA1a: 'Soltar espalda y hombros trabados', quizA1b: 'Apagar la cabeza y relajar todo el cuerpo', quizA1c: 'Algo más intenso y con más contacto', quizA1d: 'Solo recortar el vello',
     quizQ2: '¿Ya hiciste una sesión así?', quizA2a: 'Es mi primera vez', quizA2b: 'Ya lo hice antes',
@@ -1293,7 +1299,7 @@ const CSS = `
 .hero-facts>div{min-width:0}
 .hero-facts>div+div{padding-top:12px;border-top:1px solid var(--line)}
 @media(min-width:440px){.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}.hero-facts>div{padding-right:12px}.hero-facts>div+div{padding:0 0 0 16px;border-top:0;border-left:1px solid var(--line)}}
-.hero-grid{display:grid;grid-template-columns:1fr;gap:28px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
 .hero-side{display:none}.hero-photo-m{width:76px;height:76px;padding:3px;border-radius:50%;margin-bottom:18px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(22,20,18,.12)}.hero-photo-m img{object-position:50% 30%}@media(min-width:960px){.hero-photo-m{display:none}}
 @media(min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;align-items:center}.hero-side{display:block}}
 .pkg-grid{display:grid;grid-template-columns:1fr;gap:12px}
@@ -1335,6 +1341,10 @@ const CSS = `
 .about-facts svg{margin-top:2px;color:var(--mute)}
 .pre-pick{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;margin-bottom:16px;font-weight:600;font-size:15px;background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
 .pay-note{padding:16px 18px;border-radius:20px;margin:0}
+.pkg-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-top:12px}.hero-line{font-size:15px;line-height:1.5;color:var(--mute);margin:0}
+.g-2 .chip-ui.on{background:color-mix(in srgb,var(--ok) 13%,var(--surf));color:var(--ink);border-color:color-mix(in srgb,var(--ok) 55%,transparent);box-shadow:none;font-weight:700}
+.wiz-nav{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.wiz-nav .btn-ui{white-space:nowrap}
 .hero-rev{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;font-size:15px}
 .ask-ui{min-height:56px}
 .ask-own{border-style:dashed}
@@ -1957,18 +1967,6 @@ export default function App() {
                 <button key={l} type="button" aria-pressed={lang === l} aria-label={LANG_NAME[l]} onClick={() => { vibrate(10); setLang(l); }}>{l.toUpperCase()}</button>
               ))}
             </div>
-            {phase === 'site' && (
-              <Button
-                onClick={() => { vibrate(10); setDiscreet((d) => !d); }}
-                aria-pressed={discreet}
-                aria-label={lang === 'en' ? 'Discreet mode' : lang === 'es' ? 'Modo discreto' : 'Modo discreto'}
-                title={lang === 'en' ? 'Discreet mode' : 'Modo discreto'}
-                className="btn-ui btn-g btn-icon"
-                style={discreet ? { borderColor: 'var(--ok)', color: 'var(--ok)' } : undefined}
-              >
-                <Icon name="shield" size={18} />
-              </Button>
-            )}
             <Button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? t('srLight') : t('srDark')} title={t('theme')} className="btn-ui btn-g btn-icon">
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={19} />
             </Button>
@@ -1995,8 +1993,6 @@ export default function App() {
             <div className="relative hero-grid">
               <div>
                 <Reveal>
-                  <div className="hero-photo-m" aria-hidden="true"><Avatar className="w-full h-full rounded-full" alt="" /></div>
-                  <p className="greet serif" aria-live="polite">{saudacao || '\u00A0'}</p>
                   <p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p>
                 </Reveal>
                 <Title as="h1" className="mb-4" style={{ fontSize: 'clamp(40px,9.5vw,74px)' }}>{discreet ? (lang === 'en' ? 'Therapeutic\nmassage in SP' : lang === 'es' ? 'Masaje\nterapéutico en SP' : 'Massagem\nterapêutica em SP') : t('h1')}</Title>
@@ -2020,10 +2016,7 @@ export default function App() {
                   </div>
                 </Reveal>
                 <Reveal delay={500}>
-                  <dl className="hero-facts glass-ui">
-                    {nextFree && <div><dt>{t('nextFree')}</dt><dd className="num"><span className="dot" aria-hidden="true" /> {nextLabel}</dd></div>}
-                    <div><dt>{t('fromM')}</dt><dd className="num">{money(minVisual.disc > 0 ? minVisual.finalPrice : minMassagePrice)}{minVisual.disc > 0 && <span className="hero-facts-sub"> {t('firstShort')}</span>}</dd></div>
-                  </dl>
+                  <p className="hero-line numw">{t('heroLine').replace('{a}', money(minMassagePrice)).replace('{s}', money(C.SIGNAL))}</p>
                   <button type="button" onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="lnk-ui hero-rev"><Icon name="star" size={16} /> {t('seeReviews')}</button>
                 </Reveal>
               </div>
@@ -2202,20 +2195,15 @@ export default function App() {
                           >
                             <Label className="pkg-head">
                               <RadioGroupItem value={p.id} />
-                              <div className="flex justify-between items-start gap-3">
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                                    <span className="serif text-[21px] sm:text-[23px] leading-tight">{L.title}</span>
-                                    <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-s2 num">{dr(p, lang)} {t('min')}</span>
-                                    {isRec && <span className="badge-rec"><Icon name="sparkle" size={11} /> {t('recommended')}</span>}
-                                  </div>
-                                  <span className="block text-sm c-mute">{L.subtitle}</span>
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2 mb-1">
+                                  <span className="serif text-[21px] sm:text-[23px] leading-tight">{L.title}</span>
+                                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-s2 num">{dr(p, lang)} {t('min')}</span>
                                 </div>
-                                <div className="text-right num">
-                                  <span className="serif text-[22px] sm:text-[25px] leading-none block font-semibold" style={{ color: on || isRec ? `rgb(${rgb})` : 'var(--acc)' }}>
-                                    {money(p.price)}
-                                  </span>
-                                  {vp.disc > 0 ? <span className="block text-xs font-bold mt-1 c-ok">{t('firstShort')} {money(vp.finalPrice)}</span> : p.id !== 'aparo_solo' && <span className="block text-xs mt-1 c-mute">{t('withCoupon').replace('{v}', money(p.price - C.COUPONS.RELAX25))}</span>}
+                                <span className="block text-sm c-mute">{L.subtitle}</span>
+                                <div className="pkg-price num">
+                                  <span className="serif text-[22px] sm:text-[24px] leading-none font-semibold" style={{ color: on ? `rgb(${rgb})` : 'var(--acc)' }}>{money(p.price)}</span>
+                                  {p.id !== 'aparo_solo' && <span className="text-xs c-ok font-bold">{t('withCoupon').replace('{v}', money(p.price - C.COUPONS.RELAX25))}</span>}
                                 </div>
                               </div>
                             </Label>
@@ -2445,9 +2433,22 @@ export default function App() {
                           {invoice.saved > 0 && <p className="mt-4 text-[15px] font-extrabold px-4 py-2.5 rounded-2xl c-ok numw" style={{ background: 'color-mix(in srgb,var(--ok) 15%,transparent)' }}>{t('saved')}: -{money(invoice.saved)}</p>}
                         </Card>
 
-                        <p className="pay-note glass-ui text-sm leading-relaxed numw">
-                          {t('payLater').replace('{s}', money(invoice.sinal)).replace('{r}', money(invoice.rest)).replace('{w}', hasPlan ? t('payFirst') : t('payAfter'))} {t('restP')}
-                        </p>
+                        <div className="pay-step glass-ui" role="group" aria-labelledby="sinal-h">
+                          <p id="sinal-h" className="pay-h numw">{t('sinalH').replace('{v}', money(invoice.sinal))}</p>
+                          <p className="text-sm mb-4 c-mute">{t('sinalP')}</p>
+                          <div className="btn-col">
+                            <Button asChild className="btn-ui btn-g btn-md">
+                              <a href={C.PAY_LINK} target="_blank" rel="noopener noreferrer" onClick={() => safeTrack('sinal_mercadopago', { tela: 'resumo' })}><Icon name="card" size={17} /> {t('payLink').replace('{v}', money(invoice.sinal))}</a>
+                            </Button>
+                            <Button onClick={copyPix} className="btn-ui btn-g btn-md"><Icon name="copy" size={16} /> {t('copyPix')}</Button>
+                          </div>
+                          <p className="text-xs mt-3 c-mute">{t('payHint').replace('{v}', money(invoice.sinal))}</p>
+                        </div>
+
+                        <div className="pay-step card-ui" role="group" aria-labelledby="rest-h">
+                          <p id="rest-h" className="pay-h numw">{(hasPlan ? t('restH1') : t('restH')).replace('{v}', money(invoice.rest))}</p>
+                          <p className="text-sm c-mute">{t('restP')}</p>
+                        </div>
 
                         <Card className="px-6">
                           <button type="button" aria-expanded={extrasOpen} onClick={() => setExtrasOpen((v) => !v)} className="faq-btn">
