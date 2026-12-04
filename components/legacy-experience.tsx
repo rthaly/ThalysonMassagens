@@ -112,7 +112,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     enter: 'Ver sessões e horários', needAgeEnter: 'Confirme que tem 18 anos ou mais',
     h1: 'Tire o peso do corpo. Desligue a cabeça.',
-    sub: 'Massagem individual comigo, na Bela Vista, perto do Metrô Anhangabaú, ou no seu endereço. Você vê o que acontece em cada sessão e o preço antes de marcar.',
+    sub: 'Massagem individual comigo, na minha suíte ou no seu endereço. Você vê o que acontece em cada sessão e o preço antes de marcar.',
     cta: 'Ver horários livres', reviews: 'Avaliações no Google', nextFree: 'Próximo horário livre', today: 'hoje', tomorrow: 'amanhã', fromM: 'Sessões a partir de',
     
     
@@ -162,7 +162,7 @@ const T: Record<Lang, Record<string, string>> = {
     revH: 'Quem já passou por aqui', revS: 'Comentários enviados via WhatsApp de quem já relaxou comigo.', revMore: 'Ver mais avaliações ({n})', revLess: 'Mostrar menos', revBtn: 'Avaliar no Google',
     aboutH: 'Quem vai te atender', aboutR: 'Atendimento direto comigo, sem intermediários',
     about1: 'Tenho 30 anos, sou do interior de SP e cheguei em São Paulo há menos de 1 ano. Ainda estou me instalando e conhecendo a cidade, então meu atendimento é bem direto e sem luxo de clínica: uma suíte residencial simples e reservada na Bela Vista para você desligar da correria.',
-    about2: 'Suíte simples e reservada, perto do Metrô Anhangabaú, com maca de madeira e horário só seu.', seeProfile: 'Ver detalhes do espaço',
+    about2: 'Suíte simples e reservada, com maca de madeira e horário só seu.', seeProfile: 'Ver detalhes do espaço',
     faqH: 'Dúvidas diretas', faqS: 'Toque em uma pergunta ou escreva a sua. O assistente responde na hora, com os avisos do dia.', faqOwn: 'Escrever minha dúvida',
     
     q2: 'E se eu precisar remarcar?',
@@ -194,7 +194,7 @@ const T: Record<Lang, Record<string, string>> = {
     draftH: 'Continuar sua reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Começar do zero',
     nudgeH: 'Ficou alguma dúvida?', nudgeP: 'Me chama no WhatsApp que eu respondo rápido. Sua sessão já vai escrita na mensagem.', nudgeBtn: 'Tirar dúvida no WhatsApp', nudgeClose: 'Agora não',
     nudgeMsg: 'Oi Thalyson! Estava vendo a sessão {s} no site e fiquei com uma dúvida:',
-    liveCal: 'Horários conferidos agora na agenda do Thalyson.',
+    liveCal: 'Horários conferidos agora na minha agenda.',
   },
   en: {
     bookS: 'Takes a minute. The request goes ready to my WhatsApp and I confirm there.',
@@ -239,7 +239,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     enter: 'See sessions and times', needAgeEnter: 'Confirm you are 18 or older',
     h1: 'Drop the tension. Clear your head.',
-    sub: 'One-on-one massage with me in Bela Vista, near Anhangabaú Metro, or at your place. You see what happens in each session and the price before booking.',
+    sub: 'One-on-one massage with me, at my suite or at your place. You see what happens in each session and the price before booking.',
     cta: 'See open times', reviews: 'Google Reviews', nextFree: 'Next open slot', today: 'today', tomorrow: 'tomorrow', fromM: 'Sessions from',
     
     
@@ -289,7 +289,7 @@ const T: Record<Lang, Record<string, string>> = {
     revH: 'Client feedback', revS: 'Notes sent on WhatsApp by people who came for a session.', revMore: 'See more reviews ({n})', revLess: 'Show less', revBtn: 'Review on Google',
     aboutH: 'Who will see you', aboutR: 'Direct service with me, no middlemen',
     about1: 'I’m 30, from upstate SP, and moved to São Paulo less than a year ago. I’m still settling in and getting to know the city, so my service is straightforward without fake clinic luxury—a simple, private suite in Bela Vista for you to unplug.',
-    about2: 'A simple, private suite near Anhangabaú Metro, with a wooden table and a time slot just for you.', seeProfile: 'See space details',
+    about2: 'A simple, private suite with a wooden table and a time slot just for you.', seeProfile: 'See space details',
     faqH: 'Straight answers', faqS: 'Tap a question or write your own. The assistant answers right away, with today\'s notices.', faqOwn: 'Write my question',
     
     q2: 'What if I need to reschedule?',
@@ -321,7 +321,7 @@ const T: Record<Lang, Record<string, string>> = {
     draftH: 'Continue your booking?', draftP: '{s} • {d}', draftBtn: 'Continue', draftNo: 'Start fresh',
     nudgeH: 'Any questions?', nudgeP: 'Message me on WhatsApp and I’ll reply fast. Your session is already in the message.', nudgeBtn: 'Ask on WhatsApp', nudgeClose: 'Not now',
     nudgeMsg: 'Hi Thalyson! I was looking at the {s} session on your site and have a question:',
-    liveCal: 'Times checked live on Thalyson’s calendar.',
+    liveCal: 'Times checked live on my calendar.',
   },
   es: {
     bookS: 'Toma un minuto. El pedido va listo a mi WhatsApp y confirmo por ahí.',
@@ -366,7 +366,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     enter: 'Ver sesiones y horarios', needAgeEnter: 'Confirma que tienes 18 años o más',
     h1: 'Suelta el peso del cuerpo. Apaga la cabeza.',
-    sub: 'Masaje individual conmigo en Bela Vista, cerca del Metro Anhangabaú, o en tu dirección. Ves qué pasa en cada sesión y el precio antes de reservar.',
+    sub: 'Masaje individual conmigo, en mi suite o en tu dirección. Ves qué pasa en cada sesión y el precio antes de reservar.',
     cta: 'Ver horarios libres', reviews: 'Ver reseñas en Google', nextFree: 'Próximo horario libre', today: 'hoy', tomorrow: 'mañana', fromM: 'Sesiones desde',
     
     
@@ -416,7 +416,7 @@ const T: Record<Lang, Record<string, string>> = {
     revH: 'Quienes ya pasaron por aquí', revS: 'Comentarios enviados por WhatsApp de quienes ya vinieron a una sesión.', revMore: 'Ver más reseñas ({n})', revLess: 'Mostrar menos', revBtn: 'Reseñar en Google',
     aboutH: 'Quién te atiende', aboutR: 'Atención directa conmigo, sin intermediarios',
     about1: 'Tengo 30 años, soy del interior de SP y llegué a São Paulo hace menos de 1 año. Todavía me estoy instalando y conociendo la ciudad, así que mi atención es directa y sin lujo falso de clínica: una suite residencial simple y reservada en Bela Vista para desconectar.',
-    about2: 'Suite simple y reservada, cerca del Metro Anhangabaú, con camilla de madera y horario solo para ti.', seeProfile: 'Ver detalles del espacio',
+    about2: 'Suite simple y reservada, con camilla de madera y horario solo para ti.', seeProfile: 'Ver detalles del espacio',
     faqH: 'Dudas directas', faqS: 'Toca una pregunta o escribe la tuya. El asistente responde al instante, con los avisos del día.', faqOwn: 'Escribir mi duda',
     
     q2: '¿Y si necesito reprogramar?',
@@ -448,7 +448,7 @@ const T: Record<Lang, Record<string, string>> = {
     draftH: '¿Continuar tu reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Empezar de cero',
     nudgeH: '¿Te quedó alguna duda?', nudgeP: 'Escríbeme por WhatsApp y respondo rápido. Tu sesión ya va en el mensaje.', nudgeBtn: 'Preguntar por WhatsApp', nudgeClose: 'Ahora no',
     nudgeMsg: '¡Hola Thalyson! Estaba viendo la sesión {s} en tu sitio y tengo una duda:',
-    liveCal: 'Horarios verificados ahora en la agenda de Thalyson.',
+    liveCal: 'Horarios verificados ahora en mi agenda.',
   },
 };
 
@@ -550,7 +550,7 @@ const HOME_REVIEWS: Record<Lang, ReviewItem[]> = {
 export const REVIEWS: Record<Lang, ReviewItem[]> = {
   pt: [
     {
-      initials: 'RM', name: 'Rafael M.', tag: 'Sensitiva + Lingam', when: 'há 3 dias', stars: 5,
+      initials: 'RM', name: 'Rafael M.', tag: 'Sensitiva', when: 'há 3 dias', stars: 5,
       text: 'Cara, fazia tempo que eu não desligava assim. Começou tirando a tensão das costas e quando foi pra parte sensitiva fiquei muito excitado, gozei bastante e saí leve demais.',
     },
     {
@@ -558,7 +558,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'Peguei só a clássica porque tava com a lombar travada de treino. Relaxouuuu muito! A pistola no final pegou bem forte no nó do ombro, deu até uma ardida na hora mas depois soltou tudo.',
     },
     {
-      initials: 'BS', name: 'Bruno S.', tag: 'Corpo a Corpo + Lingam', when: 'há 2 semanas', stars: 5,
+      initials: 'BS', name: 'Bruno S.', tag: 'Mix Tântrico', when: 'há 2 semanas', stars: 5,
       text: 'O corpo peludo dele deslizando com gel dá um tesão absurdo, ainda mais podendo tocar de volta. Não consegui segurar muito não, gozei muito mesmo. Volto mês que vem.',
     },
     {
@@ -566,7 +566,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'Achei o incenso um pouco forte logo que entrei, pedi pra apagar e ele tirou na hora sem problema. Depois a barba passando no pescoço e nas costas me arrepiou inteiro, muito bom.',
     },
     {
-      initials: 'FA', name: 'Felipe A.', tag: 'Sensitiva + Lingam', when: 'há 3 semanas', stars: 5,
+      initials: 'FA', name: 'Felipe A.', tag: 'Sensitiva', when: 'há 3 semanas', stars: 5,
       text: 'Fui meio travado por ser a primeira vez, mas o Thalyson deixa tudo muito natural. Fui já de banho tomado como combinado, clima reservado e sem pressa nenhuma.',
     },
     {
@@ -574,11 +574,11 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'Trabalho o dia inteiro sentado e estava com o pescoço duro. A mão dele é firme na medida certa e com o creme hidratante não fica aquela meleca depois.',
     },
     {
-      initials: 'GV', name: 'Gabriel V.', tag: 'Corpo a Corpo + Lingam', when: 'há 1 mês', stars: 5,
+      initials: 'GV', name: 'Gabriel V.', tag: 'Mix Tântrico', when: 'há 1 mês', stars: 5,
       text: 'Sou fã de cara peludo e o Thalyson tem presença demais. Pele quente, contato direto sem frescura e mão muito boa no lingam. Saí com as pernas bambas.',
     },
     {
-      initials: 'HN', name: 'Henrique N.', tag: 'Sensitiva + Lingam', when: 'há 1 mês', stars: 4,
+      initials: 'HN', name: 'Henrique N.', tag: 'Sensitiva', when: 'há 1 mês', stars: 4,
       text: 'Por ser perto do Anhangabaú dá pra ouvir um pouco de barulho de rua lá fora, mas a música ambiente abafa bem e a massagem faz você esquecer do mundo. Gozei demais.',
     },
     {
@@ -594,11 +594,11 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'A pistola massageadora é meio agressiva pra quem tem cócegas ou sensibilidade, pedi pra pegar mais leve na panturrilha e ele ajustou na hora. Relaxou bastante.',
     },
     {
-      initials: 'RO', name: 'Rodrigo O.', tag: 'Sensitiva + Lingam', when: 'há 2 meses', stars: 5,
+      initials: 'RO', name: 'Rodrigo O.', tag: 'Sensitiva', when: 'há 2 meses', stars: 5,
       text: 'Já fechei o plano de 2x no mês porque virou meu escape da rotina de SP. Atendimento direto, sem papo furado e sempre saio renovado.',
     },
     {
-      initials: 'VK', name: 'Vinícius K.', tag: 'Corpo a Corpo + Lingam', when: 'há 2 meses', stars: 5,
+      initials: 'VK', name: 'Vinícius K.', tag: 'Mix Tântrico', when: 'há 2 meses', stars: 5,
       text: 'Espaço simples, limpo e bem reservado, você não cruza com ninguém. O contato corpo a corpo é surreal de bom, me excitou do começo ao fim.',
     },
     {
@@ -606,7 +606,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'Cheguei moído de viagem, peguei 40 min de clássica e parecia que tinha dormido 8 horas. Recomendo demais pra quem precisa soltar o corpo.',
     },
     {
-      initials: 'TS', name: 'Tiago S.', tag: 'Sensitiva + Lingam', when: 'há 3 meses', stars: 5,
+      initials: 'TS', name: 'Tiago S.', tag: 'Sensitiva', when: 'há 3 meses', stars: 5,
       text: 'Sem luxo de clínica cara, mas com uma entrega que dá de 10 a 0 em muito lugar por aí. Mão firme nas costas e toque muito bom na finalização.',
     },
   ],
@@ -674,7 +674,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
   ],
   es: [
     {
-      initials: 'RM', name: 'Rafael M.', tag: 'Sensitiva + Lingam', when: 'hace 3 días', stars: 5,
+      initials: 'RM', name: 'Rafael M.', tag: 'Sensitiva', when: 'hace 3 días', stars: 5,
       text: 'Hacía tiempo que no desconectaba así. Empezó soltando la espalda y cuando pasó a la sensitiva me excité muchísimo, acabé bastante y salí liviano.',
     },
     {
@@ -690,7 +690,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'Sentí el incienso un poco fuerte al entrar, pedí apagarlo y lo sacó al toque. Después la barba pasando por cuello y espalda me erizó entero, muy bueno.',
     },
     {
-      initials: 'FA', name: 'Felipe A.', tag: 'Sensitiva + Lingam', when: 'hace 3 semanas', stars: 5,
+      initials: 'FA', name: 'Felipe A.', tag: 'Sensitiva', when: 'hace 3 semanas', stars: 5,
       text: 'Fui algo nervioso por ser la primera vez, pero Thalyson hace todo muy natural. Fui recién duchado como acordamos, clima reservado y sin prisa.',
     },
     {
@@ -702,7 +702,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'Me encantan los tipos peludos y Thalyson tiene mucha presencia. Piel caliente, contacto directo sin vueltas y muy buena mano en el lingam.',
     },
     {
-      initials: 'HN', name: 'Henrique N.', tag: 'Sensitiva + Lingam', when: 'hace 1 mes', stars: 4,
+      initials: 'HN', name: 'Henrique N.', tag: 'Sensitiva', when: 'hace 1 mes', stars: 4,
       text: 'Al estar cerca de Anhangabaú se escucha algo de ruido de calle afuera, pero la música tapa bien y el masaje te hace olvidar todo. Acabé muchísimo.',
     },
     {
@@ -718,7 +718,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'La pistola masajeadora es un poco intensa si tienes sensibilidad, le pedí más suave en los gemelos y ajustó al instante. Relajó bastante.',
     },
     {
-      initials: 'RO', name: 'Rodrigo O.', tag: 'Sensitiva + Lingam', when: 'hace 2 meses', stars: 5,
+      initials: 'RO', name: 'Rodrigo O.', tag: 'Sensitiva', when: 'hace 2 meses', stars: 5,
       text: 'Ya tomé el plan 2x al mes porque se volvió mi cable a tierra en SP. Atención directa, sin vueltas y salgo renovado.',
     },
     {
@@ -730,7 +730,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = {
       text: 'Llegué molido de viaje, tomé 40 min de clásico y parecía que había dormido 8 horas. Muy recomendable.',
     },
     {
-      initials: 'TS', name: 'Tiago S.', tag: 'Sensitiva + Lingam', when: 'hace 3 meses', stars: 5,
+      initials: 'TS', name: 'Tiago S.', tag: 'Sensitiva', when: 'hace 3 meses', stars: 5,
       text: 'Sin lujo de clínica cara, pero con una entrega que supera a muchos lugares. Firme en la espalda y muy buen toque al final.',
     },
   ],
@@ -2113,7 +2113,6 @@ export default function App() {
                   </div>
                   <div className="sep-ui" />
                   <ul className="space-y-3 text-sm c-mute">
-                    <li className="flex items-center gap-2.5"><Icon name="shield" size={16} className="c-ok" /><span>{lang === 'en' ? 'Front desk: bring a photo ID' : lang === 'es' ? 'Recepción: trae documento con foto' : 'Recepção: traga documento com foto'}</span></li>
                     <li className="flex items-center gap-2.5"><Icon name="clock" size={16} /><span>{lang === 'en' ? 'Daily from 09:00 to 22:00' : lang === 'es' ? 'Todos los días de 09:00 a 22:00' : 'Todos os dias das 09h às 22h'}</span></li>
                     <li className="flex items-center gap-2.5"><span className="dot" aria-hidden="true" /><span>{liveCal ? t('liveCal') : t('demo')}</span></li>
                   </ul>
@@ -2217,7 +2216,6 @@ export default function App() {
                   <ul className="about-facts">
                     <li><Icon name="map" size={18} /><span>{t('about2')}</span></li>
                     <li><Icon name="check" size={18} /><span>{t('pBul1')}</span></li>
-                    <li><Icon name="lock" size={18} /><span>{t('pBul2')}</span></li>
                   </ul>
                   <div className="btn-row mt-6">
                     <Button onClick={() => setProfileOpen(true)} className="btn-ui btn-p btn-md">{t('seeProfile')}</Button>
@@ -2251,7 +2249,7 @@ export default function App() {
             <Reveal className="mb-10">
               <Card className="draft-card p-5" style={{ borderColor: 'var(--acc)' }}>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-wider c-mute">{t('draftH')}</p>
+                  <p className="text-sm font-bold c-mute">{t('draftH')}</p>
                   <p className="font-extrabold numw leading-snug">{(PACKAGES.find((p) => p.id === draft.packageId) || PACKAGES[1]).L[lang].title}</p>
                   {draft.date && <p className="text-sm font-semibold numw c-mute cap1">{fmt(new Date(`${draft.date}T12:00:00`), { weekday: 'long', day: 'numeric', month: 'long' })}{draft.time ? `, ${draft.time}` : ''}</p>}
                 </div>
