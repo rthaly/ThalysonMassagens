@@ -79,6 +79,57 @@ export const LOCAIS: Local[] = [
       { q: 'Tem taxa para ir até o endereço?', a: 'Só nos horários de trânsito pesado, e o valor é de R$ 18. Fora desses horários não há taxa.' },
     ],
   },
+  {
+    slug: 'liberdade',
+    title: 'Massagem perto da Liberdade, São Paulo',
+    description: 'Massagem individual perto da Liberdade, em São Paulo, com hora marcada e preço antes de ir. Atendimento com Thalyson na Bela Vista.',
+    h1: 'Massagem perto da Liberdade',
+    intro: 'Mora ou trabalha na Liberdade? Atendo na Bela Vista, bairro vizinho, numa suíte reservada perto do Metrô Anhangabaú. Uma pessoa por horário e sessão sem pressa.',
+    blocos: [
+      { h2: 'Para quem vem da Liberdade', p: 'Muita gente chega aqui depois de um dia em pé no comércio ou sentado no escritório. Antes de começar, você me diz onde está travado e qual pressão prefere. A Massagem Terapêutica Relaxante trabalha o corpo todo e usa a pistola massageadora nos nós mais duros.' },
+      { h2: 'Valores antes de marcar', p: 'A Massagem Terapêutica Relaxante dura de 40 a 60 minutos e custa R$ 180. Para desligar por mais tempo, a Massagem Sensitiva dura de 60 a 80 minutos e custa R$ 220. Com o cupom RELAX25 você paga R$ 25 a menos.' },
+      { h2: 'Como reservar', p: 'No site você vê os horários livres, escolhe a sessão e manda o pedido pelo WhatsApp. O sinal de R$ 40 no Pix segura o horário e sai do valor total.' },
+    ],
+    faq: [
+      { q: 'O atendimento é na Liberdade?', a: 'O atendimento é na Bela Vista, bairro vizinho, perto do Metrô Anhangabaú. Também vou até o seu endereço em São Paulo.' },
+      { q: 'Tem cupom de desconto?', a: 'Tem: o cupom RELAX25 dá R$ 25 a menos em qualquer massagem.' },
+      { q: 'Preciso levar alguma coisa?', a: 'Só venha de banho tomado.' },
+    ],
+  },
+  {
+    slug: 'republica',
+    title: 'Massagem perto da República, Centro de SP',
+    description: 'Massagem individual perto da República, no Centro de São Paulo. Horários livres no site, preço claro e reserva pelo WhatsApp com Thalyson.',
+    h1: 'Massagem perto da República',
+    intro: 'Quem passa pela República sabe como o Centro cansa. Atendo na Bela Vista, perto do Metrô Anhangabaú, com hora marcada e atenção só para você.',
+    blocos: [
+      { h2: 'Uma pausa no meio do Centro', p: 'Dá para encaixar a sessão no almoço estendido ou na saída do trabalho. A Massagem Terapêutica Relaxante leva de 40 a 60 minutos. Se quiser mais tempo, a Massagem Sensorial e a Massagem Relaxante Completa duram de 60 a 80 minutos.' },
+      { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 23h30. O site mostra o próximo horário livre, então você não precisa ficar perguntando pelo WhatsApp.' },
+      { h2: 'Sinal e pagamento', p: 'O sinal de R$ 40 no Pix confirma o horário e é descontado do total. O endereço exato vai pelo WhatsApp depois da reserva.' },
+    ],
+    faq: [
+      { q: 'Quanto custa a massagem mais curta?', a: 'A Massagem Terapêutica Relaxante, de 40 a 60 minutos, custa R$ 180, ou R$ 155 com o cupom RELAX25.' },
+      { q: 'Posso remarcar?', a: 'Pode. Avisando até 12 horas antes, troco o dia sem custo ou devolvo o sinal.' },
+      { q: 'Atende à noite?', a: 'Sim, até as 23h30, todos os dias.' },
+    ],
+  },
+  {
+    slug: 'consolacao',
+    title: 'Massagem perto da Consolação, São Paulo',
+    description: 'Massagem individual perto da Consolação, em São Paulo. Escolha a sessão, veja o preço e reserve pelo WhatsApp. Atendimento com Thalyson.',
+    h1: 'Massagem perto da Consolação',
+    intro: 'Da Consolação até a Bela Vista é um pulo. Atendo numa suíte reservada, com hora marcada e um cliente por vez, para você chegar, deitar e esquecer o relógio.',
+    blocos: [
+      { h2: 'Escolha pela sessão', p: 'A Massagem Terapêutica Relaxante (R$ 180) foca em costas, ombros e pescoço travados. A Massagem Sensitiva (R$ 220) junta a terapêutica com toques leves pelo corpo todo. A Massagem Sensorial (R$ 290) e a Massagem Relaxante Completa (R$ 390) são as mais longas.' },
+      { h2: 'Atendimento no seu endereço', p: 'Se preferir não sair de casa, vou até você em São Paulo. Nos horários de trânsito pesado há uma taxa de deslocamento de R$ 18.' },
+      { h2: 'Como reservar', p: 'Veja os horários livres no site, monte o pedido e envie pelo WhatsApp. Eu confirmo pessoalmente.' },
+    ],
+    faq: [
+      { q: 'Qual sessão escolher na primeira vez?', a: 'Para dor e tensão, a Massagem Terapêutica Relaxante. Para relaxar por mais tempo, a Massagem Sensitiva.' },
+      { q: 'Tem desconto?', a: 'O cupom RELAX25 dá R$ 25 a menos em qualquer massagem.' },
+      { q: 'Onde fica o atendimento?', a: 'Na Bela Vista, perto do Metrô Anhangabaú. O endereço exato vai pelo WhatsApp depois da reserva.' },
+    ],
+  },
 ]
 
 export const getLocal = (slug: string) => LOCAIS.find((l) => l.slug === slug)
