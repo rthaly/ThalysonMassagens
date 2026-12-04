@@ -179,7 +179,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horários', pHoursV: 'Todos os dias, das {a} às {b}', pPay: 'Pagamento', pPayV: 'Pix, cartão por aproximação no celular ou dinheiro',
     pWhere: 'Local', pWhereV: 'Bela Vista (perto do Metrô Anhangabaú) ou no seu endereço', pCancel: 'Cancelamento', pCancelV: 'Grátis avisando até 12h antes',
     pForget: 'Apagar meus dados deste aparelho', forgot: 'Pronto, dados apagados.',
-    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Antes de vir', howS: 'O que você precisa saber, sem surpresa.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Toque numa sessão para ver o passo a passo.', 
+    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Antes de vir', howS: 'O que você precisa saber, sem surpresa.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Toque para escolher. O passo a passo de cada uma está na seção de sessões, logo acima.', 
     quizH: 'Não sabe qual escolher?', quizS: '2 toques e eu te indico a sessão certa para hoje.', quizStart: 'Descobrir minha sessão',
     quizQ1: 'O que você mais precisa hoje?', quizA1a: 'Soltar costas e ombros travados', quizA1b: 'Desligar a cabeça e relaxar o corpo todo', quizA1c: 'Algo mais intenso e com mais contato', quizA1d: 'Só aparar os pelos',
     quizQ2: 'Já fez uma sessão assim antes?', quizA2a: 'É minha primeira vez', quizA2b: 'Já fiz outras vezes',
@@ -306,7 +306,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Hours', pHoursV: 'Every day, from {a} to {b}', pPay: 'Payment', pPayV: 'Pix, card by tap on my phone, or cash',
     pWhere: 'Location', pWhereV: 'Bela Vista (near Anhangabaú Metro) or at your address', pCancel: 'Cancellation', pCancelV: 'Free up to 12h in advance',
     pForget: 'Clear my data from this device', forgot: 'Done, data cleared.',
-    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'Before you come', howS: 'What you need to know, no surprises.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'Tap a session to see it step by step.', 
+    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'Before you come', howS: 'What you need to know, no surprises.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'Tap to choose. Each session is explained step by step in the sessions section above.', 
     quizH: 'Not sure which one?', quizS: '2 taps and I\'ll suggest the right session for today.', quizStart: 'Find my session',
     quizQ1: 'What do you need most today?', quizA1a: 'Loosen a stiff back and shoulders', quizA1b: 'Switch off and relax the whole body', quizA1c: 'Something more intense, with more contact', quizA1d: 'Just a trim',
     quizQ2: 'Have you done a session like this before?', quizA2a: 'It’s my first time', quizA2b: 'I’ve done it before',
@@ -433,7 +433,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horarios', pHoursV: 'Todos los días, de {a} a {b}', pPay: 'Pago', pPayV: 'Pix, tarjeta por aproximación en el celular o efectivo',
     pWhere: 'Lugar', pWhereV: 'Bela Vista (cerca del Metro Anhangabaú) o en tu dirección', pCancel: 'Cancelación', pCancelV: 'Gratis avisando hasta 12h antes',
     pForget: 'Borrar mis datos de este dispositivo', forgot: 'Listo, datos borrados.',
-    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Antes de venir', howS: 'Lo que necesitas saber, sin sorpresas.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Toca una sesión para ver el paso a paso.', 
+    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Antes de venir', howS: 'Lo que necesitas saber, sin sorpresas.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Toca para elegir. El paso a paso de cada una está en la sección de sesiones, más arriba.', 
     quizH: '¿No sabes cuál elegir?', quizS: '2 toques y te indico la sesión adecuada para hoy.', quizStart: 'Descubrir mi sesión',
     quizQ1: '¿Qué necesitas más hoy?', quizA1a: 'Soltar espalda y hombros trabados', quizA1b: 'Apagar la cabeza y relajar todo el cuerpo', quizA1c: 'Algo más intenso y con más contacto', quizA1d: 'Solo recortar el vello',
     quizQ2: '¿Ya hiciste una sesión así?', quizA2a: 'Es mi primera vez', quizA2b: 'Ya lo hice antes',
@@ -2392,7 +2392,6 @@ export default function App() {
                                   <span className="serif text-[21px] sm:text-[23px] leading-tight">{L.title}</span>
                                   <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-s2 num">{dr(p, lang)} {t('min')}</span>
                                 </div>
-                                <span className="block text-sm c-mute">{L.subtitle}</span>
                                 <div className="pkg-price num">
                                   <span className="serif text-[22px] sm:text-[24px] leading-none font-semibold" style={{ color: on ? `rgb(${rgb})` : 'var(--acc)' }}>{money(p.price)}</span>
                                   {p.id !== 'aparo_solo' && <span className="text-xs c-ok font-bold">{t('withCoupon').replace('{v}', money(p.price - C.COUPONS.RELAX25))}</span>}
@@ -2401,10 +2400,7 @@ export default function App() {
                             </Label>
                             {on && (
                               <div className="rise px-5 pb-5" style={{ borderTop: '1px solid var(--line)' }}>
-                                <p className="text-sm font-bold pt-4 mb-3">{t('flowH')}</p>
-                                <ol className="how-list">{L.flow.map((st) => <li key={st}>{st}</li>)}</ol>
-                                {L.desc && <p className="text-sm mb-4 c-mute">{L.desc}</p>}
-                                <div className="flex flex-wrap gap-2">
+                                <div className="flex flex-wrap gap-2 pt-4">
                                   <Button
                                     disabled={!narr.supported}
                                     onClick={() => { vibrate(10); narr.toggle(p.id, narrText); }}
