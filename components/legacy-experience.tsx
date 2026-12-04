@@ -921,7 +921,7 @@ function useSeen<E extends HTMLElement>() {
     const el = ref.current;
     if (!el) return undefined;
     if (typeof IntersectionObserver === 'undefined') { setSeen(true); return undefined; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0, rootMargin: '0px 0px 12% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -1162,13 +1162,13 @@ const CSS = `
 .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2.6s ease-out 3}
 .stepn{width:34px;height:34px;flex-shrink:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:1.5px solid var(--line);color:var(--mute);transition:all .3s}
 .stepn.ok{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
-.hero-photo-card{aspect-ratio:16/10;border-radius:20px;overflow:hidden;margin:-8px -8px 0;box-shadow:0 0 0 1px var(--line)}.hero-photo-card img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.hero-photo-card{aspect-ratio:1/1;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}.hero-photo-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .av-frame{width:120px;height:120px;padding:4px;border-radius:50%;background:linear-gradient(140deg,rgba(255,255,255,.9),rgba(255,255,255,.35));box-shadow:0 0 0 1px var(--line,rgba(22,20,18,.1)),0 12px 32px rgba(22,20,18,.14)}.av-frame img{object-position:50% 30%}
 .core{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;overflow:hidden;animation:breathe 6s ease-in-out infinite}
 .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:ring 3.6s ease-out infinite}
 .rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
 .loadbar{transform-origin:left;animation:bar 2.4s cubic-bezier(.5,0,.2,1) both}
-.rv{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 .ttl{font-weight:300;line-height:1.1;letter-spacing:-0.02em;padding-bottom:.1em}
 .ttl .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.15em;margin-bottom:-.15em}
@@ -1294,9 +1294,9 @@ const CSS = `
 .rev-stars{display:flex;gap:3px;color:var(--warn)}
 .rev-by{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
 .about{display:grid;gap:24px}
-.about-photo{border-radius:28px;overflow:hidden;aspect-ratio:1/1;width:100%;max-width:520px}
+.about-photo{border-radius:24px;overflow:hidden;aspect-ratio:1/1;width:100%;max-width:340px;box-shadow:0 0 0 1px var(--line)}
 .about-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-@media(min-width:768px){.about{gap:32px}}
+@media(min-width:768px){.about{gap:40px;grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:center}.about-photo{max-width:none}}
 .about-facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .about-facts li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;line-height:1.5}
 .about-facts svg{margin-top:2px;color:var(--mute)}
@@ -2650,7 +2650,7 @@ export default function App() {
                 {money(chosen ? getVisualPrice(pkg.price).finalPrice : minVisual.finalPrice)}
               </p>
             </div>
-            <Button onClick={goBook} className="btn-ui btn-p shrink-0">{t('cta')}</Button>
+            <Button onClick={goBook} className="btn-ui btn-p shrink-0 whitespace-nowrap">{lang === 'en' ? 'Book now' : lang === 'es' ? 'Reservar' : 'Agendar'}</Button>
           </div>
         </div>
       )}
