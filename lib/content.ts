@@ -22,6 +22,11 @@ export const sessions: Session[] = [
 
 export type Review = { initials: string; name: string; session: string; stars: number; text: string; when: string }
 export const reviews: Review[] = [
+  { initials: 'MB', name: 'M. B.', session: 'Sessão', stars: 5, when: 'há 1 semana', text: 'Fiz massagem contigo e curti muito. Marcaremos em breve!' },
+  { initials: 'GU', name: 'Gui', session: 'Sessão', stars: 5, when: 'há 2 semanas', text: 'Relaxei até demais. Foi ótimo e gostei de te conhecer. Cheguei em casa bem relaxado.' },
+  { initials: 'MA', name: 'Matheus', session: 'Sessão', stars: 5, when: 'há 2 meses', text: 'A massagem é maravilhosa.' },
+  { initials: 'ED', name: 'Éder', session: 'Sessão', stars: 5, when: 'há 2 meses', text: 'Amei a massagem.' },
+  { initials: 'MP', name: 'Marcos P.', session: 'Mix Tântrico', stars: 5, when: 'há 2 meses', text: 'Eu gostei muito. Uma troca interessante.' },
   { initials: 'RM', name: 'Rafael M.', session: 'Sensitiva', stars: 5, when: 'há 3 dias', text: 'Fazia tempo que eu não desligava assim. Começou tirando a tensão das costas e saí leve demais.' },
   { initials: 'LT', name: 'Lucas T.', session: 'Massagem Clássica', stars: 5, when: 'há 1 semana', text: 'Peguei só a clássica porque estava com a lombar travada de treino. A mão é firme na medida certa.' },
   { initials: 'BS', name: 'Bruno S.', session: 'Mix Tântrico', stars: 5, when: 'há 2 semanas', text: 'Contato direto sem frescura e mão muito boa. Atendimento muito tranquilo e acolhedor.' },

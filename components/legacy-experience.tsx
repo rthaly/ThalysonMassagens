@@ -522,6 +522,11 @@ type ReviewItem = { initials: string; name: string; tag: string; when: string; s
 
 // Avaliações da Home: as mesmas de lib/content.ts (texto moderado). As completas ficam em /avaliacoes (noindex).
 const REV_EN: Record<string, [string, string]> = {
+  'M. B.': ['I had a massage with you and really enjoyed it. We will book again soon!', '1 week ago'],
+  'Gui': ['I relaxed way too much. It was great and I liked meeting you. Got home very relaxed.', '2 weeks ago'],
+  'Matheus': ['The massage is wonderful.', '2 months ago'],
+  'Éder': ['Loved the massage.', '2 months ago'],
+  'Marcos P.': ['I liked it a lot. An interesting exchange.', '2 months ago'],
   'Rafael M.': ['It had been a while since I switched off like that. He started on the tension in my back and I left feeling light.', '3 days ago'],
   'Lucas T.': ['I only booked the classic because my lower back was locked up from training. Firm hands, just right.', '1 week ago'],
   'Bruno S.': ['Direct contact, no fuss, and really good hands. Calm, welcoming service.', '2 weeks ago'],
@@ -530,6 +535,11 @@ const REV_EN: Record<string, [string, string]> = {
   'Matheus C.': ['I sit at a desk all day and my neck was stiff. His hands are firm, just right.', '1 month ago'],
 };
 const REV_ES: Record<string, [string, string]> = {
+  'M. B.': ['Me hice el masaje contigo y me gustó mucho. ¡Reservamos pronto!', 'hace 1 semana'],
+  'Gui': ['Me relajé hasta demás. Fue genial y me gustó conocerte. Llegué a casa muy relajado.', 'hace 2 semanas'],
+  'Matheus': ['El masaje es maravilloso.', 'hace 2 meses'],
+  'Éder': ['Me encantó el masaje.', 'hace 2 meses'],
+  'Marcos P.': ['Me gustó mucho. Un intercambio interesante.', 'hace 2 meses'],
   'Rafael M.': ['Hacía tiempo que no me desconectaba así. Empezó quitando la tensión de la espalda y salí liviano.', 'hace 3 días'],
   'Lucas T.': ['Tomé solo la clásica porque tenía la zona lumbar trabada por el entrenamiento. Mano firme, en su justa medida.', 'hace 1 semana'],
   'Bruno S.': ['Contacto directo, sin vueltas, y muy buenas manos. Atención tranquila y acogedora.', 'hace 2 semanas'],
@@ -539,6 +549,7 @@ const REV_ES: Record<string, [string, string]> = {
 };
 const pkgTitle = (sessionName: string, l: Lang) => {
   const id = sessions.find((x) => x.name === sessionName)?.pkgId;
+  if (sessionName === 'Sessão') return l === 'en' ? 'Session' : l === 'es' ? 'Sesión' : 'Sessão';
   return (PACKAGES.find((p) => p.id === id)?.L[l].title) || sessionName;
 };
 const HOME_REVIEWS: Record<Lang, ReviewItem[]> = {
