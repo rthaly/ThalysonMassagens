@@ -48,7 +48,7 @@ const C = {
   PACK_TOTAL: 5,
   PACK_DAYS: 60,
   OPEN: 9 * 60,
-  LAST_END: 23 * 60 + 30,
+  LAST_END: 22 * 60,
   STEP: 60,
   LEAD_S: 30,
   LEAD_H: 60,
