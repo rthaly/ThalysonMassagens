@@ -9,6 +9,7 @@ const fraunces = Fraunces({ subsets: ['latin'], axes: ['opsz'], display: 'swap',
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--f-sans' })
 
 export const metadata: Metadata = {
+  verification: { other: { 'msvalidate.01': 'FD25BC6DAB155244C506C19AE0CB84BA' } },
   metadataBase: new URL(SITE_URL),
   title: { default: 'Relaxar hoje com Thalyson | Massagem na Bela Vista, SP', template: '%s | Relaxar hoje com Thalyson' },
   description: 'Massagem individual na Bela Vista, SP, perto do Metrô Anhangabaú. Veja os horários livres, escolha a sessão e reserve direto com Thalyson.',
