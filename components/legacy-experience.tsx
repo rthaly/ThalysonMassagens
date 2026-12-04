@@ -70,6 +70,11 @@ const LANG_NAME: Record<Lang, string> = { pt: 'Português', en: 'English', es: '
 
 const T: Record<Lang, Record<string, string>> = {
   pt: {
+    slide1: 'Mãos firmes onde dói.',
+    slide2: 'Desligue a cabeça.',
+    slide3: 'Solte o corpo inteiro.',
+    slide4: 'Uma hora só sua.',
+    slide5: 'Calor, calma e cuidado.',
     slidesAlt: 'Homens relaxando durante a massagem',
     bookS: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp e eu confirmo por lá.',
     bookH: 'Agende seu horário',
@@ -198,6 +203,11 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Horários conferidos agora na minha agenda.',
   },
   en: {
+    slide1: 'Firm hands where it hurts.',
+    slide2: 'Switch your head off.',
+    slide3: 'Let your whole body go.',
+    slide4: 'An hour just for you.',
+    slide5: 'Warmth, calm and care.',
     slidesAlt: 'Men relaxing during a massage',
     bookS: 'Takes a minute. The request goes ready to my WhatsApp and I confirm there.',
     bookH: 'Book your time',
@@ -326,6 +336,11 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Times checked live on my calendar.',
   },
   es: {
+    slide1: 'Manos firmes donde duele.',
+    slide2: 'Apaga la cabeza.',
+    slide3: 'Suelta todo el cuerpo.',
+    slide4: 'Una hora solo tuya.',
+    slide5: 'Calor, calma y cuidado.',
     slidesAlt: 'Hombres relajándose durante el masaje',
     bookS: 'Toma un minuto. El pedido va listo a mi WhatsApp y confirmo por ahí.',
     bookH: 'Reserva tu horario',
@@ -1040,7 +1055,7 @@ const Icon = memo(({ name, size = 20, className = '' }: { name: IconName; size?:
 
 // Fotos de bem-estar do topo (Unsplash, licença livre). Trocam a cada 5 s com esmaecer; com "reduzir animação" fica só a primeira.
 const SLIDES = [1, 2, 3, 4, 5].map((n) => `/bem-estar/${n}.jpg`);
-function HeroSlides({ alt }: { alt: string }) {
+function HeroSlides({ alt, caps }: { alt: string; caps: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1053,6 +1068,12 @@ function HeroSlides({ alt }: { alt: string }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img key={src} src={src} alt="" aria-hidden="true" loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : 'low'} className={k === i ? 'on' : ''} />
       ))}
+      <div className="slides-tint" aria-hidden="true" />
+      <div className="slides-cap" aria-hidden="true">
+        <span className="slides-brand">Relaxar hoje</span>
+        <p className="serif">{caps[i]}</p>
+        <span className="slides-dots">{SLIDES.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</span>
+      </div>
     </div>
   );
 }
@@ -1459,7 +1480,7 @@ const CSS = `
 .hero-chips{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:8px}.hero-chips li{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;background:color-mix(in srgb,var(--surf) 70%,transparent)}
 .hero-next{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0}
 .show-grid{display:grid;gap:16px}@media(min-width:860px){.show-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.show-card{height:100%;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;border-top:3px solid var(--c);overflow:hidden}.show-img{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 4px;aspect-ratio:3/2;object-fit:cover}.slides{position:relative;width:100%;height:100%}.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}.slides img.on{opacity:1}@media (prefers-reduced-motion:reduce){.slides img{transition:none}}
+.show-card{height:100%;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;border-top:3px solid var(--c);overflow:hidden}.show-img{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 4px;aspect-ratio:3/2;object-fit:cover}.slides{position:relative;width:100%;height:100%}.slides{overflow:hidden;background:#161412}.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;filter:grayscale(.45) sepia(.22) contrast(1.06) brightness(.86)}.slides-tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,20,18,.05) 30%,rgba(22,20,18,.78) 100%),rgba(47,107,79,.10);mix-blend-mode:multiply;pointer-events:none}.slides-cap{position:absolute;left:0;right:0;bottom:0;padding:18px 20px 16px;color:#F6F3EE;display:flex;flex-direction:column;gap:6px}.slides-cap p{font-size:26px;line-height:1.1;margin:0;letter-spacing:-.01em}.slides-brand{font-size:12px;font-weight:600;opacity:.85}.slides-dots{display:flex;gap:5px;margin-top:4px}.slides-dots i{width:16px;height:3px;border-radius:2px;background:rgba(246,243,238,.35)}.slides-dots i.on{background:#F6F3EE}.show-img{filter:grayscale(.45) sepia(.22) contrast(1.06) brightness(.9)}.slides img.on{opacity:1}@media (prefers-reduced-motion:reduce){.slides img{transition:none}}
 .show-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .show-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .show-tag{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
@@ -2118,7 +2139,7 @@ export default function App() {
             <div className="glow" aria-hidden="true" />
             <div className="relative hero-grid">
               <div className="min-w-0">
-                <div className="hero-photo-mob rise"><HeroSlides alt={t('slidesAlt')} /></div>
+                <div className="hero-photo-mob rise"><HeroSlides alt={t('slidesAlt')} caps={[1, 2, 3, 4, 5].map((n) => t(`slide${n}`))} /></div>
                 <Reveal><p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p></Reveal>
                 <Title as="h1" className="mb-4" style={{ fontSize: 'clamp(40px,9.5vw,74px)' }}>{t('h1')}</Title>
                 <Reveal delay={200}><p className="text-lg leading-relaxed mb-6 max-w-md c-mute">{isReturning ? t('smartSub') : t('sub')}</p></Reveal>
@@ -2137,7 +2158,7 @@ export default function App() {
               </div>
               <aside className="hero-side" aria-label={SITE_NAME}>
                 <div className="glass-ui p-7 space-y-5">
-                  <div className="hero-photo-card"><HeroSlides alt={t('slidesAlt')} /></div>
+                  <div className="hero-photo-card"><HeroSlides alt={t('slidesAlt')} caps={[1, 2, 3, 4, 5].map((n) => t(`slide${n}`))} /></div>
                   <div className="flex items-center gap-4">
                     <div className="min-w-0">
                       <p className="serif text-2xl leading-tight">Thalyson</p>
@@ -2198,7 +2219,7 @@ export default function App() {
                   <Reveal key={p.id} delay={i * 80} className="h-full">
                     <article className="show-card glass-ui" style={{ ['--c' as string]: `rgb(${THEME_RGB[p.theme][theme]})` } as CSSProperties}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="show-img" src={`/bem-estar/${p.id === 'classica' ? 2 : p.id === 'sensitiva' ? 4 : 5}-card.jpg`} alt="" aria-hidden="true" loading="lazy" width={720} height={480} />
+                      <img className="show-img" src={`/bem-estar/card-${p.id === 'classica' ? 1 : p.id === 'sensitiva' ? 2 : 3}.jpg`} alt="" aria-hidden="true" loading="lazy" width={720} height={480} />
                       <div className="show-top">
                         <span className="show-ico" aria-hidden="true"><Icon name={ico} size={20} /></span>
                         <span className="show-tag">{t(`ssTag_${p.id}`)}</span>
