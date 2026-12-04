@@ -70,6 +70,30 @@ const LANG_NAME: Record<Lang, string> = { pt: 'Português', en: 'English', es: '
 
 const T: Record<Lang, Record<string, string>> = {
   pt: {
+    bookS: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp e eu confirmo por lá.',
+    bookH: 'Agende seu horário',
+    ar4D: 'Sinal de R$ 40 no Pix para segurar o horário. O resto você paga depois da sessão, no Pix, cartão ou dinheiro.',
+    ar4T: 'Pagamento',
+    ar3D: 'Venha de banho tomado. Incenso e música você escolhe na reserva.',
+    ar3T: 'Banho tomado',
+    ar2D: 'O prédio tem recepção. Traga um documento com foto.',
+    ar2T: 'Recepção',
+    ar1D: 'Suíte reservada na Bela Vista, perto do Metrô Anhangabaú. Mando a localização exata quando confirmar. Também vou até o seu endereço.',
+    ar1T: 'Onde',
+    ssFor_completa: 'Para quem gosta de participar e trocar toque.',
+    ssFor_sensitiva: 'Para desligar a cabeça e só sentir.',
+    ssFor_classica: 'Para soltar costas, ombros e pernas travados.',
+    ssTag_completa: 'Você também interage',
+    ssTag_sensitiva: 'Você só recebe',
+    ssTag_classica: 'Sem toque íntimo',
+    ssAparoBtn: 'Agendar aparo',
+    ssAparo: 'Só quer aparar os pelos? Aparo na máquina, R$ 130.',
+    ssPick: 'Quero essa',
+    ssS: 'Três sessões, do mais leve ao com mais contato. Todas começam pela massagem terapêutica.',
+    ssH: 'Escolha pelo que você quer sentir',
+    heroRev: 'avaliações',
+    heroHours: 'Todo dia, 9h às 22h',
+    heroCompare: 'Comparar sessões',
     heroLine: 'Sessões a partir de {a}. Você reserva com sinal de {s} no Pix e paga o resto depois.',
     restH1: 'Na 1ª sessão: {v}',
     sFormat: 'Formato',
@@ -88,8 +112,8 @@ const T: Record<Lang, Record<string, string>> = {
     
     enter: 'Ver sessões e horários', needAgeEnter: 'Confirme que tem 18 anos ou mais',
     h1: 'Tire o peso do corpo. Desligue a cabeça.',
-    sub: 'Atendimento individual na Bela Vista ou no seu endereço, em São Paulo. Você vê a duração e o valor de cada sessão antes de marcar.',
-    cta: 'Escolher sessão e horário', reviews: 'Avaliações no Google', nextFree: 'Próximo horário livre', today: 'hoje', tomorrow: 'amanhã', fromM: 'Sessões a partir de',
+    sub: 'Massagem individual comigo, na Bela Vista, perto do Metrô Anhangabaú, ou no seu endereço. Você vê o que acontece em cada sessão e o preço antes de marcar.',
+    cta: 'Ver horários livres', reviews: 'Avaliações no Google', nextFree: 'Próximo horário livre', today: 'hoje', tomorrow: 'amanhã', fromM: 'Sessões a partir de',
     
     
     
@@ -155,7 +179,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horários', pHoursV: 'Todos os dias, das {a} às {b}', pPay: 'Pagamento', pPayV: 'Pix, cartão por aproximação no celular ou dinheiro',
     pWhere: 'Local', pWhereV: 'Bela Vista (perto do Metrô Anhangabaú) ou no seu endereço', pCancel: 'Cancelamento', pCancelV: 'Grátis avisando até 12h antes',
     pForget: 'Apagar meus dados deste aparelho', forgot: 'Pronto, dados apagados.',
-    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Como funciona', howS: 'Sem cadastro e sem pagar nada no site.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Toque numa sessão para ver o passo a passo.', 
+    recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Antes de vir', howS: 'O que você precisa saber, sem surpresa.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Toque numa sessão para ver o passo a passo.', 
     quizH: 'Não sabe qual escolher?', quizS: '2 toques e eu te indico a sessão certa para hoje.', quizStart: 'Descobrir minha sessão',
     quizQ1: 'O que você mais precisa hoje?', quizA1a: 'Soltar costas e ombros travados', quizA1b: 'Desligar a cabeça e relaxar o corpo todo', quizA1c: 'Algo mais intenso e com mais contato', quizA1d: 'Só aparar os pelos',
     quizQ2: 'Já fez uma sessão assim antes?', quizA2a: 'É minha primeira vez', quizA2b: 'Já fiz outras vezes',
@@ -173,6 +197,30 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Horários conferidos agora na agenda do Thalyson.',
   },
   en: {
+    bookS: 'Takes a minute. The request goes ready to my WhatsApp and I confirm there.',
+    bookH: 'Book your time',
+    ar4D: 'R$ 40 Pix deposit to hold your time. The rest is paid after the session, by Pix, card or cash.',
+    ar4T: 'Payment',
+    ar3D: 'Arrive freshly showered. You choose incense and music when booking.',
+    ar3T: 'Showered',
+    ar2D: 'The building has a front desk. Bring a photo ID.',
+    ar2T: 'Front desk',
+    ar1D: 'A private suite in Bela Vista, near Anhangabaú Metro. I send the exact location once confirmed. I also go to your place.',
+    ar1T: 'Where',
+    ssFor_completa: 'For those who like to take part and share touch.',
+    ssFor_sensitiva: 'To switch off and just feel.',
+    ssFor_classica: 'To loosen a tight back, shoulders and legs.',
+    ssTag_completa: 'You interact too',
+    ssTag_sensitiva: 'You just receive',
+    ssTag_classica: 'No intimate touch',
+    ssAparoBtn: 'Book a trim',
+    ssAparo: 'Just a hair trim? Machine trim, R$ 130.',
+    ssPick: 'I want this one',
+    ssS: 'Three sessions, from the lightest to the most contact. All start with therapeutic massage.',
+    ssH: 'Pick by what you want to feel',
+    heroRev: 'reviews',
+    heroHours: 'Daily, 9am to 10pm',
+    heroCompare: 'Compare sessions',
     heroLine: 'Sessions from {a}. Hold your time with a {s} Pix deposit and pay the rest after.',
     restH1: 'At the 1st session: {v}',
     sFormat: 'Format',
@@ -191,8 +239,8 @@ const T: Record<Lang, Record<string, string>> = {
     
     enter: 'See sessions and times', needAgeEnter: 'Confirm you are 18 or older',
     h1: 'Drop the tension. Clear your head.',
-    sub: 'One-on-one sessions in Bela Vista or at your address in São Paulo. You see the length and price of each session before booking.',
-    cta: 'Choose session and time', reviews: 'Google Reviews', nextFree: 'Next open slot', today: 'today', tomorrow: 'tomorrow', fromM: 'Sessions from',
+    sub: 'One-on-one massage with me in Bela Vista, near Anhangabaú Metro, or at your place. You see what happens in each session and the price before booking.',
+    cta: 'See open times', reviews: 'Google Reviews', nextFree: 'Next open slot', today: 'today', tomorrow: 'tomorrow', fromM: 'Sessions from',
     
     
     
@@ -258,7 +306,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Hours', pHoursV: 'Every day, from {a} to {b}', pPay: 'Payment', pPayV: 'Pix, card by tap on my phone, or cash',
     pWhere: 'Location', pWhereV: 'Bela Vista (near Anhangabaú Metro) or at your address', pCancel: 'Cancellation', pCancelV: 'Free up to 12h in advance',
     pForget: 'Clear my data from this device', forgot: 'Done, data cleared.',
-    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'How it works', howS: 'No sign-up and nothing to pay on the site.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'Tap a session to see it step by step.', 
+    recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'Before you come', howS: 'What you need to know, no surprises.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'Tap a session to see it step by step.', 
     quizH: 'Not sure which one?', quizS: '2 taps and I\'ll suggest the right session for today.', quizStart: 'Find my session',
     quizQ1: 'What do you need most today?', quizA1a: 'Loosen a stiff back and shoulders', quizA1b: 'Switch off and relax the whole body', quizA1c: 'Something more intense, with more contact', quizA1d: 'Just a trim',
     quizQ2: 'Have you done a session like this before?', quizA2a: 'It’s my first time', quizA2b: 'I’ve done it before',
@@ -276,6 +324,30 @@ const T: Record<Lang, Record<string, string>> = {
     liveCal: 'Times checked live on Thalyson’s calendar.',
   },
   es: {
+    bookS: 'Toma un minuto. El pedido va listo a mi WhatsApp y confirmo por ahí.',
+    bookH: 'Reserva tu horario',
+    ar4D: 'Seña de R$ 40 por Pix para reservar la hora. El resto lo pagas después de la sesión, por Pix, tarjeta o efectivo.',
+    ar4T: 'Pago',
+    ar3D: 'Ven recién duchado. Incienso y música los eliges al reservar.',
+    ar3T: 'Duchado',
+    ar2D: 'El edificio tiene recepción. Trae un documento con foto.',
+    ar2T: 'Recepción',
+    ar1D: 'Suite reservada en Bela Vista, cerca del Metro Anhangabaú. Envío la ubicación exacta al confirmar. También voy a tu dirección.',
+    ar1T: 'Dónde',
+    ssFor_completa: 'Para quien disfruta participar e intercambiar caricias.',
+    ssFor_sensitiva: 'Para apagar la cabeza y solo sentir.',
+    ssFor_classica: 'Para soltar espalda, hombros y piernas tensos.',
+    ssTag_completa: 'Tú también interactúas',
+    ssTag_sensitiva: 'Tú solo recibes',
+    ssTag_classica: 'Sin toque íntimo',
+    ssAparoBtn: 'Reservar recorte',
+    ssAparo: '¿Solo recortar el vello? Recorte con máquina, R$ 130.',
+    ssPick: 'Quiero esta',
+    ssS: 'Tres sesiones, de la más suave a la de más contacto. Todas empiezan con masaje terapéutico.',
+    ssH: 'Elige por lo que quieres sentir',
+    heroRev: 'reseñas',
+    heroHours: 'Todos los días, 9h a 22h',
+    heroCompare: 'Comparar sesiones',
     heroLine: 'Sesiones desde {a}. Reservas con una seña de {s} por Pix y pagas el resto después.',
     restH1: 'En la 1ª sesión: {v}',
     sFormat: 'Formato',
@@ -294,8 +366,8 @@ const T: Record<Lang, Record<string, string>> = {
     
     enter: 'Ver sesiones y horarios', needAgeEnter: 'Confirma que tienes 18 años o más',
     h1: 'Suelta el peso del cuerpo. Apaga la cabeza.',
-    sub: 'Atención individual en Bela Vista o en tu dirección, en São Paulo. Ves la duración y el precio de cada sesión antes de reservar.',
-    cta: 'Elegir sesión y horario', reviews: 'Ver reseñas en Google', nextFree: 'Próximo horario libre', today: 'hoy', tomorrow: 'mañana', fromM: 'Sesiones desde',
+    sub: 'Masaje individual conmigo en Bela Vista, cerca del Metro Anhangabaú, o en tu dirección. Ves qué pasa en cada sesión y el precio antes de reservar.',
+    cta: 'Ver horarios libres', reviews: 'Ver reseñas en Google', nextFree: 'Próximo horario libre', today: 'hoy', tomorrow: 'mañana', fromM: 'Sesiones desde',
     
     
     
@@ -361,7 +433,7 @@ const T: Record<Lang, Record<string, string>> = {
     pHours: 'Horarios', pHoursV: 'Todos los días, de {a} a {b}', pPay: 'Pago', pPayV: 'Pix, tarjeta por aproximación en el celular o efectivo',
     pWhere: 'Lugar', pWhereV: 'Bela Vista (cerca del Metro Anhangabaú) o en tu dirección', pCancel: 'Cancelación', pCancelV: 'Gratis avisando hasta 12h antes',
     pForget: 'Borrar mis datos de este dispositivo', forgot: 'Listo, datos borrados.',
-    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Cómo funciona', howS: 'Sin registro y sin pagar nada en el sitio.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Toca una sesión para ver el paso a paso.', 
+    recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Antes de venir', howS: 'Lo que necesitas saber, sin sorpresas.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Toca una sesión para ver el paso a paso.', 
     quizH: '¿No sabes cuál elegir?', quizS: '2 toques y te indico la sesión adecuada para hoy.', quizStart: 'Descubrir mi sesión',
     quizQ1: '¿Qué necesitas más hoy?', quizA1a: 'Soltar espalda y hombros trabados', quizA1b: 'Apagar la cabeza y relajar todo el cuerpo', quizA1c: 'Algo más intenso y con más contacto', quizA1d: 'Solo recortar el vello',
     quizQ2: '¿Ya hiciste una sesión así?', quizA2a: 'Es mi primera vez', quizA2b: 'Ya lo hice antes',
@@ -940,6 +1012,11 @@ const ICONS = {
   pause: 'M6 4h4v16H6z M14 4h4v16h-4z',
   stop: 'M6 6h12v12H6z',
   card: 'M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M2 10h20',
+  activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
+  feather: 'M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z M16 8L2 22 M17.5 15H9',
+  users: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
+  droplet: 'M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z',
+  idcard: 'M3 5h18v14H3z M7 15h4 M14 9h4 M14 13h4 M9 10a2 2 0 1 0-4 0 2 2 0 0 0 4 0',
   tag: 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z M7 7h.01',
 };
 type IconName = keyof typeof ICONS;
@@ -1072,7 +1149,7 @@ const LinkBtn = ({ onClick, children }: { onClick: () => void; children: ReactNo
 const StepHead = ({ n, title, done }: { n: number; title: string; done: boolean }) => (
   <div className="flex items-center gap-3 mb-6" data-step={n}>
     {done && <span className="stepn ok" aria-hidden="true"><Icon name="check" size={16} /></span>}
-    <Title as="h2" className="text-[30px] md:text-[38px]">{title}</Title>
+    <Title as="h2" className="text-[24px] md:text-[30px]">{title}</Title>
   </div>
 );
 
@@ -1345,6 +1422,21 @@ const CSS = `
 .g-2 .chip-ui.on{background:color-mix(in srgb,var(--ok) 13%,var(--surf));color:var(--ink);border-color:color-mix(in srgb,var(--ok) 55%,transparent);box-shadow:none;font-weight:700}
 .wiz-nav{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
 .wiz-nav .btn-ui{white-space:nowrap}
+.hero-photo-mob{width:100%;aspect-ratio:4/3;max-height:320px;border-radius:24px;overflow:hidden;margin-bottom:22px;box-shadow:0 0 0 1px var(--line),0 18px 40px -24px rgba(22,20,18,.35)}.hero-photo-mob img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}@media(min-width:960px){.hero-photo-mob{display:none}}
+.hero-chips{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:8px}.hero-chips li{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;background:color-mix(in srgb,var(--surf) 70%,transparent)}
+.hero-next{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0}
+.show-grid{display:grid;gap:16px}@media(min-width:860px){.show-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.show-card{height:100%;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;border-top:3px solid var(--c)}
+.show-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.show-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.show-tag{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.show-for{font-weight:600;font-size:15px;line-height:1.45;margin:0}
+.show-flow{list-style:none;margin:0;padding:0;display:grid;gap:8px;flex:1;align-content:start}.show-flow li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.45;color:var(--mute)}.show-flow svg{margin-top:3px;color:var(--c)}
+.show-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding-top:14px;border-top:1px solid var(--line)}
+.arrive-grid{list-style:none;margin:0;padding:0;display:grid;gap:12px}@media(min-width:768px){.arrive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.arrive-item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:18px;border-radius:20px}
+.arrive-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.book-head{margin-bottom:28px}
 .hero-rev{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;font-size:15px}
 .ask-ui{min-height:56px}
 .ask-own{border-style:dashed}
@@ -1698,6 +1790,7 @@ export default function App() {
     set({ packageId: id });
     if (id === 'aparo_solo') setOffer('single');
   };
+  const chooseFromShow = (id: string) => { pickPkg(id); safeTrack('vitrine_escolha', { sessao: id }); setView(id === 'aparo_solo' ? 3 : 2); goBook(); };
   const pickOffer = (o: Offer) => { vibrate(20); setOffer(o); goBook(); };
 
   const mapsLink = () => {
@@ -1843,7 +1936,7 @@ export default function App() {
   useEffect(() => {
     if (phase !== 'site' || !deepLink.current) return;
     const dl = deepLink.current; deepLink.current = null;
-    if (dl.pkg) pickPkg(dl.pkg);
+    if (dl.pkg) { pickPkg(dl.pkg); setView(dl.pkg === 'aparo_solo' ? 3 : 2); }
     if (dl.coupon && C.COUPONS[dl.coupon]) setCoupon({ input: '', applied: dl.coupon, value: C.COUPONS[dl.coupon], error: '' });
     safeTrack('link_direto', { sessao: dl.pkg || 'nenhuma', cupom: dl.coupon || 'nenhum' });
     if (dl.book) scrollToRef(bookRef, 400);
@@ -1988,36 +2081,25 @@ export default function App() {
         )}
 
         {phase === 'site' && (<>
-          <section className="relative pt-10 pb-14 flex flex-col justify-center" style={{ minHeight: 'calc(100svh - 76px)' }}>
+          <section className="relative pt-8 pb-14 flex flex-col justify-center" style={{ minHeight: 'calc(100svh - 76px)' }}>
             <div className="glow" aria-hidden="true" />
             <div className="relative hero-grid">
-              <div>
-                <Reveal>
-                  <p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p>
-                </Reveal>
-                <Title as="h1" className="mb-4" style={{ fontSize: 'clamp(40px,9.5vw,74px)' }}>{discreet ? (lang === 'en' ? 'Therapeutic\nmassage in SP' : lang === 'es' ? 'Masaje\nterapéutico en SP' : 'Massagem\nterapêutica em SP') : t('h1')}</Title>
-                <Reveal delay={250}><p className="text-lg leading-relaxed mb-8 max-w-md c-mute">{discreet ? (lang === 'en' ? 'Individual wellness appointments in Bela Vista or at your address.' : 'Atendimento individual de bem-estar na Bela Vista ou no seu endereço.') : isReturning ? t('smartSub') : t('sub')}</p></Reveal>
-                <Reveal delay={380}>
-                  <div className="btn-row mb-6">
-                    <Button onClick={goBook} className="btn-ui btn-p btn-lg">{t('cta')}</Button>
-                    {nextFree && nextFree.k === 0 && (
-                      <Button
-                        onClick={() => {
-                          vibrate(15);
-                          set({ date: nextFree.d, time: nextFree.t });
-                          setView(chosen ? 3 : 1);
-                          setTimeout(() => bookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-                        }}
-                        className="btn-ui btn-g btn-lg"
-                      >
-                        <span className="dot" aria-hidden="true" /> {lang === 'en' ? `Book today · ${nextFree.t}` : lang === 'es' ? `Hoy · ${nextFree.t}` : `Vaga hoje · ${nextFree.t}`}
-                      </Button>
-                    )}
+              <div className="min-w-0">
+                <div className="hero-photo-mob rise"><Avatar className="w-full h-full" alt="Thalyson, massagista na Bela Vista" /></div>
+                <Reveal><p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p></Reveal>
+                <Title as="h1" className="mb-4" style={{ fontSize: 'clamp(40px,9.5vw,74px)' }}>{t('h1')}</Title>
+                <Reveal delay={200}><p className="text-lg leading-relaxed mb-6 max-w-md c-mute">{isReturning ? t('smartSub') : t('sub')}</p></Reveal>
+                <Reveal delay={300}>
+                  <ul className="hero-chips">
+                    <li><Icon name="tag" size={16} /> <span className="numw">{t('fromM')} {money(minMassagePrice)}</span></li>
+                    <li><Icon name="clock" size={16} /> {t('heroHours')}</li>
+                    <li><Icon name="star" size={16} /> <span className="numw">{allReviews.length} {t('heroRev')}</span></li>
+                  </ul>
+                  <div className="btn-row mb-4">
+                    <Button onClick={goBook} className="btn-ui btn-p btn-lg"><Icon name="cal" size={18} /> {t('cta')}</Button>
+                    <Button onClick={() => document.getElementById('sessoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="btn-ui btn-g btn-lg">{t('heroCompare')}</Button>
                   </div>
-                </Reveal>
-                <Reveal delay={500}>
-                  <p className="hero-line numw">{t('heroLine').replace('{a}', money(minMassagePrice)).replace('{s}', money(C.SIGNAL))}</p>
-                  <button type="button" onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="lnk-ui hero-rev"><Icon name="star" size={16} /> {t('seeReviews')}</button>
+                  {nextFree && <p className="hero-next"><span className="dot" aria-hidden="true" /> {t('nextFree')}: <strong className="num c-ink">{nextLabel}</strong></p>}
                 </Reveal>
               </div>
               <aside className="hero-side" aria-label={SITE_NAME}>
@@ -2040,23 +2122,129 @@ export default function App() {
             </div>
           </section>
 
+          <section id="avaliacoes" className="mb-24 scroll-mt-20" aria-labelledby="rv-sec">
+            <Title id="rv-sec" className="text-[30px] md:text-[38px] mb-1">{t('revH')}</Title>
+            <Reveal delay={100}><p className="text-sm mb-6 c-mute">{t('revS')}</p></Reveal>
+            <div className="rev-grid">
+              {visibleReviews.map((r, i) => (
+                <Reveal key={`${r.name}-${i}`} delay={(i % 3) * 80} className="h-full">
+                  <figure className="glass-rev rev-card h-full">
+                    <div className="rev-stars" role="img" aria-label={`${r.stars}/5`}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <svg key={n} width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ opacity: n <= r.stars ? 1 : 0.25 }}><path d={ICONS.star} /></svg>
+                      ))}
+                    </div>
+                    <blockquote className="text-[15px] leading-relaxed c-ink">{r.text}</blockquote>
+                    <figcaption className="rev-by">
+                      <span className="glass-avatar" aria-hidden="true">{r.initials}</span>
+                      <span className="min-w-0"><strong className="block text-sm leading-tight c-ink">{r.name}</strong><span className="block text-xs c-mute">{r.tag}, {r.when}</span></span>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
+            <div className="btn-row mt-6">
+              {allReviews.length > 3 && (
+                <Button onClick={() => { vibrate(10); setShowAllReviews((v) => !v); }} className="btn-ui btn-g btn-md">
+                  {showAllReviews ? t('revLess') : t('revMore').replace('{n}', String(allReviews.length))}
+                </Button>
+              )}
+              <Button asChild className="btn-ui btn-g btn-md">
+                <a href={C.REVIEW_LINK} target="_blank" rel="noopener noreferrer"><Icon name="star" size={16} /> {t('revBtn')}</a>
+              </Button>
+            </div>
+          </section>
+
+          <section id="sessoes" className="mb-24 scroll-mt-20" aria-labelledby="ss-h">
+            <Title id="ss-h" className="text-[30px] md:text-[40px] mb-2">{t('ssH')}</Title>
+            <Reveal delay={100}><p className="mb-8 c-mute max-w-xl">{t('ssS')}</p></Reveal>
+            <div className="show-grid">
+              {MASSAGES.map((p, i) => {
+                const L = p.L[lang];
+                const ico: IconName = p.id === 'classica' ? 'activity' : p.id === 'sensitiva' ? 'feather' : 'users';
+                return (
+                  <Reveal key={p.id} delay={i * 80} className="h-full">
+                    <article className="show-card glass-ui" style={{ ['--c' as string]: `rgb(${THEME_RGB[p.theme][theme]})` } as CSSProperties}>
+                      <div className="show-top">
+                        <span className="show-ico" aria-hidden="true"><Icon name={ico} size={20} /></span>
+                        <span className="show-tag">{t(`ssTag_${p.id}`)}</span>
+                      </div>
+                      <div>
+                        <h3 className="serif text-[26px] leading-tight">{L.title}</h3>
+                        <p className="text-sm c-mute num"><Icon name="clock" size={13} className="inline -mt-0.5" /> {dr(p, lang)} {t('min')}</p>
+                      </div>
+                      <p className="show-for">{t(`ssFor_${p.id}`)}</p>
+                      <ol className="show-flow">{L.flow.map((st) => <li key={st}><Icon name="check" size={15} /><span>{st}</span></li>)}</ol>
+                      <div className="show-price">
+                        <span className="serif text-[30px] leading-none num">{money(p.price)}</span>
+                        <span className="text-xs c-ok font-bold num">{t('withCoupon').replace('{v}', money(p.price - C.COUPONS.RELAX25))}</span>
+                      </div>
+                      <Button onClick={() => chooseFromShow(p.id)} className="btn-ui btn-p w-full">{t('ssPick')}</Button>
+                    </article>
+                  </Reveal>
+                );
+              })}
+            </div>
+            <p className="text-sm mt-6 c-mute">{t('ssAparo')} <button type="button" className="lnk-ui" style={{ minHeight: 44 }} onClick={() => chooseFromShow('aparo_solo')}>{t('ssAparoBtn')}</button></p>
+          </section>
+
           <section id="como-funciona" className="mb-24 scroll-mt-20" aria-labelledby="how-h">
-            <Title id="how-h" className="text-[30px] md:text-[38px] mb-2">{t('howH')}</Title>
+            <Title id="how-h" className="text-[30px] md:text-[40px] mb-2">{t('howH')}</Title>
             <Reveal delay={100}><p className="mb-8 c-mute">{t('howS')}</p></Reveal>
-            <ol className="how-line">
-              {(['1', '2', '3'] as const).map((n, i) => (
-                <li key={n}>
-                  <Reveal delay={i * 90} className="how-row">
-                    <span className="how-n" aria-hidden="true">{n}</span>
+            <ul className="arrive-grid">
+              {([['map', 'ar1'], ['idcard', 'ar2'], ['droplet', 'ar3'], ['card', 'ar4']] as [IconName, string][]).map(([ic, k], i) => (
+                <li key={k}>
+                  <Reveal delay={i * 70} className="arrive-item glass-ui h-full">
+                    <span className="arrive-ico" aria-hidden="true"><Icon name={ic} size={20} /></span>
                     <div className="min-w-0">
-                      <p className="serif text-[21px] leading-tight mb-1">{t(`how${n}T`)}</p>
-                      <p className="text-sm leading-relaxed c-mute">{t(`how${n}D`)}</p>
+                      <p className="font-semibold mb-1">{t(`${k}T`)}</p>
+                      <p className="text-sm leading-relaxed c-mute">{t(`${k}D`)}</p>
                     </div>
                   </Reveal>
                 </li>
               ))}
-            </ol>
-            <Reveal delay={200}><p className="how-note glass-ui"><Icon name="check" size={18} /><span>{t('howNote')}</span></p></Reveal>
+            </ul>
+          </section>
+
+          <section id="sobre" className="mb-24 scroll-mt-20" aria-labelledby="ab">
+            <Reveal>
+              <div className="about">
+                <div className="about-photo"><Avatar className="w-full h-full" alt="Thalyson" /></div>
+                <div className="min-w-0">
+                  <Title id="ab" className="text-[30px] md:text-[38px] mb-1">{t('aboutH')}</Title>
+                  <p className="text-sm font-semibold mb-4">{t('aboutN')}</p>
+                  <p className="leading-relaxed mb-5 c-mute">{t('about1')}</p>
+                  <ul className="about-facts">
+                    <li><Icon name="map" size={18} /><span>{t('about2')}</span></li>
+                    <li><Icon name="check" size={18} /><span>{t('pBul1')}</span></li>
+                    <li><Icon name="lock" size={18} /><span>{t('pBul2')}</span></li>
+                  </ul>
+                  <div className="btn-row mt-6">
+                    <Button onClick={() => setProfileOpen(true)} className="btn-ui btn-p btn-md">{t('seeProfile')}</Button>
+                    <Button asChild className="btn-ui btn-g btn-md"><a href={C.INSTAGRAM} target="_blank" rel="noopener noreferrer"><Icon name="instagram" size={18} /> Instagram</a></Button>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </section>
+
+          <section className="mb-20" aria-labelledby="fq">
+            <Title id="fq" className="text-[30px] md:text-[38px] mb-2">{t('faqH')}</Title>
+            <Reveal delay={100}><p className="mb-5 c-mute">{t('faqS')}</p></Reveal>
+            <Reveal>
+              <div className="ask-list">
+                {(['q2', 'q3', 'q5', 'q6'] as const).map((q) => (
+                  <button key={q} type="button" className="ask-ui" onClick={() => { vibrate(10); safeTrack('duvida_pergunta', { q }); setAsk({ q: t(q), k: Date.now() }); }}>
+                    <span className="min-w-0">{t(q)}</span>
+                    <Icon name="chat" size={16} />
+                  </button>
+                ))}
+                <button type="button" className="ask-ui ask-own" onClick={() => { vibrate(10); setAsk({ q: '', k: Date.now() }); }}>
+                  <span className="min-w-0 font-semibold">{t('faqOwn')}</span>
+                  <Icon name="chat" size={16} />
+                </button>
+              </div>
+            </Reveal>
           </section>
 
           {draft && !chosen && (
@@ -2075,7 +2263,13 @@ export default function App() {
             </Reveal>
           )}
 
-          <section id="sessoes" ref={bookRef} className="scroll-mt-20 mb-24" aria-label={t('cta')}>
+          <section id="agendar" ref={bookRef} className="scroll-mt-20 mb-24" aria-label={t('cta')}>
+            {!done && (
+              <div className="book-head">
+                <Title id="bk-h" className="text-[30px] md:text-[40px] mb-2">{t('bookH')}</Title>
+                <p className="c-mute">{t('bookS')}</p>
+              </div>
+            )}
             {done ? (
               <Reveal>
                 <Card className="card-flat p-6 sm:p-8">
@@ -2531,92 +2725,6 @@ export default function App() {
             )}
           </section>
 
-          <section id="avaliacoes" className="mb-24 scroll-mt-20" aria-labelledby="rv-sec">
-            <Title id="rv-sec" className="text-[30px] md:text-[38px] mb-1">{t('revH')}</Title>
-            <Reveal delay={100}><p className="text-sm mb-6 c-mute">{t('revS')}</p></Reveal>
-            <div className="rev-grid">
-              {visibleReviews.map((r, i) => (
-                <Reveal key={`${r.name}-${i}`} delay={(i % 3) * 80} className="h-full">
-                  <figure className="glass-rev rev-card h-full">
-                    <div className="rev-stars" role="img" aria-label={`${r.stars}/5`}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <svg key={n} width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ opacity: n <= r.stars ? 1 : 0.25 }}><path d={ICONS.star} /></svg>
-                      ))}
-                    </div>
-                    <blockquote className="text-[15px] leading-relaxed c-ink">{r.text}</blockquote>
-                    <figcaption className="rev-by">
-                      <span className="glass-avatar" aria-hidden="true">{r.initials}</span>
-                      <span className="min-w-0"><strong className="block text-sm leading-tight c-ink">{r.name}</strong><span className="block text-xs c-mute">{r.tag}, {r.when}</span></span>
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
-            <div className="btn-row mt-6">
-              {allReviews.length > 3 && (
-                <Button onClick={() => { vibrate(10); setShowAllReviews((v) => !v); }} className="btn-ui btn-g btn-md">
-                  {showAllReviews ? t('revLess') : t('revMore').replace('{n}', String(allReviews.length))}
-                </Button>
-              )}
-              <Button asChild className="btn-ui btn-g btn-md">
-                <a href={C.REVIEW_LINK} target="_blank" rel="noopener noreferrer"><Icon name="star" size={16} /> {t('revBtn')}</a>
-              </Button>
-            </div>
-          </section>
-
-          <section id="sobre" className="mb-24 scroll-mt-20" aria-labelledby="ab">
-            <Reveal>
-              <div className="about">
-                <div className="about-photo"><Avatar className="w-full h-full" alt="Thalyson" /></div>
-                <div className="min-w-0">
-                  <Title id="ab" className="text-[30px] md:text-[38px] mb-1">{t('aboutH')}</Title>
-                  <p className="text-sm font-semibold mb-4">{t('aboutN')}</p>
-                  <p className="leading-relaxed mb-5 c-mute">{t('about1')}</p>
-                  <ul className="about-facts">
-                    <li><Icon name="map" size={18} /><span>{t('about2')}</span></li>
-                    <li><Icon name="check" size={18} /><span>{t('pBul1')}</span></li>
-                    <li><Icon name="lock" size={18} /><span>{t('pBul2')}</span></li>
-                  </ul>
-                  <div className="btn-row mt-6">
-                    <Button onClick={() => setProfileOpen(true)} className="btn-ui btn-p btn-md">{t('seeProfile')}</Button>
-                    <Button asChild className="btn-ui btn-g btn-md"><a href={C.INSTAGRAM} target="_blank" rel="noopener noreferrer"><Icon name="instagram" size={18} /> Instagram</a></Button>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </section>
-
-          <section className="mb-20" aria-labelledby="fq">
-            <Title id="fq" className="text-[30px] md:text-[38px] mb-2">{t('faqH')}</Title>
-            <Reveal delay={100}><p className="mb-5 c-mute">{t('faqS')}</p></Reveal>
-            <Reveal>
-              <div className="ask-list">
-                {(['q2', 'q3', 'q5', 'q6'] as const).map((q) => (
-                  <button key={q} type="button" className="ask-ui" onClick={() => { vibrate(10); safeTrack('duvida_pergunta', { q }); setAsk({ q: t(q), k: Date.now() }); }}>
-                    <span className="min-w-0">{t(q)}</span>
-                    <Icon name="chat" size={16} />
-                  </button>
-                ))}
-                <button type="button" className="ask-ui ask-own" onClick={() => { vibrate(10); setAsk({ q: '', k: Date.now() }); }}>
-                  <span className="min-w-0 font-semibold">{t('faqOwn')}</span>
-                  <Icon name="chat" size={16} />
-                </button>
-              </div>
-            </Reveal>
-          </section>
-
-          <section className="mb-8" aria-labelledby="end-h">
-            <Reveal>
-              <div className="glass-ui end-card">
-                <Title id="end-h" className="text-[30px] md:text-[40px] mb-2">{t('endH')}</Title>
-                <p className="mb-6 c-mute">{t('endP')}</p>
-                <div className="btn-row">
-                  <Button onClick={goBook} className="btn-ui btn-p btn-lg">{t('cta')}</Button>
-                  <Button asChild className="btn-ui btn-g btn-lg"><a href={chatLink} onClick={onChat} target="_blank" rel="noopener noreferrer"><Icon name="chat" size={18} /> {t('chatBtn')}</a></Button>
-                </div>
-              </div>
-            </Reveal>
-          </section>
         </>)}
       </main>
 
