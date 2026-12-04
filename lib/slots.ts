@@ -2,7 +2,7 @@
 // São Paulo está em UTC-3 o ano todo (sem horário de verão desde 2019).
 
 export const OPEN = 9 * 60
-export const LAST_END = 23 * 60 + 30
+export const LAST_END = 22 * 60
 export const STEP = 60
 export const LEAD_STUDIO = 30
 export const LEAD_HOME = 60

@@ -36,7 +36,7 @@ export const LOCAIS: Local[] = [
     intro: 'Se você trabalha na Paulista ou na Consolação, dá para marcar uma sessão depois do expediente. Atendo na Bela Vista, vizinha da Paulista, com horário marcado e só uma pessoa por vez.',
     blocos: [
       { h2: 'Depois do expediente na Paulista', p: 'Se você sai do escritório com o pescoço duro e os ombros sobrecarregados, a Massagem Terapêutica Relaxante foi feita para isso. Ela dura de 40 a 60 minutos, cabe numa saída do trabalho e trabalha o corpo todo com pressão firme, de pés e panturrilhas a costas, pescoço, braços e mãos.' },
-      { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 23h30. O site mostra os horários livres e o próximo disponível. Se preferir, também vou até o seu endereço em São Paulo; nos horários de trânsito pesado há uma taxa de deslocamento de R$ 18.' },
+      { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 22h. O site mostra os horários livres e o próximo disponível. Se preferir, também vou até o seu endereço em São Paulo; nos horários de trânsito pesado há uma taxa de deslocamento de R$ 18.' },
       { h2: 'Como reservar', p: 'Escolha a sessão no site e envie o pedido pelo WhatsApp. O sinal de R$ 40 no Pix segura o horário e é descontado do total.' },
     ],
     faq: [
@@ -104,13 +104,13 @@ export const LOCAIS: Local[] = [
     intro: 'Quem passa pela República sabe como o Centro cansa. Atendo na Bela Vista, perto do Metrô Anhangabaú, com hora marcada e atenção só para você.',
     blocos: [
       { h2: 'Uma pausa no meio do Centro', p: 'Dá para encaixar a sessão no almoço estendido ou na saída do trabalho. A Massagem Terapêutica Relaxante leva de 40 a 60 minutos. Se quiser mais tempo, a Massagem Sensorial e a Massagem Relaxante Completa duram de 60 a 80 minutos.' },
-      { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 23h30. O site mostra o próximo horário livre, então você não precisa ficar perguntando pelo WhatsApp.' },
+      { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 22h. O site mostra o próximo horário livre, então você não precisa ficar perguntando pelo WhatsApp.' },
       { h2: 'Sinal e pagamento', p: 'O sinal de R$ 40 no Pix confirma o horário e é descontado do total. O endereço exato vai pelo WhatsApp depois da reserva.' },
     ],
     faq: [
       { q: 'Quanto custa a massagem mais curta?', a: 'A Massagem Terapêutica Relaxante, de 40 a 60 minutos, custa R$ 180, ou R$ 155 com o cupom RELAX25.' },
       { q: 'Posso remarcar?', a: 'Pode. Avisando até 12 horas antes, troco o dia sem custo ou devolvo o sinal.' },
-      { q: 'Atende à noite?', a: 'Sim, até as 23h30, todos os dias.' },
+      { q: 'Atende à noite?', a: 'Sim, até as 22h, todos os dias.' },
     ],
   },
   {

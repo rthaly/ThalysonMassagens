@@ -37,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     address: { '@type': 'PostalAddress', streetAddress: 'Avenida 9 de Julho', addressLocality: 'São Paulo', addressRegion: 'SP', addressCountry: 'BR', postalCode: '01313-000' },
     geo: { '@type': 'GeoCoordinates', latitude: -23.55, longitude: -46.64 },
     areaServed: ['Bela Vista', 'Bixiga', 'Centro', 'República', 'Consolação', 'Liberdade', 'Av. Paulista'].map((name) => ({ '@type': 'Place', name: `${name}, São Paulo` })),
-    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '23:30' }],
+    openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '09:00', closes: '22:00' }],
     paymentAccepted: 'Pix, Cartão de crédito, Dinheiro',
     currenciesAccepted: 'BRL',
     sameAs: ['https://www.instagram.com/relaxecomthalyson'],

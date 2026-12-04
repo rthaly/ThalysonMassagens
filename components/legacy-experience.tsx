@@ -2021,7 +2021,7 @@ export default function App() {
                   <div className="sep-ui" />
                   <ul className="space-y-3 text-sm c-mute">
                     <li className="flex items-center gap-2.5"><Icon name="shield" size={16} className="c-ok" /><span>{lang === 'en' ? '100% private · no reception' : lang === 'es' ? '100% privado · sin recepción' : '100% discreto · sem recepção'}</span></li>
-                    <li className="flex items-center gap-2.5"><Icon name="clock" size={16} /><span>{lang === 'en' ? 'Daily from 09:00 to 23:30' : lang === 'es' ? 'Todos los días de 09:00 a 23:30' : 'Todos os dias das 09h às 23h30'}</span></li>
+                    <li className="flex items-center gap-2.5"><Icon name="clock" size={16} /><span>{lang === 'en' ? 'Daily from 09:00 to 22:00' : lang === 'es' ? 'Todos los días de 09:00 a 22:00' : 'Todos os dias das 09h às 22h'}</span></li>
                     <li className="flex items-center gap-2.5"><span className="dot" aria-hidden="true" /><span>{liveCal ? t('liveCal') : t('demo')}</span></li>
                   </ul>
                   <Button onClick={goBook} className="btn-ui btn-p w-full">{t('cta')}</Button>
