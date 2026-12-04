@@ -1177,6 +1177,8 @@ const CSS = `
 .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulse 2.6s ease-out 3}
 .stepn{width:34px;height:34px;flex-shrink:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;border:1.5px solid var(--line);color:var(--mute);transition:all .3s}
 .stepn.ok{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.hero-photo-card{aspect-ratio:16/10;border-radius:20px;overflow:hidden;margin:-8px -8px 0;box-shadow:0 0 0 1px var(--line)}.hero-photo-card img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.av-frame{width:120px;height:120px;padding:4px;border-radius:50%;background:linear-gradient(140deg,rgba(255,255,255,.9),rgba(255,255,255,.35));box-shadow:0 0 0 1px var(--line,rgba(22,20,18,.1)),0 12px 32px rgba(22,20,18,.14)}.av-frame img{object-position:50% 30%}
 .core{position:absolute;inset:0;margin:auto;width:96px;height:96px;border-radius:50%;overflow:hidden;animation:breathe 6s ease-in-out infinite}
 .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:ring 3.6s ease-out infinite}
 .rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
@@ -1267,14 +1269,14 @@ const CSS = `
 /* ===== Layout das seções (leitura da esquerda para a direita, botões alinhados) ===== */
 .btn-row{display:grid;gap:12px;align-items:stretch;justify-items:stretch}
 .btn-row>.btn-ui{width:100%}
-@media(min-width:640px){.btn-row{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:fit-content;max-width:100%}}
+@media(min-width:640px){.btn-row{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));max-width:540px}.btn-row>.btn-ui{white-space:nowrap}.btn-row>.btn-ui:first-child:nth-last-child(n+3){grid-column:1/-1}}
 .btn-col{display:grid;gap:12px;max-width:520px}.btn-col>.btn-ui{width:100%}
 .hero-facts{display:grid;grid-template-columns:1fr;gap:12px;margin:0;padding:14px 18px;border-radius:22px;max-width:480px}
 .hero-facts>div{min-width:0}
 .hero-facts>div+div{padding-top:12px;border-top:1px solid var(--line)}
 @media(min-width:440px){.hero-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}.hero-facts>div{padding-right:12px}.hero-facts>div+div{padding:0 0 0 16px;border-top:0;border-left:1px solid var(--line)}}
 .hero-grid{display:grid;grid-template-columns:1fr;gap:28px}
-.hero-side{display:none}
+.hero-side{display:none}.hero-photo-m{width:76px;height:76px;padding:3px;border-radius:50%;margin-bottom:18px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(22,20,18,.12)}.hero-photo-m img{object-position:50% 30%}@media(min-width:960px){.hero-photo-m{display:none}}
 @media(min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;align-items:center}.hero-side{display:block}}
 .pkg-grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:860px){.pkg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
@@ -1926,8 +1928,8 @@ export default function App() {
 
       <header className="sticky top-0" style={{ zIndex: 50, background: 'color-mix(in srgb,var(--bg) 90%,transparent)', backdropFilter: 'blur(14px)', borderBottom: '1px solid var(--line)', paddingTop: 'env(safe-area-inset-top)' }}>
         <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
-          <Button onClick={() => { vibrate(10); setProfileOpen(true); }} aria-label={t('openProfile')} aria-haspopup="dialog" className="btn-ui btn-ghost min-w-0 gap-3">
-            <Avatar className="w-11 h-11 rounded-full" alt="" />
+          <Button onClick={() => { vibrate(10); setProfileOpen(true); }} aria-label={t('openProfile')} aria-haspopup="dialog" className="btn-ui btn-ghost min-w-0 gap-3 shrink-0" style={{ paddingLeft: 4, paddingRight: 8 }}>
+            <Avatar className="w-11 h-11 rounded-full shrink-0" alt="" />
             <span className="serif brand whitespace-nowrap" style={{ fontSize: 17 }}>Relaxar hoje</span>
           </Button>
           <div className="flex items-center gap-2 shrink-0">
@@ -1958,10 +1960,7 @@ export default function App() {
       <main id="main" className="max-w-5xl mx-auto px-5">
         {phase === 'welcome' && (
           <section className="max-w-xl mx-auto flex flex-col justify-center py-10" style={{ minHeight: '84vh' }} aria-labelledby="wt">
-            <div className="relative mb-9 rise" style={{ width: 104, height: 104 }}>
-              <span className="ring" /><span className="ring" style={{ animationDelay: '1.8s' }} />
-              <div className="core" style={{ width: 104, height: 104 }}><Avatar className="w-full h-full rounded-full text-4xl" alt="Thalyson" /></div>
-            </div>
+            <div className="av-frame mb-8 rise"><Avatar className="w-full h-full rounded-full text-4xl" alt="Thalyson" /></div>
             <p className="rise inline-flex items-center gap-2 text-sm font-semibold mb-4 self-start c-mute" style={{ animationDelay: '.1s' }}><Icon name="map" size={16} /> {t('badge')}</p>
             <h1 id="wt" className="serif font-light leading-[1.02] mb-5 rise" style={{ fontSize: 'clamp(46px,12vw,78px)', letterSpacing: '-0.02em', animationDelay: '.2s' }}>Relaxar hoje<br />com Thalyson</h1>
             <p className="text-lg leading-relaxed mb-8 rise c-mute" style={{ animationDelay: '.35s' }}>{t('wSub')}</p>
@@ -1977,6 +1976,7 @@ export default function App() {
             <div className="relative hero-grid">
               <div>
                 <Reveal>
+                  <div className="hero-photo-m" aria-hidden="true"><Avatar className="w-full h-full rounded-full" alt="" /></div>
                   <p className="greet serif" aria-live="polite">{saudacao || '\u00A0'}</p>
                   <p className="greet-sub"><Icon name="map" size={16} /> {t('badge')}</p>
                 </Reveal>
@@ -2011,8 +2011,8 @@ export default function App() {
               </div>
               <aside className="hero-side" aria-label={SITE_NAME}>
                 <div className="glass-ui p-7 space-y-5">
+                  <div className="hero-photo-card"><Avatar className="w-full h-full" alt="Thalyson, massagista na Bela Vista" /></div>
                   <div className="flex items-center gap-4">
-                    <Avatar className="w-16 h-16 rounded-full" alt="Thalyson" />
                     <div className="min-w-0">
                       <p className="serif text-2xl leading-tight">Thalyson</p>
                       <p className="text-sm c-mute">{t('badge')}</p>
