@@ -70,6 +70,17 @@ const LANG_NAME: Record<Lang, string> = { pt: 'Português', en: 'English', es: '
 
 const T: Record<Lang, Record<string, string>> = {
   pt: {
+    sFormat: 'Formato',
+    stepOf: 'Passo {a} de {b}',
+    noCouponPlan: 'Planos já têm desconto, por isso o cupom não vale aqui.',
+    payFirst: 'na 1ª sessão',
+    payAfter: 'depois da sessão',
+    payLater: 'Nada é cobrado no site. Depois de enviar, você faz o Pix do sinal de {s} para segurar o horário. O restante, {r}, você paga {w}.',
+    prePick: 'Horário separado: {d}. Agora escolha a sessão.',
+    withCoupon: '{v} com RELAX25',
+    couponOn: 'Cupom {c} aplicado',
+    couponUse: 'Usar cupom RELAX25 (−R$ 25)',
+    perSess: '{v} por sessão',
     loadMsg: 'Preparando seu horário reservado', badge: 'Bela Vista, perto do Metrô Anhangabaú',
     wSub: 'Atendimento individual em São Paulo. Você escolhe a sessão, marca o horário em 1 minuto e confirma direto comigo no WhatsApp.',
     
@@ -84,16 +95,16 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    s1: 'Escolha a sessão', s2: 'Avulsa, combo ou plano', s3: 'Onde, dia e horário', s4: 'Confira e envie',
-    min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: '1ª vez', pixHint: 'no Pix',
-    oSingle: 'Sessão avulsa', oSingleD: 'Sem compromisso. Com o cupom RELAX25 você paga R$ 25 a menos.',
-    oCombo: 'Sessão + aparo de pelos', oComboD: 'Faço o aparo na máquina em até 3 regiões no mesmo atendimento.',
-    oBiweekly: '2x no mês (Quinzenal • 10% off)', oBiweeklyD: '2 sessões para usar em até {n} dias. Você marca a 1ª agora e combina a 2ª direto comigo.',
-    oPack: 'Pacote 5 sessões (1 grátis)', oPackD: 'Pague 4 e ganhe a 5ª. Validade de {n} dias para agendar pelo WhatsApp.',
+    s1: 'Escolha a sessão', s2: 'Como você quer fazer', s3: 'Dia, horário e seu nome', s4: 'Revise e envie',
+    min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'com cupom', pixHint: 'no Pix',
+    oSingle: 'Só esta sessão', oSingleD: 'Paga uma vez, sem compromisso. Aceita o cupom RELAX25.',
+    oCombo: 'Sessão + aparo de pelos', oComboD: 'Aparo na máquina em até 3 regiões, no mesmo horário. Sai mais barato que o aparo avulso.',
+    oBiweekly: '2 sessões no mês', oBiweeklyD: '10% a menos nas duas. Você marca a 1ª agora e a 2ª em até {n} dias.',
+    oPack: 'Pacote de 5 sessões', oPackD: 'Paga 4 e a 5ª sai grátis. Use em até {n} dias.',
     save: 'Economia de', was: 'De', listen: 'Ouvir descrição', pause: 'Pausar', resume: 'Continuar', stopA: 'Parar',
     noTts: 'Seu navegador não tem suporte para áudio.',
     skip: 'Ir para o conteúdo', legalNav: 'Documentos legais',
-    packNote: 'Planos e pacotes já têm desconto, então não acumulam com cupons. Você marca a 1ª data aqui e combina as próximas direto comigo.',
+    packNote: 'Planos já vêm com desconto e não somam com cupom. O plano é pago na 1ª sessão; as próximas datas você combina comigo no WhatsApp.',
     recSlotH: 'Horário recomendado livre agora', recSlotBtn: 'Usar este horário',
     name: 'Como você quer ser chamado?', namePh: 'Seu nome ou apelido', nameErr: 'Digite pelo menos 3 letras.',
     place: 'Onde vai ser?', studio: 'Na minha suíte (Bela Vista)', home: 'No seu endereço (SP)',
@@ -102,13 +113,13 @@ const T: Record<Lang, Record<string, string>> = {
     cep: 'CEP', street: 'Rua ou Avenida', number: 'Nº', comp: 'Apto / Bloco', bairro: 'Bairro', addrErr: 'Preencha rua, número e bairro.', cepFail: 'CEP não encontrado. Preencha manualmente.',
     date: 'Dia', time: 'Horário de início', session: 'Duração:', peak: 'Trânsito', noSlots: 'Agenda cheia neste dia. Escolha outra data acima.',
     demo: 'Horários sujeitos a confirmação rápida no WhatsApp.', dateErr: 'Escolha um dia.', timeErr: 'Escolha um horário.', from: 'Das', to: 'às', unavailable: 'ocupado',
-    cont: 'Ver resumo e valores', fill: 'Preencha os campos destacados acima', change: 'Alterar dados', sPack: 'Sessão', sWhen: 'Data e horário', sLoc: 'Local', sLocStudio: 'Suíte Bela Vista (próximo ao Metrô Anhangabaú)',
-    lPack: 'Sessão escolhida', lPack2: 'Plano 2x no mês (2 sessões)', lPack5: 'Pacote 5 sessões (4 pagas)', lCombo: 'Aparo de pelos (combo)', lTime: '+30 minutos extras', lReq: 'Pedido específico', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano/pacote', lFirst: 'Desconto 1ª sessão', lCoupon: 'Cupom aplicado', lPeak: 'Deslocamento / trânsito', lPix: 'Desconto Pix (3%)',
+    cont: 'Revisar pedido', fill: 'Preencha os campos destacados acima', change: 'Alterar dados', sPack: 'Sessão', sWhen: 'Data e horário', sLoc: 'Local', sLocStudio: 'Suíte Bela Vista (próximo ao Metrô Anhangabaú)',
+    lPack: 'Sessão escolhida', lPack2: '2 sessões', lPack5: '5 sessões', lCombo: 'Aparo de pelos (combo)', lTime: '+30 minutos extras', lReq: 'Pedido específico', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano/pacote', lFirst: 'Desconto 1ª sessão', lCoupon: 'Cupom aplicado', lPeak: 'Deslocamento / trânsito', lPix: 'Desconto Pix (3%)',
     saved: 'Total economizado', total: 'Valor total final', signal: 'Sinal da reserva (Pix agora)', rest: 'Restante após a sessão',
     prefsH: 'Clima da sessão (opcional)', prefIncenseS: 'Incenso aceso', prefMusicS: 'Música ambiente', seeReviews: 'Ver avaliações', aboutN: 'Thalyson, na Bela Vista (SP)',
     prefIncense: 'Gosto de incenso aceso',
     prefMusic: 'Quero música ambiente tocando',
-    extras: 'Adicionar +30 min, cupom ou pedido', couponQ: 'Tem um cupom?', couponPh: 'Digite o código', apply: 'Aplicar', couponOk: 'Cupom aplicado!', couponBad: 'Cupom inválido.', couponRemove: 'Remover',
+    extras: 'Adicionar +30 min ou um pedido', couponQ: 'Tem um cupom?', couponPh: 'Digite o código', apply: 'Aplicar', couponOk: 'Cupom aplicado!', couponBad: 'Cupom inválido.', couponRemove: 'Remover',
     reqQ: 'Tem algum pedido específico? (+ R$ 140)', learn: 'Saiba mais',
     reqConsent: 'Autorizo enviar este pedido apenas para avaliação no WhatsApp. Não fica salvo no site.',
     reqPh: 'Escreva o que gostaria de incluir', reqNote: 'Avalio antes de confirmar; se não der para fazer, não cobro nada a mais.',
@@ -143,7 +154,7 @@ const T: Record<Lang, Record<string, string>> = {
     pWhere: 'Local', pWhereV: 'Bela Vista (perto do Metrô Anhangabaú) ou no seu endereço', pCancel: 'Cancelamento', pCancelV: 'Grátis avisando até 12h antes',
     pForget: 'Apagar meus dados deste aparelho', forgot: 'Pronto, dados apagados.',
     recommended: 'Mais escolhida', smartSub: 'Que bom te ver de volta. Escolha o dia e o horário.', lastSlots: 'Últimos horários livres hoje', upTo: 'pode ir até', howH: 'Como funciona', howS: 'Sem cadastro e sem pagar nada no site.', how1T: 'Escolha a sessão', how1D: 'Veja duração, valor e os horários livres.', how2T: 'Mande o pedido', how2D: 'O resumo vai pronto para o meu WhatsApp.', how3T: 'Confirme com o sinal', how3D: 'O sinal de R$ 40 segura o horário e sai do total. O restante você paga depois da sessão.', howNote: 'Venha de banho tomado. Incenso e música ficam por sua escolha, na hora do pedido.', endH: 'Vamos marcar?', endP: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp.', q6: 'Atende no meu endereço?', sessS: 'Com o cupom RELAX25 você paga R$ 25 a menos em qualquer massagem. O aparo avulso não tem desconto.', 
-    quizH: 'Não sabe qual escolher?', quizS: '3 toques e eu te indico a sessão certa para hoje.', quizStart: 'Descobrir minha sessão',
+    quizH: 'Não sabe qual escolher?', quizS: '2 toques e eu te indico a sessão certa para hoje.', quizStart: 'Descobrir minha sessão',
     quizQ1: 'O que você mais precisa hoje?', quizA1a: 'Soltar costas e ombros travados', quizA1b: 'Desligar a cabeça e relaxar o corpo todo', quizA1c: 'Algo mais intenso e com mais contato', quizA1d: 'Só aparar os pelos',
     quizQ2: 'Já fez uma sessão assim antes?', quizA2a: 'É minha primeira vez', quizA2b: 'Já fiz outras vezes',
     quizQ3: 'Pensa em vir com frequência?', quizA3a: 'Só hoje, por enquanto', quizA3b: 'Quero fazer disso uma rotina',
@@ -153,13 +164,24 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'Com o plano 2x no mês você economiza {v}.', quizFirst: 'Use o cupom RELAX25 e pague R$ 25 a menos.',
+    quizPlan: 'Com 2 sessões no mês você economiza {v}.', quizFirst: 'Use o cupom RELAX25 e pague R$ 25 a menos.',
     draftH: 'Continuar sua reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Começar do zero',
     nudgeH: 'Ficou alguma dúvida?', nudgeP: 'Me chama no WhatsApp que eu respondo rápido. Sua sessão já vai escrita na mensagem.', nudgeBtn: 'Tirar dúvida no WhatsApp', nudgeClose: 'Agora não',
     nudgeMsg: 'Oi Thalyson! Estava vendo a sessão {s} no site e fiquei com uma dúvida:',
     liveCal: 'Horários conferidos agora na agenda do Thalyson.',
   },
   en: {
+    sFormat: 'Format',
+    stepOf: 'Step {a} of {b}',
+    noCouponPlan: 'Plans are already discounted, so the coupon does not apply.',
+    payFirst: 'at the 1st session',
+    payAfter: 'after the session',
+    payLater: 'Nothing is charged on the site. After sending, pay the {s} deposit by Pix to hold the time. The rest, {r}, is paid {w}.',
+    prePick: 'Time held: {d}. Now pick your session.',
+    withCoupon: '{v} with RELAX25',
+    couponOn: 'Coupon {c} applied',
+    couponUse: 'Use coupon RELAX25 (−R$ 25)',
+    perSess: '{v} per session',
     loadMsg: 'Preparing your private slot', badge: 'Bela Vista, near Anhangabaú Metro',
     wSub: 'One-on-one men’s massage in São Paulo. Pick your session, book in 1 minute and confirm directly with me on WhatsApp.',
     
@@ -174,16 +196,16 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    s1: 'Choose your session', s2: 'Single, combo or plan', s3: 'Where, day and time', s4: 'Review and send',
-    min: 'min', flowH: 'What happens', firstBadge: 'RELAX25: R$ 25 off', firstShort: '1st visit', pixHint: 'on Pix',
-    oSingle: 'Single session', oSingleD: 'No commitment. With the RELAX25 coupon you pay R$ 25 less.',
-    oCombo: 'Session + body trimming', oComboD: 'Clipper trimming on up to 3 areas in the same appointment.',
-    oBiweekly: '2x a month (Biweekly • 10% off)', oBiweeklyD: '2 sessions to use within {n} days. Book your 1st now and schedule the 2nd directly with me.',
-    oPack: '5-session pack (1 free)', oPackD: 'Pay for 4 and get the 5th free. Valid for {n} days via WhatsApp.',
+    s1: 'Choose your session', s2: 'How you want it', s3: 'Day, time and your name', s4: 'Review and send',
+    min: 'min', flowH: 'What happens', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'with coupon', pixHint: 'on Pix',
+    oSingle: 'Just this session', oSingleD: 'Pay once, no commitment. The RELAX25 coupon works.',
+    oCombo: 'Session + hair trim', oComboD: 'Machine trim on up to 3 areas, same appointment. Cheaper than the trim on its own.',
+    oBiweekly: '2 sessions a month', oBiweeklyD: '10% off both. Book the 1st now and the 2nd within {n} days.',
+    oPack: '5-session pack', oPackD: 'Pay for 4, the 5th is free. Use within {n} days.',
     save: 'You save', was: 'Was', listen: 'Listen to description', pause: 'Pause', resume: 'Resume', stopA: 'Stop',
     voiceLow: 'Adapted voice mode for this device', noTts: 'Your browser does not support audio narration.',
     skip: 'Skip to content', legalNav: 'Legal documents',
-    packNote: 'Plans and packs already include a discount, so they do not stack with coupons. Book your 1st date here and arrange the next ones directly with me.',
+    packNote: 'Plans are already discounted and do not stack with coupons. The plan is paid at the 1st session; we set the next dates on WhatsApp.',
     recSlotH: 'Next open recommended slot', recSlotBtn: 'Use this time',
     name: 'What should I call you?', namePh: 'Your first name or nickname', nameErr: 'Enter at least 3 letters.',
     place: 'Where will it be?', studio: 'At my suite (Bela Vista)', home: 'At your address (SP)',
@@ -192,13 +214,13 @@ const T: Record<Lang, Record<string, string>> = {
     cep: 'ZIP code', street: 'Street or Avenue', number: 'No.', comp: 'Apt / Unit', bairro: 'Neighborhood', addrErr: 'Fill in street, number and neighborhood.', cepFail: 'ZIP code not found. Fill in manually.',
     date: 'Day', time: 'Start time', session: 'Duration:', peak: 'Traffic', noSlots: 'Fully booked on this day. Pick another date above.',
     demo: 'Times subject to quick confirmation on WhatsApp.', dateErr: 'Choose a day.', timeErr: 'Choose a time.', from: 'From', to: 'to', unavailable: 'booked',
-    cont: 'See summary and prices', fill: 'Fill in the highlighted fields above', change: 'Edit details', sPack: 'Session', sWhen: 'Date & time', sLoc: 'Location', sLocStudio: 'Bela Vista Suite (near Anhangabaú Metro)',
-    lPack: 'Chosen session', lPack2: '2x a month plan (2 sessions)', lPack5: '5-session pack (4 paid)', lCombo: 'Body trimming (combo)', lTime: '+30 extra minutes', lReq: 'Specific request', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Plan/pack discount', lFirst: '1st session discount', lCoupon: 'Coupon applied', lPeak: 'Travel / traffic', lPix: 'Pix discount (3%)',
+    cont: 'Review request', fill: 'Fill in the highlighted fields above', change: 'Edit details', sPack: 'Session', sWhen: 'Date & time', sLoc: 'Location', sLocStudio: 'Bela Vista Suite (near Anhangabaú Metro)',
+    lPack: 'Chosen session', lPack2: '2 sessions', lPack5: '5 sessions', lCombo: 'Body trimming (combo)', lTime: '+30 extra minutes', lReq: 'Specific request', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Plan/pack discount', lFirst: '1st session discount', lCoupon: 'Coupon applied', lPeak: 'Travel / traffic', lPix: 'Pix discount (3%)',
     saved: 'Total saved', total: 'Final total', signal: 'Booking deposit (Pix now)', rest: 'Balance after session',
     prefsH: 'Session atmosphere (optional)', prefIncenseS: 'Incense on', prefMusicS: 'Background music', seeReviews: 'See reviews', aboutN: 'Thalyson, in Bela Vista (SP)',
     prefIncense: 'I like incense burning',
     prefMusic: 'I want background music playing',
-    extras: 'Add +30 min, coupon or request', couponQ: 'Have a coupon?', couponPh: 'Type the code', apply: 'Apply', couponOk: 'Coupon applied!', couponBad: 'Invalid coupon.', couponRemove: 'Remove',
+    extras: 'Add +30 min or a request', couponQ: 'Have a coupon?', couponPh: 'Type the code', apply: 'Apply', couponOk: 'Coupon applied!', couponBad: 'Invalid coupon.', couponRemove: 'Remove',
     reqQ: 'Any specific request? (+ R$ 140)', learn: 'Learn more',
     reqConsent: 'I consent to sending this request for evaluation on WhatsApp only. Not saved on the site.',
     reqPh: 'Write what you would like to include', reqNote: 'Evaluated before confirming; if not feasible, nothing extra is charged.',
@@ -233,7 +255,7 @@ const T: Record<Lang, Record<string, string>> = {
     pWhere: 'Location', pWhereV: 'Bela Vista (near Anhangabaú Metro) or at your address', pCancel: 'Cancellation', pCancelV: 'Free up to 12h in advance',
     pForget: 'Clear my data from this device', forgot: 'Done, data cleared.',
     recommended: 'Most booked', smartSub: 'Good to see you back. Pick your day and time.', lastSlots: 'Last open slots today', upTo: 'may run until', howH: 'How it works', howS: 'No sign-up and nothing to pay on the site.', how1T: 'Pick a session', how1D: 'See length, price and free times.', how2T: 'Send the request', how2D: 'The summary arrives ready on my WhatsApp.', how3T: 'Confirm with the deposit', how3D: 'The R$ 40 deposit holds the time and comes off the total. You pay the rest after the session.', howNote: 'Arrive freshly showered. Incense and music are your choice when you book.', endH: 'Ready to book?', endP: 'It takes a minute. The request arrives ready on my WhatsApp.', q6: 'Do you come to my address?', sessS: 'With the RELAX25 coupon you pay R$ 25 less on any massage. The trim alone has no discount.', 
-    quizH: 'Not sure which one?', quizS: '3 taps and I’ll point you to the right session for today.', quizStart: 'Find my session',
+    quizH: 'Not sure which one?', quizS: '2 taps and I\'ll suggest the right session for today.', quizStart: 'Find my session',
     quizQ1: 'What do you need most today?', quizA1a: 'Loosen a stiff back and shoulders', quizA1b: 'Switch off and relax the whole body', quizA1c: 'Something more intense, with more contact', quizA1d: 'Just a trim',
     quizQ2: 'Have you done a session like this before?', quizA2a: 'It’s my first time', quizA2b: 'I’ve done it before',
     quizQ3: 'Planning to come regularly?', quizA3a: 'Just today, for now', quizA3b: 'I want to make it a routine',
@@ -243,13 +265,24 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'With the 2x a month plan you save {v}.', quizFirst: 'Use the RELAX25 coupon and pay R$ 25 less.',
+    quizPlan: 'With 2 sessions a month you save {v}.', quizFirst: 'Use the RELAX25 coupon and pay R$ 25 less.',
     draftH: 'Continue your booking?', draftP: '{s} • {d}', draftBtn: 'Continue', draftNo: 'Start fresh',
     nudgeH: 'Any questions?', nudgeP: 'Message me on WhatsApp and I’ll reply fast. Your session is already in the message.', nudgeBtn: 'Ask on WhatsApp', nudgeClose: 'Not now',
     nudgeMsg: 'Hi Thalyson! I was looking at the {s} session on your site and have a question:',
     liveCal: 'Times checked live on Thalyson’s calendar.',
   },
   es: {
+    sFormat: 'Formato',
+    stepOf: 'Paso {a} de {b}',
+    noCouponPlan: 'Los planes ya tienen descuento, por eso el cupón no aplica.',
+    payFirst: 'en la 1ª sesión',
+    payAfter: 'después de la sesión',
+    payLater: 'No se cobra nada en el sitio. Después de enviar, haces el Pix de la seña de {s} para reservar la hora. El resto, {r}, lo pagas {w}.',
+    prePick: 'Hora reservada: {d}. Ahora elige la sesión.',
+    withCoupon: '{v} con RELAX25',
+    couponOn: 'Cupón {c} aplicado',
+    couponUse: 'Usar cupón RELAX25 (−R$ 25)',
+    perSess: '{v} por sesión',
     loadMsg: 'Preparando tu horario reservado', badge: 'Bela Vista, cerca del Metro Anhangabaú',
     wSub: 'Atención individual en São Paulo. Eliges la sesión, agendas en 1 minuto y confirmas directo conmigo por WhatsApp.',
     
@@ -264,16 +297,16 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    s1: 'Elige la sesión', s2: 'Individual, combo o plan', s3: 'Dónde, día y horario', s4: 'Revisa y envía',
-    min: 'min', flowH: 'Qué pasa', firstBadge: 'RELAX25: R$ 25 off', firstShort: '1ª vez', pixHint: 'en Pix',
-    oSingle: 'Sesión individual', oSingleD: 'Sin compromiso. Con el cupón RELAX25 pagas R$ 25 menos.',
-    oCombo: 'Sesión + recorte de vello', oComboD: 'Recorte a máquina en hasta 3 zonas en la misma atención.',
-    oBiweekly: '2x al mes (Quincenal • 10% off)', oBiweeklyD: '2 sesiones para usar en hasta {n} días. Agendas la 1ª ahora y combinas la 2ª directo conmigo.',
-    oPack: 'Paquete 5 sesiones (1 gratis)', oPackD: 'Paga 4 y gana la 5ª. Validez de {n} días para agendar por WhatsApp.',
+    s1: 'Elige la sesión', s2: 'Cómo lo quieres', s3: 'Día, hora y tu nombre', s4: 'Revisa y envía',
+    min: 'min', flowH: 'Qué pasa', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'con cupón', pixHint: 'en Pix',
+    oSingle: 'Solo esta sesión', oSingleD: 'Pagas una vez, sin compromiso. Acepta el cupón RELAX25.',
+    oCombo: 'Sesión + recorte de vello', oComboD: 'Recorte con máquina en hasta 3 zonas, en la misma cita. Sale más barato que el recorte solo.',
+    oBiweekly: '2 sesiones al mes', oBiweeklyD: '10% menos en las dos. Reservas la 1ª ahora y la 2ª en hasta {n} días.',
+    oPack: 'Paquete de 5 sesiones', oPackD: 'Pagas 4 y la 5ª es gratis. Úsalo en hasta {n} días.',
     save: 'Ahorro de', was: 'Antes', listen: 'Oír descripción', pause: 'Pausar', resume: 'Continuar', stopA: 'Detener',
     voiceLow: 'Audio adaptado para este dispositivo', noTts: 'Tu navegador no soporta narración en audio.',
     skip: 'Ir al contenido', legalNav: 'Documentos legales',
-    packNote: 'Planes y paquetes ya tienen descuento, así que no suman con cupones. Agendas la 1ª fecha aquí y combinas las siguientes directo conmigo.',
+    packNote: 'Los planes ya tienen descuento y no se suman al cupón. El plan se paga en la 1ª sesión; las próximas fechas las acordamos por WhatsApp.',
     recSlotH: 'Horario recomendado libre ahora', recSlotBtn: 'Usar este horario',
     name: '¿Cómo quieres que te llame?', namePh: 'Tu nombre o apodo', nameErr: 'Escribe al menos 3 letras.',
     place: '¿Dónde será?', studio: 'En mi suite (Bela Vista)', home: 'En tu dirección (SP)',
@@ -282,13 +315,13 @@ const T: Record<Lang, Record<string, string>> = {
     cep: 'CEP', street: 'Calle o Avenida', number: 'Nº', comp: 'Depto / Bloque', bairro: 'Barrio', addrErr: 'Completa calle, número y barrio.', cepFail: 'CEP no encontrado. Completa manualmente.',
     date: 'Día', time: 'Hora de inicio', session: 'Duración:', peak: 'Tráfico', noSlots: 'Agenda llena este día. Elige otra fecha arriba.',
     demo: 'Horarios sujetos a confirmación rápida en WhatsApp.', dateErr: 'Elige un día.', timeErr: 'Elige un horario.', from: 'De', to: 'a', unavailable: 'ocupado',
-    cont: 'Ver resumen y valores', fill: 'Completa los campos marcados arriba', change: 'Cambiar datos', sPack: 'Sesión', sWhen: 'Fecha y horario', sLoc: 'Lugar', sLocStudio: 'Suite Bela Vista (cerca del Metro Anhangabaú)',
-    lPack: 'Sesión elegida', lPack2: 'Plan 2x al mes (2 sesiones)', lPack5: 'Paquete 5 sesiones (4 pagas)', lCombo: 'Recorte de vello (combo)', lTime: '+30 minutos extra', lReq: 'Pedido específico', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento plan/paquete', lFirst: 'Descuento 1ª sesión', lCoupon: 'Cupón aplicado', lPeak: 'Traslado / tráfico', lPix: 'Descuento Pix (3%)',
+    cont: 'Revisar pedido', fill: 'Completa los campos marcados arriba', change: 'Cambiar datos', sPack: 'Sesión', sWhen: 'Fecha y horario', sLoc: 'Lugar', sLocStudio: 'Suite Bela Vista (cerca del Metro Anhangabaú)',
+    lPack: 'Sesión elegida', lPack2: '2 sesiones', lPack5: '5 sesiones', lCombo: 'Recorte de vello (combo)', lTime: '+30 minutos extra', lReq: 'Pedido específico', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento plan/paquete', lFirst: 'Descuento 1ª sesión', lCoupon: 'Cupón aplicado', lPeak: 'Traslado / tráfico', lPix: 'Descuento Pix (3%)',
     saved: 'Total ahorrado', total: 'Valor total final', signal: 'Señal de reserva (Pix ahora)', rest: 'Restante después de la sesión',
     prefsH: 'Ambiente de la sesión (opcional)', prefIncenseS: 'Incienso encendido', prefMusicS: 'Música ambiente', seeReviews: 'Ver reseñas', aboutN: 'Thalyson, en Bela Vista (SP)',
     prefIncense: 'Me gusta con incienso encendido',
     prefMusic: 'Quiero música ambiental sonando',
-    extras: 'Sumar +30 min, cupón o pedido', couponQ: '¿Tienes un cupón?', couponPh: 'Escribe el código', apply: 'Aplicar', couponOk: '¡Cupón aplicado!', couponBad: 'Cupón inválido.', couponRemove: 'Quitar',
+    extras: 'Añadir +30 min o un pedido', couponQ: '¿Tienes un cupón?', couponPh: 'Escribe el código', apply: 'Aplicar', couponOk: '¡Cupón aplicado!', couponBad: 'Cupón inválido.', couponRemove: 'Quitar',
     reqQ: '¿Algún pedido específico? (+ R$ 140)', learn: 'Más info',
     reqConsent: 'Autorizo enviar este pedido solo para evaluación en WhatsApp. No queda guardado en el sitio.',
     reqPh: 'Escribe qué te gustaría incluir', reqNote: 'Evalúo antes de confirmar; si no es posible hacerlo, no cobro nada extra.',
@@ -323,7 +356,7 @@ const T: Record<Lang, Record<string, string>> = {
     pWhere: 'Lugar', pWhereV: 'Bela Vista (cerca del Metro Anhangabaú) o en tu dirección', pCancel: 'Cancelación', pCancelV: 'Gratis avisando hasta 12h antes',
     pForget: 'Borrar mis datos de este dispositivo', forgot: 'Listo, datos borrados.',
     recommended: 'Más elegida', smartSub: 'Qué bueno verte de nuevo. Elige el día y el horario.', lastSlots: 'Últimos horarios libres hoy', upTo: 'puede llegar hasta', howH: 'Cómo funciona', howS: 'Sin registro y sin pagar nada en el sitio.', how1T: 'Elige la sesión', how1D: 'Mira duración, precio y horarios libres.', how2T: 'Envía el pedido', how2D: 'El resumen llega listo a mi WhatsApp.', how3T: 'Confirma con la señal', how3D: 'La seña de R$ 40 asegura el horario y se descuenta del total. El resto lo pagas después de la sesión.', howNote: 'Ven ya duchado. El incienso y la música los eliges al pedir.', endH: '¿Reservamos?', endP: 'Toma un minuto. El pedido llega listo a mi WhatsApp.', q6: '¿Atiendes en mi dirección?', sessS: 'Con el cupón RELAX25 pagas R$ 25 menos en cualquier masaje. El recorte solo no tiene descuento.', 
-    quizH: '¿No sabes cuál elegir?', quizS: '3 toques y te indico la sesión ideal para hoy.', quizStart: 'Descubrir mi sesión',
+    quizH: '¿No sabes cuál elegir?', quizS: '2 toques y te indico la sesión adecuada para hoy.', quizStart: 'Descubrir mi sesión',
     quizQ1: '¿Qué necesitas más hoy?', quizA1a: 'Soltar espalda y hombros trabados', quizA1b: 'Apagar la cabeza y relajar todo el cuerpo', quizA1c: 'Algo más intenso y con más contacto', quizA1d: 'Solo recortar el vello',
     quizQ2: '¿Ya hiciste una sesión así?', quizA2a: 'Es mi primera vez', quizA2b: 'Ya lo hice antes',
     quizQ3: '¿Piensas venir con frecuencia?', quizA3a: 'Solo hoy, por ahora', quizA3b: 'Quiero hacerlo rutina',
@@ -333,7 +366,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'Con el plan 2x al mes ahorras {v}.', quizFirst: 'Usa el cupón RELAX25 y paga R$ 25 menos.',
+    quizPlan: 'Con 2 sesiones al mes ahorras {v}.', quizFirst: 'Usa el cupón RELAX25 y paga R$ 25 menos.',
     draftH: '¿Continuar tu reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Empezar de cero',
     nudgeH: '¿Te quedó alguna duda?', nudgeP: 'Escríbeme por WhatsApp y respondo rápido. Tu sesión ya va en el mensaje.', nudgeBtn: 'Preguntar por WhatsApp', nudgeClose: 'Ahora no',
     nudgeMsg: '¡Hola Thalyson! Estaba viendo la sesión {s} en tu sitio y tengo una duda:',
@@ -672,7 +705,7 @@ const DOCS: Record<DocId, { title: string; body: ReactNode }> = {
 };
 
 const cn = (...a: Array<string | false | null | undefined>) => a.filter(Boolean).join(' ');
-const money = (v: number) => `R$ ${v.toFixed(2).replace('.', ',')}`;
+const money = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const vibrate = (p: number | number[] = 20) => { try { navigator.vibrate?.(p); } catch { /* */ } };
 const store = {
   get: (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } },
@@ -1300,6 +1333,9 @@ const CSS = `
 .about-facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .about-facts li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;line-height:1.5}
 .about-facts svg{margin-top:2px;color:var(--mute)}
+.pre-pick{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;margin-bottom:16px;font-weight:600;font-size:15px;background:color-mix(in srgb,var(--ok) 12%,transparent);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.pay-note{padding:16px 18px;border-radius:20px;margin:0}
+.hero-rev{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;font-size:15px}
 .ask-ui{min-height:56px}
 .ask-own{border-style:dashed}
 .end-card{padding:28px 22px;border-radius:28px}
@@ -1485,13 +1521,11 @@ export default function App() {
   const isPack = offerEff === 'pack';
   const hasPlan = isBiweekly || isPack;
   const hasReq = reqOk && data.req.trim().length > 3;
+  const offerLabel = offerEff === 'combo' ? t('oCombo') : offerEff === 'biweekly' ? t('oBiweekly') : offerEff === 'pack' ? t('oPack') : t('oSingle');
+  // Passos: sessão, formato (não existe para o aparo avulso), dia e nome, revisão
+  const stepTotal = isSolo ? 3 : 4;
+  const stepNow = view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view;
   const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString(LOCALE[lang], o);
-
-  const recommendedPkgId = useMemo(() => {
-    const day = now.getDay();
-    const hour = now.getHours();
-    return day === 1 || (hour >= 9 && hour < 13) ? 'classica' : 'sensitiva';
-  }, [now]);
 
   const getVisualPrice = useCallback((basePrice: number, noDisc = false) => {
     let disc = 0;
@@ -1668,8 +1702,8 @@ export default function App() {
     const extras: string[] = [];
     if (aparoOn) extras.push('com aparo de pelos');
     if (data.addTime) extras.push('+30 min');
-    if (isBiweekly) extras.push('plano 2x no mês (10% off)');
-    if (isPack) extras.push('pacote 5 sessões (1 grátis)');
+    if (isBiweekly) extras.push('2 sessões no mês (10% off)');
+    if (isPack) extras.push('pacote de 5 sessões (paga 4)');
     const extraTxt = extras.length ? ` (${extras.join(', ')})` : '';
 
     const fullAddr = `${clean(data.street)}, ${clean(data.number)}${data.comp ? ' - ' + clean(data.comp) : ''} - ${clean(data.bairro)}${data.cep ? ` (CEP ${data.cep})` : ''}`;
@@ -1681,8 +1715,8 @@ export default function App() {
 
     const discLines: string[] = [];
     if (invoice.comboSave > 0) discLines.push(`  - Desconto combo aparo: -${money(invoice.comboSave)}`);
-    if (invoice.biweeklySave > 0) discLines.push(`  - Desconto plano 2x no mês (10%): -${money(invoice.biweeklySave)}`);
-    if (invoice.packSave > 0) discLines.push(`  - Desconto pacote 5 sessões (1 grátis): -${money(invoice.packSave)}`);
+    if (invoice.biweeklySave > 0) discLines.push(`  - Desconto 2 sessões no mês (10%): -${money(invoice.biweeklySave)}`);
+    if (invoice.packSave > 0) discLines.push(`  - Desconto pacote de 5 (5ª grátis): -${money(invoice.packSave)}`);
     if (invoice.discount > 0) {
       discLines.push(
         coupon.applied
@@ -1709,7 +1743,7 @@ export default function App() {
     }
     m += `• *Valor Total:* *${money(invoice.total)}*\n`;
     m += `• Sinal da reserva (Pix agora): *-${money(invoice.sinal)}*\n`;
-    m += `• *Restante após a sessão:* *${money(invoice.rest)}*\n\n`;
+    m += `• *${hasPlan ? 'Restante na 1ª sessão' : 'Restante após a sessão'}:* *${money(invoice.rest)}*\n\n`;
     m += `Já vou fazer o Pix do sinal de *${money(invoice.sinal)}* na chave *${C.PIX_KEY}* e te mando o comprovante aqui.`;
     return waLink(m);
   };
@@ -1843,7 +1877,7 @@ export default function App() {
 
   // ---- Quiz "qual sessão é pra você" ----
   const quizResult = useMemo(() => {
-    if (quiz.step < 4) return null;
+    if (quiz.step < 3) return null;
     const first = quiz.first === 'yes';
     const id = quiz.need === 'muscle' ? 'classica' : quiz.need === 'relax' ? 'sensitiva' : quiz.need === 'intense' ? 'completa' : 'aparo_solo';
     const p = PACKAGES.find((x) => x.id === id) || PACKAGES[1];
@@ -1856,7 +1890,7 @@ export default function App() {
     setQuiz((q) => {
       const next = { ...q, ...patch, step: q.step + 1 };
       // Aparo não precisa das outras perguntas.
-      if (next.need === 'aparo') return { ...next, first: 'no', freq: 'once', step: 4 };
+      if (next.need === 'aparo') return { ...next, first: 'no', freq: 'once', step: 3 };
       return next;
     });
   };
@@ -1974,9 +2008,8 @@ export default function App() {
                       <Button
                         onClick={() => {
                           vibrate(15);
-                          if (!chosen) pickPkg(PACKAGES[1].id);
                           set({ date: nextFree.d, time: nextFree.t });
-                          setView(3);
+                          setView(chosen ? 3 : 1);
                           setTimeout(() => bookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
                         }}
                         className="btn-ui btn-g btn-lg"
@@ -1984,7 +2017,6 @@ export default function App() {
                         <span className="dot" aria-hidden="true" /> {lang === 'en' ? `Book today · ${nextFree.t}` : lang === 'es' ? `Hoy · ${nextFree.t}` : `Vaga hoje · ${nextFree.t}`}
                       </Button>
                     )}
-                    <Button onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ block: 'start' })} className="btn-ui btn-g btn-lg"><Icon name="star" size={18} /> {t('seeReviews')}</Button>
                   </div>
                 </Reveal>
                 <Reveal delay={500}>
@@ -1992,6 +2024,7 @@ export default function App() {
                     {nextFree && <div><dt>{t('nextFree')}</dt><dd className="num"><span className="dot" aria-hidden="true" /> {nextLabel}</dd></div>}
                     <div><dt>{t('fromM')}</dt><dd className="num">{money(minVisual.disc > 0 ? minVisual.finalPrice : minMassagePrice)}{minVisual.disc > 0 && <span className="hero-facts-sub"> {t('firstShort')}</span>}</dd></div>
                   </dl>
+                  <button type="button" onClick={() => document.getElementById('avaliacoes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="lnk-ui hero-rev"><Icon name="star" size={16} /> {t('seeReviews')}</button>
                 </Reveal>
               </div>
               <aside className="hero-side" aria-label={SITE_NAME}>
@@ -2009,7 +2042,6 @@ export default function App() {
                     <li className="flex items-center gap-2.5"><Icon name="clock" size={16} /><span>{lang === 'en' ? 'Daily from 09:00 to 22:00' : lang === 'es' ? 'Todos los días de 09:00 a 22:00' : 'Todos os dias das 09h às 22h'}</span></li>
                     <li className="flex items-center gap-2.5"><span className="dot" aria-hidden="true" /><span>{liveCal ? t('liveCal') : t('demo')}</span></li>
                   </ul>
-                  <Button onClick={goBook} className="btn-ui btn-p w-full">{t('cta')}</Button>
                 </div>
               </aside>
             </div>
@@ -2080,12 +2112,13 @@ export default function App() {
               <div className={cn('wiz-shell', chosen && view >= 2 && 'with-aside')}>
               <div className="space-y-10 min-w-0">
                 <div className="wiz-top" aria-live="polite">
-                  <p className="text-sm font-semibold numw">{t('wizStep').replace('{a}', String(view === 1 ? 1 : view - 1)).replace('{b}', '3')}</p>
-                  <div className="wiz-bar" aria-hidden="true"><span style={{ width: `${((view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view) / (isSolo ? 3 : 4)) * 100}%` }} /></div>
+                  <p className="text-sm font-semibold numw">{t('stepOf').replace('{a}', String(stepNow)).replace('{b}', String(stepTotal))}{view > 1 && <span className="c-mute font-normal"> · {view === 2 ? t('s2') : view === 3 ? t('s3') : t('s4')}</span>}</p>
+                  <div className="wiz-bar" aria-hidden="true"><span style={{ width: `${(stepNow / stepTotal) * 100}%` }} /></div>
                 </div>
                 {view === 1 && (<div>
                   <StepHead n={1} title={t('s1')} done={chosen} />
                   <p className="text-sm mb-5 -mt-3 c-mute">{t('sessS')}</p>
+                  {!chosen && data.date && data.time && <p className="pre-pick" role="status"><span className="dot" aria-hidden="true" /> {t('prePick').replace('{d}', `${dayName(data.date, days.findIndex((x) => sameDay(x.d, data.date as Date)))} ${data.time}`)}</p>}
                   {quiz.step === 0 ? (
                     <div className="quiz-inline glass-ui">
                       <div className="min-w-0">
@@ -2096,18 +2129,18 @@ export default function App() {
                     </div>
                   ) : (
                     <Card className="p-5 sm:p-7 mb-5">
-                {quiz.step >= 1 && quiz.step <= 3 && (
+                {quiz.step >= 1 && quiz.step <= 2 && (
                   <div className="rise" key={quiz.step} aria-live="polite">
-                    <p className="text-xs font-bold uppercase tracking-wider c-mute mb-2 numw">{t('quizStep').replace('{a}', String(quiz.step)).replace('{b}', '3')}</p>
-                    <div className="h-1 rounded-full mb-5 overflow-hidden" style={{ background: 'var(--line)' }}><div className="h-full" style={{ width: `${(quiz.step / 3) * 100}%`, background: 'var(--acc)', transition: 'width .3s' }} /></div>
-                    <h2 id="quiz-h" className="serif text-[24px] md:text-[30px] leading-tight mb-5">{t(`quizQ${quiz.step}`)}</h2>
+                    <p className="text-xs font-bold uppercase tracking-wider c-mute mb-2 numw">{t('quizStep').replace('{a}', String(quiz.step)).replace('{b}', '2')}</p>
+                    <div className="h-1 rounded-full mb-5 overflow-hidden" style={{ background: 'var(--line)' }}><div className="h-full" style={{ width: `${(quiz.step / 2) * 100}%`, background: 'var(--acc)', transition: 'width .3s' }} /></div>
+                    <h2 id="quiz-h" className="serif text-[24px] md:text-[30px] leading-tight mb-5">{t(quiz.step === 1 ? 'quizQ1' : 'quizQ3')}</h2>
                     <div className="grid sm:grid-cols-2 gap-3">
                       {(quiz.step === 1
                         ? [['muscle', 'quizA1a'], ['relax', 'quizA1b'], ['intense', 'quizA1c'], ['aparo', 'quizA1d']]
-                        : quiz.step === 2 ? [['yes', 'quizA2a'], ['no', 'quizA2b']] : [['once', 'quizA3a'], ['routine', 'quizA3b']]
+                        : [['once', 'quizA3a'], ['routine', 'quizA3b']]
                       ).map(([v, k]) => (
                         <button key={v} type="button" className="chip-ui" style={{ justifyContent: 'flex-start', textAlign: 'left', padding: '16px 18px', fontSize: 15.5 }}
-                          onClick={() => answerQuiz(quiz.step === 1 ? { need: v } : quiz.step === 2 ? { first: v } : { freq: v })}>
+                          onClick={() => answerQuiz(quiz.step === 1 ? { need: v } : { freq: v })}>
                           {t(k)}
                         </button>
                       ))}
@@ -2150,7 +2183,7 @@ export default function App() {
                             subtitle: lang === 'en' ? 'Individual therapeutic massage.' : lang === 'es' ? 'Masaje terapéutico individual.' : 'Massagem terapêutica individual.',
                           }
                         : p.L[lang];
-                      const isRec = p.id === recommendedPkgId;
+                      const isRec = false;
                       const rgb = THEME_RGB[p.theme][theme];
                       const mine = narr.activeId === p.id;
                       const playing = mine && narr.state === 'playing';
@@ -2182,7 +2215,7 @@ export default function App() {
                                   <span className="serif text-[22px] sm:text-[25px] leading-none block font-semibold" style={{ color: on || isRec ? `rgb(${rgb})` : 'var(--acc)' }}>
                                     {money(p.price)}
                                   </span>
-                                  {vp.disc > 0 && <span className="block text-xs font-bold mt-1 c-ok">{t('firstShort')} {money(vp.finalPrice)}</span>}
+                                  {vp.disc > 0 ? <span className="block text-xs font-bold mt-1 c-ok">{t('firstShort')} {money(vp.finalPrice)}</span> : p.id !== 'aparo_solo' && <span className="block text-xs mt-1 c-mute">{t('withCoupon').replace('{v}', money(p.price - C.COUPONS.RELAX25))}</span>}
                                 </div>
                               </div>
                             </Label>
@@ -2208,7 +2241,7 @@ export default function App() {
                                   )}
                                 </div>
                                 {!narr.supported && <p className="text-xs mt-2 c-mute" role="status">{t('noTts')}</p>}
-                                <Button onClick={() => { vibrate(15); setView(3); }} className="btn-ui btn-p btn-md w-full mt-5">{t('wizPkg')}</Button>
+                                <Button onClick={() => { vibrate(15); setView(p.id === 'aparo_solo' ? 3 : 2); }} className="btn-ui btn-p btn-md w-full mt-5">{t('wizPkg')}</Button>
                                 
                               </div>
                             )}
@@ -2222,29 +2255,37 @@ export default function App() {
                 {chosen && !isSolo && view === 2 && (
                   <div className="scroll-mt-24">
                     <Reveal>
-                      <StepHead n={2} title={t('s2')} done={true} />
+                      <StepHead n={2} title={t('s2')} done={false} />
+                      <p className="text-sm mb-5 -mt-3 c-mute">{pt.title} · {dr(pkg, lang)} {t('min')}</p>
                       <RadioGroup value={offerEff} onValueChange={(v) => { vibrate(15); setOffer(v as Offer); }} aria-label={t('s2')} className="grid sm:grid-cols-2 gap-3">
-                        {([
-                          ['single', t('oSingle'), t('oSingleD'), getVisualPrice(pkg.price).finalPrice, getVisualPrice(pkg.price).disc > 0 ? pkg.price : 0, getVisualPrice(pkg.price).disc],
-                          ['combo', t('oCombo'), t('oComboD'), getVisualPrice(pkg.price + pkg.combo).finalPrice, pkg.price + C.APARO_FULL, (C.APARO_FULL - pkg.combo) + getVisualPrice(pkg.price + pkg.combo).disc],
-                          ['biweekly', t('oBiweekly'), t('oBiweeklyD').replace('{n}', String(C.BIWEEKLY_DAYS)), Math.round(pkg.price * 2 * (1 - C.BIWEEKLY_DISC)), pkg.price * 2, (pkg.price * 2) - Math.round(pkg.price * 2 * (1 - C.BIWEEKLY_DISC))],
-                          ['pack', t('oPack'), t('oPackD').replace('{n}', String(C.PACK_DAYS)), pkg.price * C.PACK_PAY, pkg.price * C.PACK_TOTAL, pkg.price],
-                        ] as [Offer, string, string, number, number, number][]).map(([o, a, b, price, was, sv]) => (
-                          <Label key={o} className={cn('opt-ui flex flex-col justify-between', offerEff === o && 'on')}>
-                            <RadioGroupItem value={o} />
-                            <div>
-                              <div className="flex justify-between items-start gap-3">
-                                <span className="font-bold leading-snug min-w-0 flex-1">{a}</span>
-                                <span className="text-right num">
-                                  <span className="serif text-[21px] sm:text-[22px] block leading-none font-semibold" style={{ color: 'var(--acc)' }}>{money(price)}</span>
-                                  {was > price && <span className="block text-xs mt-1"><s className="c-mute">{money(was)}</s></span>}
-                                </span>
+                        {(() => {
+                          const vs = getVisualPrice(pkg.price);
+                          const bi = Math.round(pkg.price * 2 * (1 - C.BIWEEKLY_DISC));
+                          const opts: { o: Offer; a: string; b: string; price: number; was: number; per: number; foot: string }[] = [
+                            { o: 'single', a: t('oSingle'), b: t('oSingleD'), price: vs.finalPrice, was: vs.disc > 0 ? pkg.price : 0, per: 0, foot: vs.disc > 0 ? '' : t('withCoupon').replace('{v}', money(pkg.price - C.COUPONS.RELAX25)) },
+                            { o: 'combo', a: t('oCombo'), b: t('oComboD'), price: getVisualPrice(pkg.price + pkg.combo).finalPrice, was: pkg.price + C.APARO_FULL, per: 0, foot: '' },
+                            { o: 'biweekly', a: t('oBiweekly'), b: t('oBiweeklyD').replace('{n}', String(C.BIWEEKLY_DAYS)), price: bi, was: pkg.price * 2, per: Math.round(bi / 2), foot: '' },
+                            { o: 'pack', a: t('oPack'), b: t('oPackD').replace('{n}', String(C.PACK_DAYS)), price: pkg.price * C.PACK_PAY, was: pkg.price * C.PACK_TOTAL, per: Math.round((pkg.price * C.PACK_PAY) / C.PACK_TOTAL), foot: '' },
+                          ];
+                          return opts.map(({ o, a, b, price, was, per, foot }) => (
+                            <Label key={o} className={cn('opt-ui flex flex-col justify-between', offerEff === o && 'on')}>
+                              <RadioGroupItem value={o} />
+                              <div>
+                                <div className="flex justify-between items-start gap-3">
+                                  <span className="font-bold leading-snug min-w-0 flex-1">{a}</span>
+                                  <span className="text-right num">
+                                    <span className="serif text-[21px] sm:text-[22px] block leading-none font-semibold" style={{ color: 'var(--acc)' }}>{money(price)}</span>
+                                    {was > price && <span className="block text-xs mt-1"><s className="c-mute">{money(was)}</s></span>}
+                                  </span>
+                                </div>
+                                {per > 0 && <span className="block text-sm font-semibold mt-1 num">{t('perSess').replace('{v}', money(per))}</span>}
+                                <span className="block text-sm mt-2 c-mute">{b}</span>
+                                {foot && <span className="block text-xs mt-2 c-mute">{foot}</span>}
                               </div>
-                              <span className="block text-sm mt-2 c-mute">{b}</span>
-                            </div>
-                            {sv > 0 && <Badge className="mt-3 self-start c-ok num" style={{ background: 'color-mix(in srgb,var(--ok) 16%,transparent)' }}>{t('save')} {money(sv)}</Badge>}
-                          </Label>
-                        ))}
+                              {was > price && <Badge className="mt-3 self-start c-ok num" style={{ background: 'color-mix(in srgb,var(--ok) 16%,transparent)' }}>{t('save')} {money(was - price)}</Badge>}
+                            </Label>
+                          ));
+                        })()}
                       </RadioGroup>
                       {hasPlan && <p className="text-sm leading-relaxed mt-3 c-mute">{t('packNote')}</p>}
                       <div className="wiz-nav">
@@ -2282,25 +2323,6 @@ export default function App() {
                             </div>
                             <Input type="text" placeholder={t('bairro')} aria-label={t('bairro')} maxLength={60} value={data.bairro} onChange={(e) => set({ bairro: e.target.value })} />
                             {touched && errors.address && <p className="err" role="alert">{errors.address}</p>}
-                          </div>
-                        )}
-
-                        {nextFree && (
-                          <div className="rec-slot" style={{ background: 'color-mix(in srgb,var(--ok) 12%,transparent)', border: '1px solid color-mix(in srgb,var(--ok) 35%,transparent)' }}>
-                            <div className="flex items-center gap-3 min-w-0 flex-1">
-                              <span className="dot" aria-hidden="true" />
-                              <div className="min-w-0">
-                                <p className="text-xs font-bold uppercase tracking-wider c-ok">{t('recSlotH')}</p>
-                                <p className="font-extrabold capitalize numw">{nextLabel}</p>
-                              </div>
-                            </div>
-                            <Button
-                              onClick={() => { vibrate(15); set({ date: nextFree.d, time: nextFree.t }); }}
-                              className="btn-ui btn-sm"
-                              style={{ background: 'var(--ok)', color: 'var(--onacc)', minHeight: 44, padding: '8px 16px', fontSize: 14 }}
-                            >
-                              {t('recSlotBtn')}
-                            </Button>
                           </div>
                         )}
 
@@ -2374,7 +2396,7 @@ export default function App() {
 
                         <div>
                           <div className="wiz-nav">
-                            <Button onClick={() => setView(1)} className="btn-ui btn-g btn-md">{t('wizBack')}</Button>
+                            <Button onClick={() => setView(isSolo ? 1 : 2)} className="btn-ui btn-g btn-md">{t('wizBack')}</Button>
                             <Button className="btn-ui btn-p btn-md" onClick={goReview}>{t('cont')}</Button>
                           </div>
                           <p className="text-sm mt-4 c-mute">{t('chatQ')} <a href={chatLink} onClick={onChat} target="_blank" rel="noopener noreferrer" className="lnk-ui" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{t('chatBtn')}</a></p>
@@ -2391,10 +2413,41 @@ export default function App() {
                       <div className="space-y-8">
                         <Card className="p-6 space-y-3">
                           <Row label={t('sPack')} value={pt.title} />
+                          {!isSolo && <Row label={t('sFormat')} value={offerLabel} />}
                           <Row label={t('sWhen')} value={data.date ? `${fmt(data.date, { weekday: 'short', day: '2-digit', month: 'short' })}, ${data.time} – ${endTime}${ranged ? ` (${t('upTo')} ${endMax})` : ''}` : ''} />
                           <Row label={t('sLoc')} value={isHome ? `${data.street}, ${data.number} - ${data.bairro}` : t('sLocStudio')} />
                           <Button onClick={() => setView(3)} className="lnk-ui lnk-block lnk-left text-sm">{t('change')}</Button>
                         </Card>
+
+                        <Card className="p-6">
+                          <div className="space-y-3 mb-5">
+                            <Row label={isPack ? t('lPack5') : isBiweekly ? t('lPack2') : t('lPack')} value={money(invoice.fullUnitsPrice)} />
+                            {aparoOn && <Row label={t('lCombo')} value={`+${money(C.APARO_FULL)}`} />}
+                            {invoice.timeAdd > 0 && <Row label={t('lTime')} value={`+${money(invoice.timeAdd)}`} />}
+                            {invoice.reqFee > 0 && <Row label={t('lReq')} value={`+${money(invoice.reqFee)}`} />}
+                            {invoice.peakFee > 0 && <Row label={t('lPeak')} value={`+${money(invoice.peakFee)}`} />}
+                            {invoice.saved > 0 && invoice.grossSubtotal !== invoice.fullUnitsPrice && <Row label={t('lSubtotal')} value={money(invoice.grossSubtotal)} />}
+                            {invoice.comboSave > 0 && <Row tone="ok" label={t('lCombo')} value={`-${money(invoice.comboSave)}`} />}
+                            {invoice.planDiscount > 0 && <Row tone="ok" label={t('lPlanDisc')} value={`-${money(invoice.planDiscount)}`} />}
+                            {invoice.discount > 0 && <Row tone="ok" label={coupon.applied ? `${t('lCoupon')} ${coupon.applied}` : t('lFirst')} value={`-${money(invoice.discount)}`} />}
+                            {invoice.pixDiscount > 0 && <Row tone="ok" label={t('lPix')} value={`-${money(invoice.pixDiscount)}`} />}
+                          </div>
+                          {!isSolo && (hasPlan
+                            ? <p className="text-sm mb-5 c-mute">{t('noCouponPlan')}</p>
+                            : coupon.applied
+                              ? <div className="flex items-center justify-between gap-3 px-4 py-2 rounded-2xl bg-s2 text-sm mb-5"><span className="font-bold c-ok">{t('couponOn').replace('{c}', coupon.applied)}</span><Button onClick={clearCoupon} className="lnk-ui text-sm" style={{ minHeight: 44 }}>{t('couponRemove')}</Button></div>
+                              : <Button onClick={() => selectCouponCode('RELAX25')} className="btn-ui btn-g btn-md w-full mb-5"><Icon name="check" size={16} /> {t('couponUse')}</Button>)}
+                          <Separator />
+                          <div className="flex justify-between items-baseline gap-3 pt-5">
+                            <span className="c-mute min-w-0">{t('total')}</span>
+                            <span className="serif text-[34px] sm:text-[46px] leading-none font-light num">{money(invoice.total)}</span>
+                          </div>
+                          {invoice.saved > 0 && <p className="mt-4 text-[15px] font-extrabold px-4 py-2.5 rounded-2xl c-ok numw" style={{ background: 'color-mix(in srgb,var(--ok) 15%,transparent)' }}>{t('saved')}: -{money(invoice.saved)}</p>}
+                        </Card>
+
+                        <p className="pay-note glass-ui text-sm leading-relaxed numw">
+                          {t('payLater').replace('{s}', money(invoice.sinal)).replace('{r}', money(invoice.rest)).replace('{w}', hasPlan ? t('payFirst') : t('payAfter'))} {t('restP')}
+                        </p>
 
                         <Card className="px-6">
                           <button type="button" aria-expanded={extrasOpen} onClick={() => setExtrasOpen((v) => !v)} className="faq-btn">
@@ -2409,25 +2462,6 @@ export default function App() {
                                   <span className="min-w-0 flex-1">{t('lTime')}</span><span className="font-bold num">+ {money(C.TIME_ADD)}</span>
                                 </Label>
                               </div>
-                              {!hasPlan && (
-                                <div>
-                                  <Label htmlFor="cp" className="lbl-ui">{t('couponQ')}</Label>
-                                  {coupon.applied ? (
-                                    <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-s2 text-sm">
-                                      <span className="font-bold c-ok">{t('lCoupon')}: {coupon.applied}</span>
-                                      <Button onClick={clearCoupon} className="lnk-ui text-xs">{t('couponRemove')}</Button>
-                                    </div>
-                                  ) : (
-                                    <>
-                                      <div className="flex gap-2">
-                                        <Input id="cp" type="text" autoCapitalize="characters" placeholder={t('couponPh')} value={coupon.input} onChange={(e) => setCoupon({ ...coupon, input: e.target.value, error: '' })} onKeyDown={(e) => e.key === 'Enter' && selectCouponCode(coupon.input)} className="uppercase flex-1" style={{ minWidth: 0 }} aria-describedby={coupon.error ? 'cp-err' : undefined} />
-                                        <Button onClick={() => selectCouponCode(coupon.input)} className="btn-ui btn-g shrink-0">{t('apply')}</Button>
-                                      </div>
-                                      {coupon.error && <p id="cp-err" className="err" role="alert">{coupon.error}</p>}
-                                    </>
-                                  )}
-                                </div>
-                              )}
                               <div>
                                 <p className="lbl-ui">{t('reqQ')}</p>
                                 <div className="flex items-start gap-3 text-sm leading-relaxed mb-3">
@@ -2441,44 +2475,6 @@ export default function App() {
                             </div>
                           )}
                         </Card>
-
-                        <Card className="p-6">
-                          <div className="space-y-3 mb-5">
-                            <Row label={isPack ? t('lPack5') : isBiweekly ? t('lPack2') : t('lPack')} value={money(invoice.fullUnitsPrice)} />
-                            {aparoOn && <Row label={t('lCombo')} value={`+${money(C.APARO_FULL)}`} />}
-                            {invoice.timeAdd > 0 && <Row label={t('lTime')} value={`+${money(invoice.timeAdd)}`} />}
-                            {invoice.reqFee > 0 && <Row label={t('lReq')} value={`+${money(invoice.reqFee)}`} />}
-                            {invoice.peakFee > 0 && <Row label={t('lPeak')} value={`+${money(invoice.peakFee)}`} />}
-                            {invoice.saved > 0 && <Row label={t('lSubtotal')} value={money(invoice.grossSubtotal)} />}
-                            {invoice.comboSave > 0 && <Row tone="ok" label={t('lCombo')} value={`-${money(invoice.comboSave)}`} />}
-                            {invoice.planDiscount > 0 && <Row tone="ok" label={t('lPlanDisc')} value={`-${money(invoice.planDiscount)}`} />}
-                            {invoice.discount > 0 && <Row tone="ok" label={coupon.applied ? `${t('lCoupon')} ${coupon.applied}` : t('lFirst')} value={`-${money(invoice.discount)}`} />}
-                            {invoice.pixDiscount > 0 && <Row tone="ok" label={t('lPix')} value={`-${money(invoice.pixDiscount)}`} />}
-                          </div>
-                          <Separator />
-                          <div className="flex justify-between items-baseline gap-3 pt-5">
-                            <span className="c-mute min-w-0">{t('total')}</span>
-                            <span className="serif text-[34px] sm:text-[46px] leading-none font-light num">{money(invoice.total)}</span>
-                          </div>
-                          {invoice.saved > 0 && <p className="mt-4 text-[15px] font-extrabold px-4 py-2.5 rounded-2xl c-ok numw" style={{ background: 'color-mix(in srgb,var(--ok) 15%,transparent)' }}>{t('saved')}: -{money(invoice.saved)}</p>}
-                        </Card>
-
-                        <div className="pay-step glass-ui" role="group" aria-labelledby="sinal-h">
-                          <p id="sinal-h" className="pay-h numw">{t('sinalH').replace('{v}', money(invoice.sinal))}</p>
-                          <p className="text-sm mb-4 c-mute">{t('sinalP')}</p>
-                          <div className="btn-col">
-                            <Button asChild className="btn-ui btn-g btn-md">
-                              <a href={C.PAY_LINK} target="_blank" rel="noopener noreferrer" onClick={() => safeTrack('sinal_mercadopago', { tela: 'resumo' })}><Icon name="card" size={17} /> {t('payLink').replace('{v}', money(invoice.sinal))}</a>
-                            </Button>
-                            <Button onClick={copyPix} className="btn-ui btn-g btn-md"><Icon name="copy" size={16} /> {t('copyPix')}</Button>
-                          </div>
-                          <p className="text-xs mt-3 c-mute">{t('payHint').replace('{v}', money(invoice.sinal))}</p>
-                        </div>
-
-                        <div className="pay-step card-ui" role="group" aria-labelledby="rest-h">
-                          <p id="rest-h" className="pay-h numw">{t('restH').replace('{v}', money(invoice.rest))}</p>
-                          <p className="text-sm c-mute">{t('restP')}</p>
-                        </div>
 
                         <div className="space-y-4">
                           <div className="flex items-start gap-3 text-sm leading-relaxed">
@@ -2511,6 +2507,7 @@ export default function App() {
                     <p className="serif text-2xl leading-tight">{discreet ? (lang === 'en' ? 'Selected session' : 'Sessão selecionada') : pt.title}</p>
                     <div className="sep-ui" />
                     <div className="space-y-2 text-sm">
+                      {!isSolo && <Row label={t('sFormat')} value={offerLabel} />}
                       <Row label={t('sLoc')} value={isHome ? (data.bairro || t('home')) : t('sLocStudio')} />
                       {data.date && <Row label={t('date')} value={`${fmt(data.date, { weekday: 'short', day: '2-digit', month: 'short' })}${data.time ? ` · ${data.time}` : ''}`} />}
                       <Row label={t('session')} value={`${ranged ? `${invoice.dur}–${invoice.durMax}` : invoice.dur} ${t('min')}`} />
@@ -2647,10 +2644,10 @@ export default function App() {
             <div className="flex-1 min-w-0">
               <p className="text-xs leading-tight c-mute truncate">{chosen ? pt.title : t('fromM')}</p>
               <p className="serif text-xl sm:text-2xl leading-none num">
-                {money(chosen ? getVisualPrice(pkg.price).finalPrice : minVisual.finalPrice)}
+                {money(chosen ? (view >= 2 ? invoice.total : getVisualPrice(pkg.price).finalPrice) : minVisual.finalPrice)}
               </p>
             </div>
-            <Button onClick={goBook} className="btn-ui btn-p shrink-0 whitespace-nowrap">{lang === 'en' ? 'Book now' : lang === 'es' ? 'Reservar' : 'Agendar'}</Button>
+            <Button onClick={goBook} className="btn-ui btn-p shrink-0 whitespace-nowrap">{chosen ? (lang === 'en' ? 'Continue' : lang === 'es' ? 'Seguir' : 'Continuar') : (lang === 'en' ? 'Book now' : lang === 'es' ? 'Reservar' : 'Agendar')}</Button>
           </div>
         </div>
       )}
