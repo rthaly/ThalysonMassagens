@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { freeSlots, spNow, type Busy } from '@/lib/slots'
+import { FOTOS_HOMENS } from '@/lib/fotos-homens'
 
 type Periodo = 'dia' | 'tarde' | 'noite'
 const SAUD: Record<Periodo, string> = { dia: 'Bom dia', tarde: 'Boa tarde', noite: 'Boa noite' }
@@ -30,7 +31,11 @@ const FRASES: Record<Periodo, [string, string][]> = {
   ],
 }
 const HASH = '#massagemsp #massagemmasculina #belavistasp #autocuidadomasculino #relaxarhoje'
-const FOTOS = ['1', '2', '3', '4', '5']
+const FOTOS: { src: string; cat: string }[] = [
+  ...['1', '2', '3', '4', '5'].map((f) => ({ src: `/bem-estar/${f}.jpg`, cat: 'site' })),
+  ...FOTOS_HOMENS.map((f) => ({ src: `/homens/${f.id}.jpg`, cat: f.cat })),
+]
+const CATS: [string, string][] = [['todas', 'Todas'], ['site', 'Do site'], ['retrato', 'Retratos'], ['rotina', 'Rotina'], ['descanso', 'Descanso'], ['corpo', 'Corpo'], ['cidade', 'Cidade']]
 const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 
 function periodoAgora(): Periodo {
@@ -59,7 +64,8 @@ export function Gerador() {
   const [periodo, setPeriodo] = useState<Periodo>(periodoAgora)
   const [formato, setFormato] = useState<'feed' | 'story'>('story')
   const [tema, setTema] = useState<'claro' | 'escuro'>(() => (periodoAgora() === 'noite' ? 'escuro' : 'claro'))
-  const [foto, setFoto] = useState<string>('2')
+  const [foto, setFoto] = useState<string>('/bem-estar/2.jpg')
+  const [cat, setCat] = useState('todas')
   const [idx, setIdx] = useState(() => Number(spNow().date.slice(-2)) % 5)
   const [comHorarios, setComHorarios] = useState(false)
   const [livres, setLivres] = useState<string[] | null>(null)
@@ -87,7 +93,7 @@ export function Gerador() {
     const serif = css.getPropertyValue('--f-serif').trim() || 'serif'
     const sans = css.getPropertyValue('--f-sans').trim() || 'sans-serif'
     await Promise.all([document.fonts.load(`400 80px ${serif}`), document.fonts.load(`600 24px ${sans}`), document.fonts.load(`400 24px ${sans}`)])
-    const img = foto ? await carregar(`/bem-estar/${foto}.jpg`) : null
+    const img = foto ? await carregar(foto) : null
     if (minha !== vez.current) return
     c.width = W; c.height = H
     const claro = tema === 'claro'
@@ -175,7 +181,8 @@ export function Gerador() {
         .gr-lin{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
         .gr-op{flex:1;min-width:0;min-height:44px;padding:0 10px;border-radius:999px;border:1.5px solid #121110;background:transparent;font-weight:600;font-size:14px;color:#121110}
         .gr-op.on{background:#121110;color:#F5F2EE}
-        .gr-fotos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+        .gr-cats{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:4px}.gr-cats .gr-op{flex:0 0 auto}
+        .gr-fotos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px;max-height:300px;overflow-y:auto}
         .gr-fotos button{aspect-ratio:1;border-radius:10px;border:2px solid transparent;background:#e9e5df center/cover;font-size:12px;color:#6b655e;min-height:44px}
         .gr-fotos button.on{border-color:#121110}
         .gr-chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;margin-top:6px}
@@ -195,14 +202,15 @@ export function Gerador() {
         <Op v="claro" atual={tema} set={setTema}>Claro</Op>
         <Op v="escuro" atual={tema} set={setTema}>Escuro</Op>
       </div>
+      <div className="gr-cats">{CATS.map(([v, r]) => <button key={v} className={`gr-op ${cat === v ? 'on' : ''}`} onClick={() => setCat(v)}>{r}</button>)}</div>
       <div className="gr-fotos">
         <button className={!foto ? 'on' : ''} onClick={() => setFoto('')} aria-label="Sem foto">sem foto</button>
-        {FOTOS.map((f) => <button key={f} className={foto === f ? 'on' : ''} style={{ backgroundImage: `url(/bem-estar/${f}.jpg)` }} onClick={() => setFoto(f)} aria-label={`Foto ${f}`} />)}
+        {FOTOS.filter((f) => cat === 'todas' || f.cat === cat).map((f, i) => <button key={f.src} className={foto === f.src ? 'on' : ''} style={{ backgroundImage: `url(${f.src})` }} onClick={() => setFoto(f.src)} aria-label={`Foto ${i + 1}`} />)}
       </div>
       <label className="gr-chk"><input type="checkbox" checked={comHorarios} onChange={(e) => setComHorarios(e.target.checked)} />Mostrar os horários livres de hoje</label>
       {comHorarios && livres && !livres.length && <p className="gr-d">Hoje não tem horário livre, então a arte sai sem horários.</p>}
       <div className="gr-lin">
-        <button className="gr-op" onClick={() => setIdx((i) => i + 1)}>Outra ideia</button>
+        <button className="gr-op" onClick={() => { setIdx((i) => i + 1); const vis = FOTOS.filter((f) => cat === 'todas' || f.cat === cat); setFoto(vis[Math.floor(Math.random() * vis.length)].src) }}>Outra ideia</button>
         <button className="gr-op on" onClick={salvar}>Salvar arte</button>
       </div>
       <div className="cr-leg">{legenda}</div>
