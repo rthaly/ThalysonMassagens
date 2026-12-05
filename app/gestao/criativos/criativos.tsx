@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { CATALOGO, DIAS, RECADO } from '@/lib/criativos'
+import { Gerador } from './gerador'
 
 const IMG = (n: string) => `/criativos/${n}.jpg`
 
@@ -27,9 +28,9 @@ export function Criativos() {
   return (
     <main className="cr">
       <style>{`
-        .cr{max-width:880px;margin:0 auto;padding:20px 16px 80px;background:#F5F2EE;color:#121110;min-height:100vh;font-family:var(--font-sans,system-ui)}
+        .cr{max-width:880px;margin:0 auto;padding:20px 16px 80px;background:#F5F2EE;color:#121110;min-height:100vh;font-family:var(--f-sans,system-ui)}
         .cr header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-        .cr h1{font-family:var(--font-serif,serif);font-weight:400;font-size:30px;line-height:1.1}
+        .cr h1{font-family:var(--f-serif,serif);font-weight:400;font-size:30px;line-height:1.1}
         .cr header a{color:#6b655e;font-size:14px}
         .cr-abas{display:flex;gap:8px;position:sticky;top:0;background:#F5F2EE;padding:10px 0;z-index:2}
         .cr-abas button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid #121110;background:transparent;font-weight:600;font-size:15px}
@@ -37,7 +38,7 @@ export function Criativos() {
         .cr-dica{font-size:14px;color:#6b655e;margin:10px 0 18px;line-height:1.5}
         .cr-dia{background:#fff;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 1px 0 rgba(18,17,16,.06)}
         .cr-dia h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#6b655e;font-weight:600}
-        .cr-dia h3{font-family:var(--font-serif,serif);font-weight:400;font-size:22px;margin:4px 0 12px}
+        .cr-dia h3{font-family:var(--f-serif,serif);font-weight:400;font-size:22px;margin:4px 0 12px}
         .cr-pecas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
         .cr-peca{margin:0}.cr-peca img{width:100%;border-radius:10px;display:block;aspect-ratio:4/5;object-fit:cover;background:#ddd}
         .cr-peca.alto img{aspect-ratio:9/16}
@@ -45,11 +46,12 @@ export function Criativos() {
         .cr-link{font-weight:600;color:#121110;padding:8px 0 8px 12px}
         .cr-leg{white-space:pre-wrap;font-size:14px;line-height:1.5;background:#F5F2EE;border-radius:12px;padding:12px;margin-top:12px}
         .cr-btn{margin-top:10px;width:100%;min-height:44px;border-radius:999px;border:0;background:#121110;color:#F5F2EE;font-weight:600;font-size:15px}
-        .cr-sec{font-family:var(--font-serif,serif);font-weight:400;font-size:24px;margin:26px 0 10px}
+        .cr-sec{font-family:var(--f-serif,serif);font-weight:400;font-size:24px;margin:26px 0 10px}
         .cr-quad img{aspect-ratio:1/1}.cr-larga img{aspect-ratio:16/9}
         @media(min-width:700px){.cr-pecas.tres{grid-template-columns:repeat(3,minmax(0,1fr))}}
       `}</style>
       <header><h1>Criativos</h1><a href="/gestao">‹ Agenda</a></header>
+      <Gerador />
       <div className="cr-abas">
         <button className={aba === 'dias' ? 'on' : ''} onClick={() => setAba('dias')}>15 dias</button>
         <button className={aba === 'whats' ? 'on' : ''} onClick={() => setAba('whats')}>WhatsApp Business</button>
