@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { CATALOGO, DIAS, RECADO } from '@/lib/criativos'
 import { Gerador } from './gerador'
+import { Calendario } from './calendario'
 
 const IMG = (n: string) => `/criativos/${n}.jpg`
 
@@ -24,7 +25,7 @@ function Peca({ nome, rotulo, alto }: { nome: string; rotulo: string; alto?: boo
 }
 
 export function Criativos() {
-  const [aba, setAba] = useState<'dias' | 'whats'>('dias')
+  const [aba, setAba] = useState<'cal' | 'livre' | 'dias' | 'whats'>('cal')
   return (
     <main className="cr">
       <style>{`
@@ -32,8 +33,8 @@ export function Criativos() {
         .cr header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
         .cr h1{font-family:var(--f-serif,serif);font-weight:400;font-size:30px;line-height:1.1}
         .cr header a{color:#6b655e;font-size:14px}
-        .cr-abas{display:flex;gap:8px;position:sticky;top:0;background:#F5F2EE;padding:10px 0;z-index:2}
-        .cr-abas button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid #121110;background:transparent;font-weight:600;font-size:15px}
+        .cr-abas{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:#F5F2EE;padding:10px 0;z-index:2}
+        .cr-abas button{flex:1 0 auto;padding:0 14px;min-height:44px;border-radius:999px;border:1.5px solid #121110;background:transparent;font-weight:600;font-size:15px}
         .cr-abas button.on{background:#121110;color:#F5F2EE}
         .cr-dica{font-size:14px;color:#6b655e;margin:10px 0 18px;line-height:1.5}
         .cr-dia{background:#fff;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 1px 0 rgba(18,17,16,.06)}
@@ -51,13 +52,14 @@ export function Criativos() {
         @media(min-width:700px){.cr-pecas.tres{grid-template-columns:repeat(3,minmax(0,1fr))}}
       `}</style>
       <header><h1>Criativos</h1><a href="/gestao">‹ Agenda</a></header>
-      <Gerador />
       <div className="cr-abas">
-        <button className={aba === 'dias' ? 'on' : ''} onClick={() => setAba('dias')}>15 dias</button>
-        <button className={aba === 'whats' ? 'on' : ''} onClick={() => setAba('whats')}>WhatsApp Business</button>
+        <button className={aba === 'cal' ? 'on' : ''} onClick={() => setAba('cal')}>Calendário</button>
+        <button className={aba === 'livre' ? 'on' : ''} onClick={() => setAba('livre')}>Arte livre</button>
+        <button className={aba === 'dias' ? 'on' : ''} onClick={() => setAba('dias')}>Pacote 15 dias</button>
+        <button className={aba === 'whats' ? 'on' : ''} onClick={() => setAba('whats')}>WhatsApp</button>
       </div>
 
-      {aba === 'dias' ? (
+      {aba === 'cal' ? <Calendario /> : aba === 'livre' ? <Gerador /> : aba === 'dias' ? (
         <>
           <p className="cr-dica">Toque em <b>Baixar</b> para salvar na galeria (no iPhone, toque na imagem e segure). Feed e story do mesmo dia usam a mesma legenda.</p>
           {DIAS.map((d) => (
