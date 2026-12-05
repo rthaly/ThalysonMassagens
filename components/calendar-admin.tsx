@@ -119,7 +119,7 @@ export function CalendarAdmin({ email }: { email: string }) {
     finally { setBusy(false) }
   }
   async function signOut() { await createClient().auth.signOut(); window.location.assign('/gestao/entrar') }
-  return <main className="admin-page"><header className="admin-header"><a href="/" className="admin-brand">Relaxar hoje <span>· gestão</span></a><div><span>{email}</span><button className="admin-secondary" onClick={signOut}>Sair</button></div></header>
+  return <main className="admin-page"><header className="admin-header"><a href="/" className="admin-brand">Relaxar hoje <span>· gestão</span></a><div><a className="admin-secondary" href="/gestao/criativos">Criativos</a><span>{email}</span><button className="admin-secondary" onClick={signOut}>Sair</button></div></header>
     <div className="admin-content"><p className="admin-eyebrow">ÁREA PRIVADA</p><h1>Gestão do atendimento</h1>
       <nav className="admin-areas" aria-label="Áreas"><button type="button" aria-pressed={area === 'painel'} className={area === 'painel' ? 'on' : ''} onClick={() => setArea('painel')}>Painel</button><button type="button" aria-pressed={area === 'agenda'} className={area === 'agenda' ? 'on' : ''} onClick={() => setArea('agenda')}>Agenda do Google</button></nav>
       {area === 'painel' && <GestaoPainel calendarConnected={connected} />}
