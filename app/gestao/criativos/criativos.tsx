@@ -4,6 +4,7 @@ import { CATALOGO, RECADO } from '@/lib/criativos'
 import { Gerador } from './gerador'
 import { Hoje } from './hoje'
 import { Banco } from './banco'
+import { AdminBottomNav } from '@/components/admin-bottomnav'
 
 const IMG = (n: string) => `/criativos/${n}.jpg`
 
@@ -28,9 +29,10 @@ function Peca({ nome, rotulo, alto }: { nome: string; rotulo: string; alto?: boo
 export function Criativos() {
   const [aba, setAba] = useState<'hoje' | 'banco' | 'livre' | 'whats'>('hoje')
   return (
+    <>
     <main className="cr">
       <style>{`
-        .cr{max-width:880px;margin:0 auto;padding:20px 16px 80px;background:#F5F2EE;color:#121110;min-height:100vh;font-family:var(--f-sans,system-ui)}
+        .cr{max-width:880px;margin:0 auto;padding:20px 16px calc(140px + env(safe-area-inset-bottom));background:#F5F2EE;color:#121110;min-height:100vh;font-family:var(--f-sans,system-ui)}
         .cr header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
         .cr h1{font-family:var(--f-serif,serif);font-weight:400;font-size:30px;line-height:1.1}
         .cr header a{color:#6b655e;font-size:14px}
@@ -103,5 +105,7 @@ export function Criativos() {
         </>
       )}
     </main>
+    <AdminBottomNav ativo="criativos" />
+    </>
   )
 }
