@@ -4,6 +4,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cancelCalendarEvent, createCalendarEvent, readCalendarAvailability } from '@/app/gestao/actions'
 import { CUPONS_ATIVOS, FORMAS_PAGAMENTO, LOCAL_PADRAO, SESSOES_CATALOGO, SITE_URL_PUBLIC } from '@/lib/pricing'
+import { AlertasPainel } from './alertas-painel'
+import { FilaPainel } from './fila-painel'
+import { LembretesPainel } from './lembretes-painel'
+import { PERDA_LABEL, PERDA_OPCOES, obsPerda, preservarTagsInteligentes, stripInteligenteTags, withPerda, type PerdaMotivo } from '../lib/gestao-inteligente'
 
 type Status = 'marcado' | 'realizado' | 'faltou' | 'cancelado'
 type Atend = {
@@ -41,6 +45,9 @@ const withGcalTag = (obs: string, gcalId: string | null) => {
   if (!gcalId) return clean
   return clean ? `${clean}\n[gcal:${gcalId}]` : `[gcal:${gcalId}]`
 }
+
+// O que o dono vê na obs: sem a tag do Google e sem as tags inteligentes.
+const obsVisivel = (obs?: string | null) => stripInteligenteTags(stripGcalTag(obs))
 
 const money = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v)
 const dia = (iso: string) =>
@@ -117,7 +124,7 @@ async function copiar(texto: string) {
 }
 
 export function GestaoPainel({ calendarConnected = false }: { calendarConnected?: boolean }) {
-  const [aba, setAba] = useState<'resumo' | 'atendimentos' | 'clientes' | 'links'>('resumo')
+  const [aba, setAba] = useState<'resumo' | 'atendimentos' | 'clientes' | 'links' | 'lembretes' | 'fila'>('resumo')
   const [lista, setLista] = useState<Atend[] | null>(null)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
@@ -163,9 +170,35 @@ export function GestaoPainel({ calendarConnected = false }: { calendarConnected?
     if (gcalMsg) setAviso(`Status atualizado.${gcalMsg}`)
   }
 
+  // Marca faltou/cancelado já com o motivo da perda (tag [perda:x] na obs).
+  async function marcarPerda(a: Atend, status: 'faltou' | 'cancelado', motivo: PerdaMotivo) {
+    setBusy(true)
+    setAviso('')
+    const gcalId = extractGcalId(a.obs)
+    let gcalMsg = ''
+    if (status === 'cancelado' && gcalId && calendarConnected) {
+      try {
+        await cancelCalendarEvent(gcalId)
+        gcalMsg = ' O evento também foi removido do Google Calendar.'
+      } catch {
+        gcalMsg = ' (Não consegui apagar do Google Calendar automaticamente — confira na aba Agenda.)'
+      }
+    }
+    const semGcal = status === 'cancelado' && gcalId && calendarConnected ? stripGcalTag(a.obs) : a.obs
+    const nextObs = withPerda(semGcal, motivo)
+    const { error } = await supabase.from('atendimentos').update({ status, obs: nextObs }).eq('id', a.id)
+    setBusy(false)
+    if (error) {
+      setAviso('Não foi possível atualizar.')
+      return
+    }
+    setLista((l) => (l ? l.map((x) => (x.id === a.id ? { ...x, status, obs: nextObs } : x)) : l))
+    if (gcalMsg) setAviso(`Status atualizado.${gcalMsg}`)
+  }
+
   async function atualizarObs(a: Atend, novaObsLimpa: string) {
     const gcalId = extractGcalId(a.obs)
-    const obsFinal = withGcalTag(novaObsLimpa, gcalId)
+    const obsFinal = withGcalTag(preservarTagsInteligentes(a.obs, novaObsLimpa), gcalId)
     setBusy(true)
     const { error } = await supabase.from('atendimentos').update({ obs: obsFinal }).eq('id', a.id)
     setBusy(false)
@@ -202,6 +235,8 @@ export function GestaoPainel({ calendarConnected = false }: { calendarConnected?
   const abas: [typeof aba, string][] = [
     ['resumo', 'Resumo'],
     ['atendimentos', 'Atendimentos'],
+    ['lembretes', 'Lembretes'],
+    ['fila', 'Fila e follow-up'],
     ['clientes', 'Clientes'],
     ['links', 'Links e cupons'],
   ]
@@ -235,13 +270,21 @@ export function GestaoPainel({ calendarConnected = false }: { calendarConnected?
         </p>
       )}
       {lista === null && <p className="admin-lead">Carregando…</p>}
-      {lista !== null && aba === 'resumo' && <Resumo lista={lista} busy={busy} onStatus={mudarStatus} />}
+      {lista !== null && aba === 'resumo' && (
+        <>
+          <Resumo lista={lista} busy={busy} onStatus={mudarStatus} />
+          <AlertasPainel lista={lista} />
+        </>
+      )}
+      {lista !== null && aba === 'lembretes' && <LembretesPainel lista={lista} supabase={supabase} onMudou={carregar} setAviso={setAviso} />}
+      {lista !== null && aba === 'fila' && <FilaPainel supabase={supabase} setAviso={setAviso} />}
       {lista !== null && aba === 'atendimentos' && (
         <Atendimentos
           lista={lista}
           busy={busy}
           calendarConnected={calendarConnected}
           onStatus={mudarStatus}
+          onPerda={marcarPerda}
           onObs={atualizarObs}
           onApagar={apagar}
           onSalvo={carregar}
@@ -340,7 +383,7 @@ function Resumo({
                 </div>
                 <div className="adm-item-sub">
                   Restante: {money(Math.max(0, a.valor - a.sinal))}
-                  {stripGcalTag(a.obs) && <> · {stripGcalTag(a.obs)}</>}
+                  {obsVisivel(a.obs) && <> · {obsVisivel(a.obs)}</>}
                 </div>
                 <div className="adm-item-acoes">
                   <button className="admin-primary" disabled={busy} onClick={() => onStatus(a, 'realizado')}>
@@ -466,6 +509,7 @@ function Atendimentos({
   busy,
   calendarConnected,
   onStatus,
+  onPerda,
   onObs,
   onApagar,
   onSalvo,
@@ -476,6 +520,7 @@ function Atendimentos({
   busy: boolean
   calendarConnected: boolean
   onStatus: (a: Atend, s: Status) => void
+  onPerda: (a: Atend, s: 'faltou' | 'cancelado', m: PerdaMotivo) => void
   onObs: (a: Atend, obs: string) => void
   onApagar: (a: Atend) => void
   onSalvo: () => void
@@ -514,6 +559,9 @@ function Atendimentos({
   const [periodo, setPeriodo] = useState<'todos' | 'hoje' | 'proximos' | 'mes'>('todos')
   const [filtro, setFiltro] = useState<'todos' | Status>('todos')
   const [limite, setLimite] = useState(40)
+  const [perdaAlvo, setPerdaAlvo] = useState<{ a: Atend; status: 'faltou' | 'cancelado' } | null>(null)
+  const [remarcando, setRemarcando] = useState<{ a: Atend; data: string; hora: string } | null>(null)
+  const [remarcandoBusy, setRemarcandoBusy] = useState(false)
 
   useEffect(() => {
     setF((prev) => ({ ...prev, sincronizarAgenda: calendarConnected }))
@@ -549,6 +597,102 @@ function Atendimentos({
       setDispAviso('Não consegui consultar o Google Calendar agora.')
     } finally {
       setConferindo(false)
+    }
+  }
+
+  // Remarcação pelo painel: troca data_hora, cancela o evento antigo e cria
+  // o novo no Google Calendar. O horário antigo volta a ficar livre.
+  async function remarcarHorario() {
+    if (!remarcando) return
+    const { a } = remarcando
+    const quando = new Date(`${remarcando.data}T${remarcando.hora}:00-03:00`)
+    if (!Number.isFinite(quando.getTime())) {
+      setAviso('Escolha o dia e a hora.')
+      return
+    }
+    if (quando.getTime() < Date.now() + 12 * 60 * 60_000) {
+      setAviso('Remarcação grátis só até 12h antes da sessão.')
+      return
+    }
+    const dur = duracaoDaSessao(a.sessao)
+    const fim = new Date(quando.getTime() + dur * 60_000)
+    const conflitoPainel = lista.some((x) => {
+      if (x.id === a.id || x.status !== 'marcado') return false
+      const s = new Date(x.data_hora).getTime()
+      const e = s + duracaoDaSessao(x.sessao) * 60_000
+      return s < fim.getTime() && e > quando.getTime()
+    })
+    if (conflitoPainel) {
+      setAviso('Já existe um atendimento marcado nesse horário no painel.')
+      return
+    }
+    setRemarcandoBusy(true)
+    setAviso('')
+    try {
+      if (calendarConnected) {
+        const dayStart = new Date(`${remarcando.data}T00:00:00-03:00`)
+        const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60_000)
+        const ocupados = await readCalendarAvailability(dayStart.toISOString(), dayEnd.toISOString())
+        const inicioAntigo = new Date(a.data_hora).getTime()
+        const conflito = ocupados.find((b: { start: string; end: string }) => {
+          const s = new Date(b.start).getTime()
+          const e = new Date(b.end).getTime()
+          if (s === inicioAntigo) return false // o próprio evento antigo
+          return s < fim.getTime() && e > quando.getTime()
+        })
+        if (conflito) {
+          setAviso(`Esse horário não está livre na agenda (${horaSp(conflito.start)} até ${horaSp(conflito.end)}).`)
+          return
+        }
+      }
+      let novoGcalId: string | null = null
+      if (calendarConnected) {
+        try {
+          const res = await createCalendarEvent({
+            name: a.cliente,
+            phone: digits(a.whatsapp) || a.whatsapp,
+            session: a.sessao,
+            start: quando.toISOString(),
+            end: fim.toISOString(),
+            location: LOCAL_PADRAO,
+            total: a.valor,
+            deposit: Math.min(a.sinal, a.valor),
+          })
+          novoGcalId = res.id
+        } catch {
+          setAviso('Não consegui criar o novo evento no Google Calendar. Nada foi mudado.')
+          return
+        }
+      }
+      const gcalAntigo = extractGcalId(a.obs)
+      if (gcalAntigo && calendarConnected) {
+        try {
+          await cancelCalendarEvent(gcalAntigo)
+        } catch {
+          /* o evento antigo pode ser apagado à mão na aba Agenda */
+        }
+      }
+      const base = obsVisivel(a.obs)
+      const obsFinal = withGcalTag(preservarTagsInteligentes(a.obs, base), novoGcalId)
+      const { error } = await supabase.from('atendimentos').update({ data_hora: quando.toISOString(), obs: obsFinal }).eq('id', a.id)
+      if (error) {
+        if (novoGcalId && calendarConnected) {
+          try {
+            await cancelCalendarEvent(novoGcalId)
+          } catch {
+            /* evento novo órfão: aparece na agenda e pode ser apagado à mão */
+          }
+        }
+        setAviso('Não foi possível remarcar.')
+        return
+      }
+      setAviso(`Remarcado para ${dia(quando.toISOString())}. O horário antigo ficou livre — confira a lista de espera na aba Fila.`)
+      setRemarcando(null)
+      onSalvo()
+    } catch {
+      setAviso('Não consegui conferir a agenda agora. Tente de novo.')
+    } finally {
+      setRemarcandoBusy(false)
     }
   }
 
@@ -646,7 +790,7 @@ function Atendimentos({
       if (periodo === 'proximos' && (a.status !== 'marcado' || new Date(a.data_hora).getTime() < agoraMs)) return false
       if (periodo === 'mes' && mesChave(a.data_hora) !== mesAtual) return false
       if (q) {
-        const hitText = a.cliente.toLowerCase().includes(q) || a.sessao.toLowerCase().includes(q) || stripGcalTag(a.obs).toLowerCase().includes(q)
+        const hitText = a.cliente.toLowerCase().includes(q) || a.sessao.toLowerCase().includes(q) || obsVisivel(a.obs).toLowerCase().includes(q)
         const hitZap = qDigits.length > 0 && digits(a.whatsapp).includes(qDigits)
         if (!hitText && !hitZap) return false
       }
@@ -843,7 +987,8 @@ function Atendimentos({
           <ul className="busy-list">
             {mostrar.map((a) => {
               const gcalId = extractGcalId(a.obs)
-              const obsLimpa = stripGcalTag(a.obs)
+              const obsLimpa = obsVisivel(a.obs)
+              const perda = obsPerda(a.obs)
               return (
                 <li key={a.id} className="adm-item">
                   <div className="adm-item-top">
@@ -858,6 +1003,7 @@ function Atendimentos({
                     {a.pagamento && <> · {PAGAMENTO_LABEL[a.pagamento] ?? a.pagamento}</>}
                     {a.cupom && <> · cupom {a.cupom}</>}
                     {gcalId && <span className="adm-gcal-tag"> · Na agenda Google</span>}
+                    {a.status !== 'marcado' && perda && <> · perda: {PERDA_LABEL[perda]}</>}
                   </div>
                   {obsLimpa && <div className="adm-obs">{obsLimpa}</div>}
                   <div className="adm-item-acoes">
@@ -866,11 +1012,24 @@ function Atendimentos({
                         <button className="admin-primary" disabled={busy} onClick={() => onStatus(a, 'realizado')}>
                           Realizado
                         </button>
-                        <button className="admin-secondary" disabled={busy} onClick={() => onStatus(a, 'faltou')}>
+                        <button className="admin-secondary" disabled={busy} onClick={() => setPerdaAlvo({ a, status: 'faltou' })}>
                           Faltou
                         </button>
-                        <button className="admin-secondary" disabled={busy} onClick={() => onStatus(a, 'cancelado')}>
+                        <button className="admin-secondary" disabled={busy} onClick={() => setPerdaAlvo({ a, status: 'cancelado' })}>
                           Cancelou
+                        </button>
+                        <button
+                          className="admin-secondary"
+                          disabled={busy}
+                          onClick={() =>
+                            setRemarcando({
+                              a,
+                              data: dataChaveSp(a.data_hora),
+                              hora: horaSp(a.data_hora),
+                            })
+                          }
+                        >
+                          Remarcar
                         </button>
                       </>
                     )}
@@ -903,6 +1062,67 @@ function Atendimentos({
                       Apagar
                     </button>
                   </div>
+                  {perdaAlvo?.a.id === a.id && (
+                    <div className="adm-item-acoes" role="group" aria-label="Motivo da perda">
+                      <span>motivo da perda?</span>
+                      {PERDA_OPCOES.map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          className="admin-secondary"
+                          disabled={busy}
+                          onClick={() => {
+                            if (!perdaAlvo) return
+                            const alvo = perdaAlvo
+                            setPerdaAlvo(null)
+                            void onPerda(alvo.a, alvo.status, m)
+                          }}
+                        >
+                          {PERDA_LABEL[m]}
+                        </button>
+                      ))}
+                      <button type="button" className="admin-secondary" onClick={() => setPerdaAlvo(null)}>
+                        Voltar
+                      </button>
+                    </div>
+                  )}
+                  {remarcando?.a.id === a.id && (
+                    <div className="admin-event-form" style={{ marginTop: 12 }}>
+                      <div className="admin-form-row">
+                        <label>
+                          Novo dia
+                          <input
+                            type="date"
+                            value={remarcando.data}
+                            onChange={(e) => {
+                              if (!remarcando) return
+                              setRemarcando({ ...remarcando, data: e.target.value })
+                            }}
+                          />
+                        </label>
+                        <label>
+                          Nova hora
+                          <input
+                            type="time"
+                            value={remarcando.hora}
+                            onChange={(e) => {
+                              if (!remarcando) return
+                              setRemarcando({ ...remarcando, hora: e.target.value })
+                            }}
+                          />
+                        </label>
+                      </div>
+                      <p className="admin-note">remarcação grátis até 12h antes. o horário antigo volta a ficar livre.</p>
+                      <div className="admin-actions" style={{ marginTop: 0 }}>
+                        <button type="button" className="admin-primary" disabled={remarcandoBusy} onClick={() => void remarcarHorario()}>
+                          {remarcandoBusy ? 'Remarcando…' : 'Confirmar remarcação'}
+                        </button>
+                        <button type="button" className="admin-secondary" disabled={remarcandoBusy} onClick={() => setRemarcando(null)}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </li>
               )
             })}
