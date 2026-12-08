@@ -5,14 +5,16 @@ import { FOTOS_HOMENS } from '@/lib/fotos-homens'
 import { BANCO, ROTULO, montarLegenda, type Post, type Tipo } from '@/lib/banco-conteudo'
 
 export const FOTOS: { src: string; cat: string }[] = [
+  { src: '/thalyson.jpg', cat: 'voce' },
   ...['1', '2', '3', '4', '5'].map((f) => ({ src: `/bem-estar/${f}.jpg`, cat: 'site' })),
   ...FOTOS_HOMENS.map((f) => ({ src: `/homens/${f.id}.jpg`, cat: f.cat })),
 ]
-const CATS: [string, string][] = [['todas', 'Todas'], ['massagem', 'Massagem'], ['sorrindo', 'Sorrindo'], ['bonitos', 'Bonitos'], ['casais', 'Casais'], ['site', 'Do site'], ['retrato', 'Retratos'], ['rotina', 'Rotina'], ['descanso', 'Descanso'], ['corpo', 'Corpo'], ['cidade', 'Cidade']]
+const CATS: [string, string][] = [['todas', 'Todas'], ['voce', 'Você'], ['massagem', 'Massagem'], ['sorrindo', 'Sorrindo'], ['bonitos', 'Bonitos'], ['casais', 'Casais'], ['site', 'Do site'], ['retrato', 'Retratos'], ['rotina', 'Rotina'], ['descanso', 'Descanso'], ['corpo', 'Corpo'], ['cidade', 'Cidade']]
 const DIAS_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 
-/** Foto sugerida para um dia, sem repetir em sequência: anda pela lista com passo primo. */
+/** Foto sugerida para um dia, sem repetir em sequência: anda pela lista com passo primo. A cada 3 dias, a foto do Thalyson. */
 export function fotoDoDia(g: number) {
+  if (g % 3 === 0) return '/thalyson.jpg'
   return FOTOS[((g * 7) % FOTOS.length + FOTOS.length) % FOTOS.length].src
 }
 
@@ -40,21 +42,21 @@ type Edicao = { titulo?: string; sub?: string; legenda?: string; foto?: string; 
 export const lerEdicao = (data: string): Edicao => { try { return JSON.parse(localStorage.getItem(`criativo:${data}`) || '{}') } catch { return {} } }
 const gravarEdicao = (data: string, e: Edicao) => localStorage.setItem(`criativo:${data}`, JSON.stringify(e))
 
-/** Editor de arte. Sem `post`: arte livre de agora. Com `post`: arte do dia do calendário, com edições salvas no aparelho. */
-export function Gerador({ post, foto: fotoInicial }: { post?: Post; foto?: string }) {
+/** Editor de arte. Sem `post` nem `inicial`: arte livre de agora. Com `post`: arte do dia, com edições salvas no aparelho. Com `inicial`: arte de uma ideia do banco (sem salvar sozinho). */
+export function Gerador({ post, foto: fotoInicial, inicial }: { post?: Post; foto?: string; inicial?: { titulo: string; sub: string; legenda: string; tipo?: Tipo } }) {
   const cv = useRef<HTMLCanvasElement>(null)
   const vez = useRef(0)
   const salvo = post ? lerEdicao(post.data) : {}
-  const [tipo, setTipo] = useState<Tipo>(post?.tipo ?? tipoAgora)
+  const [tipo, setTipo] = useState<Tipo>(post?.tipo ?? inicial?.tipo ?? tipoAgora)
   const [formato, setFormato] = useState<'feed' | 'story'>('story')
-  const [tema, setTema] = useState<'claro' | 'escuro'>(salvo.tema ?? ((post?.tipo ?? tipoAgora()) === 'noite' ? 'escuro' : 'claro'))
-  const [foto, setFoto] = useState<string>(salvo.foto ?? fotoInicial ?? '/bem-estar/2.jpg')
+  const [tema, setTema] = useState<'claro' | 'escuro'>(salvo.tema ?? ((post?.tipo ?? inicial?.tipo ?? tipoAgora()) === 'noite' ? 'escuro' : 'claro'))
+  const [foto, setFoto] = useState<string>(salvo.foto ?? fotoInicial ?? '/thalyson.jpg')
   const [cat, setCat] = useState('todas')
   const [idx, setIdx] = useState(() => Number(spNow().date.slice(-2)))
-  const base = post ? [post.titulo, post.sub] : BANCO[tipo][idx % BANCO[tipo].length]
+  const base = post ? [post.titulo, post.sub] : inicial ? [inicial.titulo, inicial.sub] : BANCO[tipo][idx % BANCO[tipo].length]
   const [titulo, setTitulo] = useState(salvo.titulo ?? base[0])
   const [sub, setSub] = useState(salvo.sub ?? base[1])
-  const [legenda, setLegenda] = useState(salvo.legenda ?? post?.legenda ?? montarLegenda(tipo, base[0], base[1]))
+  const [legenda, setLegenda] = useState(salvo.legenda ?? post?.legenda ?? inicial?.legenda ?? montarLegenda(tipo, base[0], base[1]))
   const [comHorarios, setComHorarios] = useState(false)
   const [livres, setLivres] = useState<string[] | null>(null)
   const [copiado, setCopiado] = useState(false)
@@ -121,14 +123,13 @@ export function Gerador({ post, foto: fotoInicial }: { post?: Post; foto?: strin
     const dia = DIAS_SEMANA[new Date(`${data}T12:00:00-03:00`).getDay()]
     const { minutes } = spNow()
     const hora = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
-    const rot = post ? ROTULO[tipo] : ROTULO[tipo]
-    const kicker = post ? `${rot} · ${dia}` : `${rot} · ${dia} · ${hora}`
+    const kicker = post || inicial ? `${ROTULO[tipo]} · ${dia}` : `${ROTULO[tipo]} · ${dia} · ${hora}`
+    const tam = story ? 98 : 84
     ctx.fillStyle = ink; ctx.font = `600 24px ${sans}`
     ctx.fillRect(90, y0 - 8, 48, 2)
     ctx.letterSpacing = '7px'
     ctx.fillText(kicker.toUpperCase(), 160, y0)
     ctx.letterSpacing = '0px'
-    const tam = story ? 98 : 84
     ctx.font = `400 ${tam}px ${serif}`
     let y = y0 + 40 + tam
     for (const l of quebrar(ctx, titulo, W - 180)) { ctx.fillText(l, 90, y); y += tam * 1.08 }
@@ -147,7 +148,7 @@ export function Gerador({ post, foto: fotoInicial }: { post?: Post; foto?: strin
     ctx.fillStyle = ink; ctx.font = `600 28px ${sans}`
     const site = 'relaxarhoje.com.br', sw = ctx.measureText(site).width
     ctx.fillText(site, W - 90 - sw, rodY)
-  }, [formato, tema, foto, tipo, titulo, sub, horariosTxt, post])
+  }, [formato, tema, foto, tipo, titulo, sub, horariosTxt, post, inicial])
 
   useEffect(() => {
     const vai = () => { desenhar().catch((e) => console.error('gerador', e)) }
@@ -210,9 +211,9 @@ export function Gerador({ post, foto: fotoInicial }: { post?: Post; foto?: strin
         .gr-campo input:focus,.gr-campo textarea:focus{outline:none;border-color:#121110}
         .gr-ok{font-size:12px;color:#5E8F72;min-height:16px;margin-top:4px}
       `}</style>
-      {post ? null : <><h2>Arte de agora</h2><p className="gr-d">Escolha e toque em salvar. A saudação, o dia e a hora entram sozinhos.</p></>}
+      {post || inicial ? null : <><h2>Arte de agora</h2><p className="gr-d">Escolha e toque em salvar. A saudação, o dia e a hora entram sozinhos.</p></>}
       <canvas ref={cv} />
-      {!post && (
+      {!post && !inicial && (
         <div className="gr-lin">
           {(['dia', 'tarde', 'noite', 'edu', 'reflexao'] as Tipo[]).map((t) => (
             <button key={t} className={`gr-op ${tipo === t ? 'on' : ''}`} style={{ flex: '1 1 30%' }} onClick={() => { setTipo(t); trocarTexto(t, idx) }}>{ROTULO[t]}</button>
@@ -237,7 +238,7 @@ export function Gerador({ post, foto: fotoInicial }: { post?: Post; foto?: strin
       <div className="gr-lin">
         {post
           ? <button className="gr-op" onClick={restaurar}>Voltar ao original</button>
-          : <button className="gr-op" onClick={() => { const i = idx + 1; setIdx(i); trocarTexto(tipo, i); const vis = FOTOS.filter((f) => cat === 'todas' || f.cat === cat); setFoto(vis[Math.floor(Math.random() * vis.length)].src) }}>Outra ideia</button>}
+          : !inicial && <button className="gr-op" onClick={() => { const i = idx + 1; setIdx(i); trocarTexto(tipo, i); const vis = FOTOS.filter((f) => cat === 'todas' || f.cat === cat); setFoto(vis[Math.floor(Math.random() * vis.length)].src) }}>Outra ideia</button>}
         <button className="gr-op on" onClick={salvar}>Salvar arte</button>
       </div>
       <label className="gr-campo">Legenda (pode editar)<textarea value={legendaFinal} onChange={(e) => setLegenda(e.target.value)} /></label>
