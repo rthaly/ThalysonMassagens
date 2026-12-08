@@ -1,8 +1,9 @@
 'use client'
 import { useState } from 'react'
-import { CATALOGO, DIAS, RECADO } from '@/lib/criativos'
+import { CATALOGO, RECADO } from '@/lib/criativos'
 import { Gerador } from './gerador'
-import { Calendario } from './calendario'
+import { Hoje } from './hoje'
+import { Banco } from './banco'
 
 const IMG = (n: string) => `/criativos/${n}.jpg`
 
@@ -25,7 +26,7 @@ function Peca({ nome, rotulo, alto }: { nome: string; rotulo: string; alto?: boo
 }
 
 export function Criativos() {
-  const [aba, setAba] = useState<'cal' | 'livre' | 'dias' | 'whats'>('cal')
+  const [aba, setAba] = useState<'hoje' | 'banco' | 'livre' | 'whats'>('hoje')
   return (
     <main className="cr">
       <style>{`
@@ -49,55 +50,56 @@ export function Criativos() {
         .cr-btn{margin-top:10px;width:100%;min-height:44px;border-radius:999px;border:0;background:#121110;color:#F5F2EE;font-weight:600;font-size:15px}
         .cr-sec{font-family:var(--f-serif,serif);font-weight:400;font-size:24px;margin:26px 0 10px}
         .cr-quad img{aspect-ratio:1/1}.cr-larga img{aspect-ratio:16/9}
+        .cr-det summary{font-family:var(--f-serif,serif);font-weight:400;font-size:22px;cursor:pointer;min-height:44px}
         @media(min-width:700px){.cr-pecas.tres{grid-template-columns:repeat(3,minmax(0,1fr))}}
       `}</style>
       <header><h1>Criativos</h1><a href="/gestao">‹ Agenda</a></header>
       <div className="cr-abas">
-        <button className={aba === 'cal' ? 'on' : ''} onClick={() => setAba('cal')}>Calendário</button>
-        <button className={aba === 'livre' ? 'on' : ''} onClick={() => setAba('livre')}>Arte livre</button>
-        <button className={aba === 'dias' ? 'on' : ''} onClick={() => setAba('dias')}>Pacote 15 dias</button>
+        <button className={aba === 'hoje' ? 'on' : ''} onClick={() => setAba('hoje')}>Hoje</button>
+        <button className={aba === 'banco' ? 'on' : ''} onClick={() => setAba('banco')}>Banco de ideias</button>
+        <button className={aba === 'livre' ? 'on' : ''} onClick={() => setAba('livre')}>Editor</button>
         <button className={aba === 'whats' ? 'on' : ''} onClick={() => setAba('whats')}>WhatsApp</button>
       </div>
 
-      {aba === 'cal' ? <Calendario /> : aba === 'livre' ? <Gerador /> : aba === 'dias' ? (
+      {aba === 'hoje' ? (
         <>
-          <p className="cr-dica">Toque em <b>Baixar</b> para salvar na galeria (no iPhone, toque na imagem e segure). Feed e story do mesmo dia usam a mesma legenda.</p>
-          {DIAS.map((d) => (
-            <section className="cr-dia" key={d.n}>
-              <h2>Dia {d.n} · {d.tipo}</h2>
-              <h3>{d.titulo}</h3>
-              <div className="cr-pecas">
-                <Peca nome={`dia${d.n}-feed`} rotulo="Feed" />
-                <Peca nome={`dia${d.n}-story`} rotulo="Story" alto />
-              </div>
-              <div className="cr-leg">{d.legenda}</div>
-              <Copiar texto={d.legenda} />
-            </section>
-          ))}
+          <p className="cr-dica">O post de hoje já vem pronto. Confere a arte, copia a legenda e marca como postado.</p>
+          <Hoje />
         </>
+      ) : aba === 'banco' ? (
+        <>
+          <p className="cr-dica">Todos os posts organizados por objetivo. Busca, filtra, abre no editor ou só copia a legenda.</p>
+          <Banco />
+        </>
+      ) : aba === 'livre' ? (
+        <Gerador />
       ) : (
         <>
-          <h2 className="cr-sec">Capa</h2>
-          <div className="cr-pecas cr-larga" style={{ gridTemplateColumns: '1fr' }}><Peca nome="capa-whatsapp" rotulo="Capa do perfil comercial" /></div>
-          <h2 className="cr-sec">Foto de perfil</h2>
-          <div className="cr-pecas tres cr-quad">
-            <Peca nome="perfil-logo-escuro" rotulo="Logo escuro" />
-            <Peca nome="perfil-logo-claro" rotulo="Logo claro" />
-            <Peca nome="perfil-foto" rotulo="Sua foto" />
-          </div>
-          <section className="cr-dia" style={{ marginTop: 16 }}>
-            <h2>Recado do perfil</h2>
-            <div className="cr-leg">{RECADO}</div>
-            <Copiar texto={RECADO} rotulo="Copiar recado" />
-          </section>
-          <h2 className="cr-sec">Catálogo</h2>
-          {CATALOGO.map((c) => (
-            <section className="cr-dia" key={c.slug}>
-              <div className="cr-pecas cr-quad" style={{ gridTemplateColumns: '1fr' }}><Peca nome={`catalogo-${c.slug}`} rotulo="Imagem do item" /></div>
-              <div className="cr-leg">{c.texto}</div>
-              <Copiar texto={c.texto} rotulo="Copiar texto do item" />
+          <p className="cr-dica">Capa, perfil e catálogo do WhatsApp Business num lugar só. Toque para abrir.</p>
+          <details className="cr-det">
+            <summary>Capa, foto de perfil e catálogo</summary>
+            <h2 className="cr-sec">Capa</h2>
+            <div className="cr-pecas cr-larga" style={{ gridTemplateColumns: '1fr' }}><Peca nome="capa-whatsapp" rotulo="Capa do perfil comercial" /></div>
+            <h2 className="cr-sec">Foto de perfil</h2>
+            <div className="cr-pecas tres cr-quad">
+              <Peca nome="perfil-logo-escuro" rotulo="Logo escuro" />
+              <Peca nome="perfil-logo-claro" rotulo="Logo claro" />
+              <Peca nome="perfil-foto" rotulo="Sua foto" />
+            </div>
+            <section className="cr-dia" style={{ marginTop: 16 }}>
+              <h2>Recado do perfil</h2>
+              <div className="cr-leg">{RECADO}</div>
+              <Copiar texto={RECADO} rotulo="Copiar recado" />
             </section>
-          ))}
+            <h2 className="cr-sec">Catálogo</h2>
+            {CATALOGO.map((c) => (
+              <section className="cr-dia" key={c.slug}>
+                <div className="cr-pecas cr-quad" style={{ gridTemplateColumns: '1fr' }}><Peca nome={`catalogo-${c.slug}`} rotulo="Imagem do item" /></div>
+                <div className="cr-leg">{c.texto}</div>
+                <Copiar texto={c.texto} rotulo="Copiar texto do item" />
+              </section>
+            ))}
+          </details>
         </>
       )}
     </main>

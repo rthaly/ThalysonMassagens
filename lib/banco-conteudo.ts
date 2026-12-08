@@ -1,6 +1,7 @@
 // Banco de conteúdos do calendário de criativos (área de gestão).
 // Fala do dia do homem de São Paulo, sem cara de venda. Sem termos adultos: vai para o Instagram.
 // Cada item: [título da arte, complemento da arte]. A legenda é montada a partir deles e pode ser editada na tela.
+import { reviews, whatsapp } from './content'
 
 export type Tipo = 'dia' | 'tarde' | 'noite' | 'edu' | 'reflexao'
 
@@ -111,9 +112,9 @@ export const BANCO: Record<Tipo, [string, string][]> = {
     ['Água depois da massagem.', 'Ajuda o corpo a se recuperar e evita a sensação de peso.'],
     ['Ombro dolorido de academia?', 'Massagem terapêutica ajuda na recuperação muscular.'],
     ['Por que a cabeça desliga na massagem?', 'O toque contínuo tira a atenção dos pensamentos e leva pro corpo.'],
-    ['Sensitiva: o que é?', 'Começa com a terapêutica e segue com toques leves e lentos. Uma sessão sensorial.'],
+    ['A experiência sensorial: o que é?', 'Começa com a terapêutica e segue com toques leves e lentos. Uma sessão pra desligar a cabeça.'],
     ['Clássica: o que é?', 'Massagem terapêutica do corpo todo, pressão firme, pra soltar a tensão.'],
-    ['Mix Tântrico: o que é?', 'A experiência mais completa, sempre combinada antes, no seu ritmo.'],
+    ['Massagem Mix: o que é?', 'A experiência mais completa, sempre combinada antes, no seu ritmo.'],
     ['Discrição em primeiro lugar.', 'Atendimento individual, com hora marcada, um cliente por vez.'],
     ['Como reservar?', 'Escolha a sessão no site, sinal de R$ 40 no Pix e pronto.'],
     ['Precisa remarcar?', 'É grátis até 12 horas antes.'],
@@ -130,7 +131,7 @@ export const BANCO: Record<Tipo, [string, string][]> = {
     ['Primeira vez dá receio. Normal.', 'Por isso tudo começa com uma conversa rápida.'],
     ['Pressão forte ou leve?', 'Você escolhe. E pode mudar no meio da sessão.'],
     ['Lombar travada?', 'Muitas vezes o problema começa no quadril e na postura sentada.'],
-    ['Quanto tempo dura?', 'Clássica de 40 a 60 min. Sensitiva e Mix de 60 a 80 min.'],
+    ['Quanto tempo dura?', 'Clássica de 40 a 60 min. A experiência sensorial e a Massagem Mix, de 60 a 80 min.'],
   ],
   reflexao: [
     ['Você resolve tudo. Quem resolve você?', 'Hoje é um bom dia pra se colocar na agenda.'],
@@ -196,3 +197,97 @@ export function montarLegenda(tipo: Tipo, titulo: string, sub: string, g = 0) {
   const fecha = ['', '\n\nSe fizer sentido, o link da bio tem tudo.', '\n\nAtendimento individual na Bela Vista, com discrição.', ''][((g % 4) + 4) % 4]
   return `${abre}${titulo} ${sub}${fecha}\n\n${HASHTAGS[((g % 3) + 3) % 3]}`
 }
+
+// ---- Banco de ideias: um fluxo só ----
+// Todos os posts num lugar só, organizados por objetivo. O pacote de 15 dias
+// foi dobrado aqui dentro (origem 'pacote15') com as legendas reescritas no
+// tom terapêutico. Textos novos evitam os termos adultos e a palavra
+// "Sensitiva": usa-se "experiência sensorial", "sessão" ou "massagem relaxante".
+
+export type Objetivo = 'atrair' | 'educar' | 'vender' | 'prova'
+export type IdeiaTipo = Tipo | 'dor' | 'pergunta' | 'horarios' | 'prova' | 'oferta'
+export type Ideia = { id: string; objetivo: Objetivo; tipo: IdeiaTipo; titulo: string; sub: string; legenda: string; origem: 'pacote15' | 'banco' | 'novo' }
+
+/** Rótulo da arte: dor, pergunta, oferta e horários usam o rótulo educativo; prova usa o de reflexão. */
+export function tipoArte(i: Ideia): Tipo {
+  if (i.tipo === 'dor' || i.tipo === 'pergunta' || i.tipo === 'horarios' || i.tipo === 'oferta') return 'edu'
+  if (i.tipo === 'prova') return 'reflexao'
+  return i.tipo
+}
+
+const WA = `https://wa.me/${whatsapp}`
+const H = HASHTAGS[0]
+
+const DOR: Ideia[] = [
+  { id: 'dor-1', objetivo: 'vender', tipo: 'dor', titulo: 'Ombro travado no fim do dia?', sub: 'A massagem terapêutica solta o que a semana prendeu.', legenda: `Você passa o dia inteiro com o ombro lá em cima e só percebe quando chega em casa. O estresse do dia fica guardado nas costas, e a massagem terapêutica solta o que a semana prendeu.\n\nSe você se reconheceu, chama no WhatsApp e garante o seu horário: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'dor-2', objetivo: 'vender', tipo: 'dor', titulo: 'Lombar travada de tanto sentar?', sub: 'Pressão firme e pistola nos nós mais duros.', legenda: `Trabalho sentado o dia inteiro cobra na lombar. A clássica trabalha o corpo todo com pressão firme e pistola nos pontos mais tensos, pra você sair de lá solto.\n\nChama no WhatsApp e garante o seu horário: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'dor-3', objetivo: 'vender', tipo: 'dor', titulo: 'A cabeça não desliga nem no fim de semana?', sub: 'Toque lento tira o corpo do modo alerta.', legenda: `Quando a cabeça não para, o corpo também não descansa. Toques leves e lentos avisam ao corpo que ele está seguro, a respiração desce e a cabeça para de correr.\n\nSe a sua cabeça precisa de uma pausa, chama no WhatsApp: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'dor-4', objetivo: 'vender', tipo: 'dor', titulo: 'Dormindo mal e acordando cansado?', sub: 'Corpo solto adormece mais rápido e acorda menos travado.', legenda: `Sono que não descansa não é só cansaço, é o corpo pedindo uma pausa. Uma sessão no fim da tarde muda a noite inteira.\n\nChama no WhatsApp e garante o seu horário: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'dor-5', objetivo: 'vender', tipo: 'dor', titulo: 'Dor de cabeça que começa na mandíbula?', sub: 'Muita dor de cabeça começa nos músculos do rosto e da nuca.', legenda: `Mandíbula travada, nuca dura, dor de cabeça no fim do dia. Muita gente dorme com os dentes cerrados sem perceber, e o corpo cobra.\n\nSe essa dor é a sua rotina, chama no WhatsApp: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'dor-6', objetivo: 'vender', tipo: 'dor', titulo: 'Pescoço duro de olhar pro celular o dia todo?', sub: 'Cada centímetro de cabeça pra frente pesa mais na nuca.', legenda: `Celular na mão, cabeça pra frente, pescoço reclamando. O pescoço de celular existe, e a massagem terapêutica solta essa tensão.\n\nChama no WhatsApp e garante o seu horário: ${WA}\n\n${H}`, origem: 'novo' },
+]
+
+const PERGUNTA: Ideia[] = [
+  { id: 'pergunta-1', objetivo: 'educar', tipo: 'pergunta', titulo: 'É tudo discreto?', sub: 'Atendimento individual, um cliente por vez, com hora marcada.', legenda: `Sim. Atendimento individual, com hora marcada e total discrição. O endereço exato só vai pra você depois da reserva, pelo WhatsApp.\n\nFicou alguma dúvida? Chama no WhatsApp: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'pergunta-2', objetivo: 'educar', tipo: 'pergunta', titulo: 'O que eu levo pra sessão?', sub: 'Nada. Só vir de banho tomado.', legenda: `Nada. Você só precisa vir de banho tomado. Pressão, música e o que você prefere, a gente combina antes de começar, sem julgamento.\n\nChama no WhatsApp pra marcar: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'pergunta-3', objetivo: 'educar', tipo: 'pergunta', titulo: 'Como funciona a reserva?', sub: 'Escolhe a sessão no site e segura o horário com R$ 40 no Pix.', legenda: `É simples: você escolhe a sessão no site e faz o sinal de R$ 40 no Pix, que é descontado do total. O restante é só depois da sessão. O endereço chega 1 hora antes, no dia da sessão.\n\nReserva pelo link da bio ou chama no WhatsApp: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'pergunta-4', objetivo: 'educar', tipo: 'pergunta', titulo: 'Precisou remarcar?', sub: 'É grátis até 12 horas antes.', legenda: `Avisando até 12 horas antes, você remarca sem custo nenhum. Imprevisto acontece, e aqui não vira dor de cabeça.\n\nChama no WhatsApp pra remarcar: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'pergunta-5', objetivo: 'educar', tipo: 'pergunta', titulo: 'Onde fica o atendimento?', sub: 'Bela Vista, a 5 minutos do metrô Anhangabaú. Também atendo no seu endereço.', legenda: `O atendimento é na Bela Vista, a 5 minutos do metrô Anhangabaú, numa suíte simples e reservada. Também atendo no seu endereço em São Paulo, com hora marcada.\n\nChama no WhatsApp pra marcar: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'pergunta-6', objetivo: 'educar', tipo: 'pergunta', titulo: 'Primeira vez dá receio. Normal.', sub: 'Tudo começa com uma conversa rápida, no seu ritmo.', legenda: `Primeira vez dá receio, e isso é normal. Por isso tudo começa com uma conversa rápida: pressão, música e o que você prefere. Você não precisa saber nada antes, só vir.\n\nChama no WhatsApp e tira suas dúvidas: ${WA}\n\n${H}`, origem: 'novo' },
+]
+
+const OFERTA: Ideia[] = [
+  { id: 'oferta-1', objetivo: 'vender', tipo: 'oferta', titulo: 'R$ 25 off pelo link do site.', sub: 'Cupom RELAX25 em qualquer sessão, até 30 de dezembro.', legenda: `Cupom RELAX25: R$ 25 off em qualquer massagem reservando pelo site. Clássica R$ 155, experiência sensorial R$ 225, Massagem Mix R$ 365.\n\nVale até 30 de dezembro. Reserva pelo link da bio.\n\n${H}`, origem: 'novo' },
+  { id: 'oferta-2', objetivo: 'vender', tipo: 'oferta', titulo: 'Leve 5, pague 4.', sub: 'Cinco sessões pra usar em até 60 dias. A quinta é por conta da casa.', legenda: `Pacote de 5 sessões: você paga 4 e usa em até 60 dias. Marca a primeira data no site e combina as próximas direto comigo no WhatsApp.\n\nPacote não acumula com cupom. Chama pra fechar o seu: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'oferta-3', objetivo: 'vender', tipo: 'oferta', titulo: 'Duas vezes no mês, com 10% off.', sub: 'Duas sessões pra usar em até 30 dias.', legenda: `Plano 2x no mês: duas sessões pra usar em até 30 dias, com 10% de desconto nas duas. Pra quem quer uma pausa de verdade na rotina, toda quinzena.\n\nPlano não acumula com cupom. Chama no WhatsApp pra fechar: ${WA}\n\n${H}`, origem: 'novo' },
+  { id: 'oferta-4', objetivo: 'vender', tipo: 'oferta', titulo: 'Vale-presente pra quem você gosta.', sub: 'Uma sessão de presente, sem precisar escolher a data agora.', legenda: `Conhece alguém que está precisando de uma pausa? O vale-presente é uma sessão pra essa pessoa usar quando quiser, com hora marcada.\n\nChama no WhatsApp pra combinar: ${WA}\n\n${H}`, origem: 'novo' },
+]
+
+// Prova: as 11 avaliações reais de lib/content.ts. O rótulo de sessão não
+// aparece no post, só o texto, o nome e quando foi — nada inventado.
+const PROVA: Ideia[] = reviews
+  .map((r, k) => {
+    const primeira = r.text.split('. ')[0]
+    const frase = primeira.endsWith('.') ? primeira : `${primeira}.`
+    return {
+      id: `prova-${k + 1}`,
+      objetivo: 'prova' as const,
+      tipo: 'prova' as const,
+      titulo: `“${frase}”`,
+      sub: `${r.name} · ${r.stars} ${r.stars === 1 ? 'estrela' : 'estrelas'}`,
+      legenda: `“${r.text}”\n\n${r.name} · ${r.when}\n\nQuem veio, conta. Quer sentir isso também? Chama no WhatsApp: ${WA}\n\n${H}`,
+      origem: 'novo' as const,
+    }
+  })
+
+// Pacote de 15 dias dobrado para dentro do banco. Legendas 06, 10 e 14
+// reescritas no tom terapêutico (antes citavam "Sensitiva" e "Mix Tântrico");
+// as demais são as originais de lib/criativos.ts. As imagens diaN-feed/story
+// continuam em public/criativos para uso manual.
+const PACOTE15: Ideia[] = [
+  { id: 'pacote-01', objetivo: 'atrair', tipo: 'dia', titulo: 'A cidade acelera. Você não precisa.', sub: 'Antes do trânsito e da primeira reunião, três respirações lentas.', legenda: `Bom dia, São Paulo. A cidade acelera, mas você não precisa. Antes do trânsito e da primeira reunião, três respirações lentas. Seu ombro agradece.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-02', objetivo: 'educar', tipo: 'edu', titulo: 'O estresse do dia fica guardado nas costas.', sub: 'A massagem terapêutica solta o que a semana prendeu.', legenda: `Ombro alto, nuca dura, mandíbula travada. O estresse do dia fica guardado nas costas, e a massagem terapêutica solta o que a semana prendeu. Reserve pelo link da bio com R$ 25 off.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-03', objetivo: 'atrair', tipo: 'reflexao', titulo: 'Homem também precisa de cuidado.', sub: 'Quando foi a última vez que você parou uma hora por você?', legenda: `Bom dia. Homem também precisa de cuidado. Não é luxo, é manutenção. Quando foi a última vez que você parou uma hora por você?\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-04', objetivo: 'vender', tipo: 'dor', titulo: 'Seu corpo está pedindo uma pausa.', sub: 'Ombro duro, sono que não descansa e cabeça que não desliga.', legenda: `3 sinais de que seu corpo pede uma pausa: ombro duro no fim do expediente, sono que não descansa e cabeça que não desliga nem no fim de semana. Se identificou? Me chama no WhatsApp.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-05', objetivo: 'atrair', tipo: 'dia', titulo: 'Depois da Marginal, você merece silêncio.', sub: 'Uma hora só sua, longe do celular, a 5 minutos do metrô Anhangabaú.', legenda: `Bom dia. Depois da Marginal, você merece silêncio. Uma hora só sua, longe do celular, a 5 minutos do metrô Anhangabaú.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-06', objetivo: 'vender', tipo: 'edu', titulo: 'Três jeitos de desligar.', sub: 'Clássica, experiência sensorial e Massagem Mix. Detalhes no site.', legenda: `Três jeitos de desligar: a clássica pra soltar o corpo, a experiência sensorial de toque lento e a Massagem Mix, a experiência mais completa. Detalhes no site, link na bio.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-07', objetivo: 'atrair', tipo: 'dia', titulo: 'Sem pressa. No seu ritmo.', sub: 'Atendimento individual, com hora marcada e total discrição.', legenda: `Bom dia. Sem pressa, no seu ritmo. Atendimento individual, com hora marcada e total discrição.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-08', objetivo: 'educar', tipo: 'pergunta', titulo: 'Tudo combinado antes de começar.', sub: 'Pressão, música e o que você prefere. Sem julgamento, no seu ritmo.', legenda: `Primeira vez? Antes de começar a gente combina pressão, música e o que você prefere. Sem julgamento, no seu ritmo. Você só precisa vir de banho tomado.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-09', objetivo: 'atrair', tipo: 'reflexao', titulo: 'Você resolve tudo. Quem resolve você?', sub: 'Hoje é um bom dia pra se colocar na agenda.', legenda: `Bom dia. Você resolve tudo: trabalho, casa, problema dos outros. Quem resolve você? Hoje é um bom dia pra se colocar na agenda.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-10', objetivo: 'educar', tipo: 'edu', titulo: 'Toque lento tira o corpo do modo alerta.', sub: 'A respiração desce e a cabeça para de correr.', legenda: `Toques leves e lentos avisam ao corpo que ele está seguro. A respiração desce e a cabeça para de correr. É por isso que a experiência sensorial desliga de verdade.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-11', objetivo: 'atrair', tipo: 'dia', titulo: 'Ansiedade também mora no corpo.', sub: 'Solta o corpo que a cabeça acompanha.', legenda: `Bom dia. Ansiedade também mora no corpo. Solta o corpo que a cabeça acompanha.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-12', objetivo: 'educar', tipo: 'pergunta', titulo: 'Simples. Discreto. Rápido.', sub: 'Sinal de R$ 40 no Pix. Remarque grátis até 12h antes.', legenda: `Reservar é simples e discreto: escolha a sessão no site, faça o sinal de R$ 40 no Pix e pronto. Precisou mudar? Remarque grátis até 12h antes.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-13', objetivo: 'atrair', tipo: 'dia', titulo: 'Uma hora sua muda a semana inteira.', sub: 'Bela Vista, a 5 minutos do metrô Anhangabaú.', legenda: `Bom dia. Uma hora sua muda a semana inteira. Bela Vista, a 5 minutos do metrô Anhangabaú.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-14', objetivo: 'vender', tipo: 'oferta', titulo: 'R$ 25 off pelo link do site.', sub: 'Clássica R$ 155, experiência sensorial R$ 225, Massagem Mix R$ 365.', legenda: `Cupom RELAX25: R$ 25 off em qualquer massagem pelo link do site. Clássica R$ 155, experiência sensorial R$ 225, Massagem Mix R$ 365.\n\n${H}`, origem: 'pacote15' },
+  { id: 'pacote-15', objetivo: 'atrair', tipo: 'dia', titulo: 'Sábado é pra soltar o corpo.', sub: 'Agenda aberta, te espero.', legenda: `Bom fim de semana. Sábado é pra soltar o corpo. Agenda aberta, te espero.\n\n${H}`, origem: 'pacote15' },
+]
+
+// Saudações do ciclo como complemento: uma amostra do BANCO, não a base.
+const SAUDACAO: Ideia[] = ([
+  ['dia', 0], ['dia', 2], ['tarde', 0], ['tarde', 4], ['noite', 0], ['noite', 3],
+] as [Tipo, number][]).map(([t, k], i) => {
+  const [titulo, sub] = BANCO[t][k]
+  return { id: `saudacao-${i + 1}`, objetivo: 'atrair', tipo: t, titulo, sub, legenda: montarLegenda(t, titulo, sub, i), origem: 'banco' }
+})
+
+export const BANCO_IDEIAS: Ideia[] = [...DOR, ...PERGUNTA, ...OFERTA, ...PROVA, ...PACOTE15, ...SAUDACAO]

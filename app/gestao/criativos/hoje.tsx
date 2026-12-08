@@ -7,8 +7,11 @@ import { Gerador, fotoDoDia, lerEdicao } from './gerador'
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 const fmt = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
 
-/** Calendário de 30 dias que se renova sozinho: quando um ciclo acaba, começa o próximo com conteúdo novo. */
-export function Calendario() {
+/** O post de hoje, pronto em 2 toques: arte + legenda, com botão de marcar
+ * como postado. O motor é o mesmo ciclo de 30 dias que se renova sozinho:
+ * quando um ciclo acaba, começa o próximo com conteúdo novo. Abaixo de hoje,
+ * os próximos 7 dias do ciclo. */
+export function Hoje() {
   const hoje = spNow().date
   const [inicio, setInicio] = useState<string | null>(null)
   const [ciclo, setCiclo] = useState(0)
@@ -25,11 +28,13 @@ export function Calendario() {
     setAberto(hoje)
   }, [hoje])
 
-  const dias = useMemo(() => {
+  const dias30 = useMemo(() => {
     if (!inicio) return []
     const a = addDays(inicio, ciclo * 30)
     return Array.from({ length: 30 }, (_, i) => addDays(a, i))
   }, [inicio, ciclo])
+
+  const proximos = useMemo(() => Array.from({ length: 8 }, (_, i) => addDays(hoje, i)), [hoje])
 
   function marcar(d: string) {
     const n = { ...postados, [d]: !postados[d] }
@@ -37,14 +42,12 @@ export function Calendario() {
   }
 
   if (!inicio) return null
-  const feitos = dias.filter((d) => postados[d]).length
+  const feitos = dias30.filter((d) => postados[d]).length
 
   return (
     <section>
       <style>{`
         .cal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 4px}
-        .cal-top button{min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid #121110;background:transparent;font-weight:600;padding:0 14px;color:#121110}
-        .cal-top button:disabled{opacity:.3}
         .cal-tit{text-align:center}.cal-tit b{display:block;font-family:var(--f-serif,serif);font-weight:400;font-size:22px}.cal-tit span{font-size:13px;color:#6b655e}
         .cal-bar{height:4px;border-radius:4px;background:#e4dfd8;margin:10px 0 14px;overflow:hidden}.cal-bar i{display:block;height:100%;background:#121110}
         .cal-dia{background:#fff;border-radius:16px;margin-bottom:10px;overflow:hidden}
@@ -58,12 +61,10 @@ export function Calendario() {
         .cal-ed{padding:0 10px 10px}.cal-ed .gr{margin:0;padding:6px}
       `}</style>
       <div className="cal-top">
-        <button onClick={() => { setCiclo((c) => c - 1); setAberto(null) }} disabled={ciclo === 0} aria-label="Ciclo anterior">‹</button>
-        <div className="cal-tit"><b>Ciclo {ciclo + 1}</b><span>{fmt(dias[0])} a {fmt(dias[29])} · {feitos} de 30 postados</span></div>
-        <button onClick={() => { setCiclo((c) => c + 1); setAberto(null) }} aria-label="Próximos 30 dias">›</button>
+        <div className="cal-tit"><b>Hoje · {fmt(hoje)}</b><span>Ciclo {ciclo + 1} · {feitos} de 30 postados</span></div>
       </div>
       <div className="cal-bar"><i style={{ width: `${(feitos / 30) * 100}%` }} /></div>
-      {dias.map((d) => {
+      {proximos.map((d) => {
         const p = postDoDia(d)
         const ed = typeof window !== 'undefined' ? lerEdicao(d) : {}
         const foto = ed.foto ?? fotoDoDia(indiceDoDia(d))
