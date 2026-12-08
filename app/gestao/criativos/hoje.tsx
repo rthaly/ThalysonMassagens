@@ -1,22 +1,24 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { addDays, spNow } from '@/lib/slots'
-import { ROTULO, indiceDoDia, postDoDia } from '@/lib/banco-conteudo'
-import { Gerador, fotoDoDia, lerEdicao } from './gerador'
+import { indiceDoDia } from '@/lib/banco-conteudo'
+import { packDoDia } from '@/lib/pack-30-dias'
 
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 const fmt = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
 
-/** O post de hoje, pronto em 2 toques: arte + legenda, com botão de marcar
- * como postado. O motor é o mesmo ciclo de 30 dias que se renova sozinho:
- * quando um ciclo acaba, começa o próximo com conteúdo novo. Abaixo de hoje,
- * os próximos 7 dias do ciclo. */
+/** O post de hoje, pronto em 2 toques: arte do pack de 30 dias + legenda,
+ * com botão de copiar e de marcar como postado. O motor é o mesmo ciclo
+ * de 30 dias que se renova sozinho: a data de início continua em
+ * `criativos:inicio` e o dia 1 do pack é o dia 1 do ciclo. Abaixo de hoje,
+ * os próximos 7 dias do pack. */
 export function Hoje() {
   const hoje = spNow().date
   const [inicio, setInicio] = useState<string | null>(null)
   const [ciclo, setCiclo] = useState(0)
   const [aberto, setAberto] = useState<string | null>(null)
   const [postados, setPostados] = useState<Record<string, boolean>>({})
+  const [copiado, setCopiado] = useState<string | null>(null)
 
   useEffect(() => {
     let ini = localStorage.getItem('criativos:inicio')
@@ -41,6 +43,11 @@ export function Hoje() {
     setPostados(n); localStorage.setItem('criativos:postados', JSON.stringify(n))
   }
 
+  async function copiar(d: string, texto: string) {
+    await navigator.clipboard.writeText(texto)
+    setCopiado(d); setTimeout(() => setCopiado(null), 1800)
+  }
+
   if (!inicio) return null
   const feitos = dias30.filter((d) => postados[d]).length
 
@@ -58,32 +65,45 @@ export function Hoje() {
         .cal-hoje{outline:2px solid #121110}
         .cal-ok{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:999px;border:1.5px solid #c9c2b8;background:transparent;font-size:18px;color:#121110}
         .cal-ok.on{background:#121110;border-color:#121110;color:#F5F2EE}
-        .cal-ed{padding:0 10px 10px}.cal-ed .gr{margin:0;padding:6px}
+        .cal-ed{padding:0 10px 10px}.cal-ed img.cal-arte{width:100%;border-radius:12px;display:block}
+        .cal-ver small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b655e;font-weight:600;margin:14px 0 8px}
+        .cal-baixar{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:#121110;color:#F5F2EE;font-weight:600;font-size:15px;text-decoration:none;margin-top:10px}
       `}</style>
       <div className="cal-top">
         <div className="cal-tit"><b>Hoje · {fmt(hoje)}</b><span>Ciclo {ciclo + 1} · {feitos} de 30 postados</span></div>
       </div>
       <div className="cal-bar"><i style={{ width: `${(feitos / 30) * 100}%` }} /></div>
       {proximos.map((d) => {
-        const p = postDoDia(d)
-        const ed = typeof window !== 'undefined' ? lerEdicao(d) : {}
-        const foto = ed.foto ?? fotoDoDia(indiceDoDia(d))
+        const pack = packDoDia(d, inicio)
         const dow = SEMANA[new Date(`${d}T12:00:00-03:00`).getDay()]
         return (
           <div key={d} className={`cal-dia ${d === hoje ? 'cal-hoje' : ''}`}>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <button className="cal-lin" onClick={() => setAberto(aberto === d ? null : d)} aria-expanded={aberto === d}>
-                {foto ? <img src={foto} alt="" loading="lazy" /> : <img alt="" />}
-                <span className="cal-txt"><small>{dow} {fmt(d)}{d === hoje ? ' · hoje' : ''} · {ROTULO[p.tipo]}</small><span>{ed.titulo ?? p.titulo}</span></span>
+                <img src={pack.imagem} alt="" loading="lazy" />
+                <span className="cal-txt"><small>{dow} {fmt(d)}{d === hoje ? ' · hoje' : ''} · dia {pack.dia} · {pack.pilar}</small><span>{pack.gancho}</span></span>
               </button>
               <button className={`cal-ok ${postados[d] ? 'on' : ''}`} onClick={() => marcar(d)} aria-label={postados[d] ? 'Marcado como postado' : 'Marcar como postado'}>✓</button>
             </div>
-            {aberto === d && <div className="cal-ed"><Gerador key={d} post={p} foto={foto} /></div>}
+            {aberto === d && (
+              <div className="cal-ed">
+                <div className="cal-ver"><small>Feed · 1080×1350</small>
+                  <a href={pack.imagem} target="_blank" rel="noreferrer"><img className="cal-arte" src={pack.imagem} alt={pack.gancho} /></a>
+                  <a className="cal-baixar" href={pack.imagem} download={`pack-dia${pack.dia}-feed.jpg`}>Baixar arte feed</a>
+                </div>
+                <div className="cal-ver"><small>Story · 1080×1920</small>
+                  <a href={pack.story} target="_blank" rel="noreferrer"><img className="cal-arte" src={pack.story} alt={pack.gancho} /></a>
+                  <a className="cal-baixar" href={pack.story} download={`pack-dia${pack.dia}-story.jpg`}>Baixar arte story</a>
+                </div>
+                <div className="cr-leg">{pack.legenda}</div>
+                <button className="cr-btn" onClick={() => copiar(d, pack.legenda)}>{copiado === d ? 'Copiado ✓' : 'Copiar legenda'}</button>
+              </div>
+            )}
           </div>
         )
       })}
       <p style={{ fontSize: 13, color: '#6b655e', lineHeight: 1.5, margin: '14px 4px' }}>
-        Quando os 30 dias acabam, o próximo ciclo abre sozinho com frases novas. As frases só voltam depois de passar pelo banco inteiro, e aí voltam com outro complemento e outra foto.
+        Pack de 30 dias. Quando o ciclo acaba, recomeça do dia 1 com as mesmas artes e legendas.
       </p>
     </section>
   )
