@@ -66,6 +66,8 @@ export function Hoje() {
         .cal-ok{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:999px;border:1.5px solid #c9c2b8;background:transparent;font-size:18px;color:#121110}
         .cal-ok.on{background:#121110;border-color:#121110;color:#F5F2EE}
         .cal-ed{padding:0 10px 10px}.cal-ed img.cal-arte{width:100%;border-radius:12px;display:block}
+        .cal-ver small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b655e;font-weight:600;margin:14px 0 8px}
+        .cal-baixar{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:#121110;color:#F5F2EE;font-weight:600;font-size:15px;text-decoration:none;margin-top:10px}
       `}</style>
       <div className="cal-top">
         <div className="cal-tit"><b>Hoje · {fmt(hoje)}</b><span>Ciclo {ciclo + 1} · {feitos} de 30 postados</span></div>
@@ -85,7 +87,14 @@ export function Hoje() {
             </div>
             {aberto === d && (
               <div className="cal-ed">
-                <a href={pack.imagem} target="_blank" rel="noreferrer"><img className="cal-arte" src={pack.imagem} alt={pack.gancho} /></a>
+                <div className="cal-ver"><small>Feed · 1080×1350</small>
+                  <a href={pack.imagem} target="_blank" rel="noreferrer"><img className="cal-arte" src={pack.imagem} alt={pack.gancho} /></a>
+                  <a className="cal-baixar" href={pack.imagem} download={`pack-dia${pack.dia}-feed.jpg`}>Baixar arte feed</a>
+                </div>
+                <div className="cal-ver"><small>Story · 1080×1920</small>
+                  <a href={pack.story} target="_blank" rel="noreferrer"><img className="cal-arte" src={pack.story} alt={pack.gancho} /></a>
+                  <a className="cal-baixar" href={pack.story} download={`pack-dia${pack.dia}-story.jpg`}>Baixar arte story</a>
+                </div>
                 <div className="cr-leg">{pack.legenda}</div>
                 <button className="cr-btn" onClick={() => copiar(d, pack.legenda)}>{copiado === d ? 'Copiado ✓' : 'Copiar legenda'}</button>
               </div>
