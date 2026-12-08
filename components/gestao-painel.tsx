@@ -10,6 +10,8 @@ import { LembretesPainel } from './lembretes-painel'
 import { PERDA_LABEL, PERDA_OPCOES, obsPerda, preservarTagsInteligentes, stripInteligenteTags, withPerda, type PerdaMotivo } from '../lib/gestao-inteligente'
 
 type Status = 'marcado' | 'realizado' | 'faltou' | 'cancelado'
+
+export type GestaoAba = 'resumo' | 'atendimentos' | 'clientes' | 'links' | 'lembretes' | 'fila'
 type Atend = {
   id: string
   data_hora: string
@@ -123,8 +125,7 @@ async function copiar(texto: string) {
   }
 }
 
-export function GestaoPainel({ calendarConnected = false }: { calendarConnected?: boolean }) {
-  const [aba, setAba] = useState<'resumo' | 'atendimentos' | 'clientes' | 'links' | 'lembretes' | 'fila'>('resumo')
+export function GestaoPainel({ calendarConnected = false, aba }: { calendarConnected?: boolean; aba: GestaoAba }) {
   const [lista, setLista] = useState<Atend[] | null>(null)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
@@ -145,6 +146,11 @@ export function GestaoPainel({ calendarConnected = false }: { calendarConnected?
   useEffect(() => {
     void carregar()
   }, [carregar])
+
+  // A seção agora vem da barra inferior fixa; limpa o aviso ao trocar de seção.
+  useEffect(() => {
+    setAviso('')
+  }, [aba])
 
   async function mudarStatus(a: Atend, status: Status) {
     setBusy(true)
@@ -232,33 +238,8 @@ export function GestaoPainel({ calendarConnected = false }: { calendarConnected?
     setAviso(gcalId && calendarConnected ? 'Atendimento apagado e horário liberado no Google Calendar.' : 'Atendimento apagado.')
   }
 
-  const abas: [typeof aba, string][] = [
-    ['resumo', 'Resumo'],
-    ['atendimentos', 'Atendimentos'],
-    ['lembretes', 'Lembretes'],
-    ['fila', 'Fila e follow-up'],
-    ['clientes', 'Clientes'],
-    ['links', 'Links e cupons'],
-  ]
-
   return (
     <>
-      <nav className="admin-tabs" aria-label="Seções da gestão">
-        {abas.map(([k, t]) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={aba === k}
-            className={aba === k ? 'on' : ''}
-            onClick={() => {
-              setAba(k)
-              setAviso('')
-            }}
-          >
-            {t}
-          </button>
-        ))}
-      </nav>
       {erro && (
         <p className="admin-message" role="alert">
           {erro}
@@ -1373,3 +1354,4 @@ function Links({ setAviso }: { setAviso: (s: string) => void }) {
     </section>
   )
 }
+
