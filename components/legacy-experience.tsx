@@ -478,13 +478,13 @@ const PACKAGES: { id: string; price: number; min: number; max: number; combo: nu
     en: {
       title: 'Classic Massage',
       subtitle: 'Therapeutic full-body massage. No intimate touch.',
-      desc: 'No finish. You can be undressed.',
+      desc: 'You stay comfortable, always covered except the area being massaged.',
       flow: ['You tell me where you feel tight', 'Whole body with firm pressure: feet, legs, glutes, back, neck, arms and hands', 'Massage gun on the toughest knots'],
     },
     es: {
       title: 'Masaje Clásico',
       subtitle: 'Masaje terapéutico de todo el cuerpo. Sin toques íntimos.',
-      desc: 'Sin final. Puedes quedarte sin ropa.',
+      desc: 'Te quedas cómodo, siempre cubierto salvo la zona que se está masajeando.',
       flow: ['Me dices dónde estás más tenso', 'Todo el cuerpo con presión firme: pies, piernas, glúteos, espalda, cuello, brazos y manos', 'Pistola masajeadora en los nudos más duros'],
     },
   } },
@@ -492,30 +492,30 @@ const PACKAGES: { id: string; price: number; min: number; max: number; combo: nu
     pt: PT('sensitiva'),
     en: {
       title: 'Sensitive',
-      subtitle: 'Both of us nude. Therapeutic massage, light touch, beard and lingam at the end. You just receive.',
-      desc: 'Both of us undressed. You lie down and receive, nothing else to do.',
-      flow: ['Therapeutic massage on the whole body', 'Feather-light touch and my beard across your body', 'Lingam at the end: slow massage of the penis with gel. You can come, but it is not required'],
+      subtitle: 'Therapeutic massage with light touch all over the body, to switch off your mind. You just receive.',
+      desc: 'You lie down and receive, nothing else to do.',
+      flow: ['Therapeutic massage on the whole body', 'Feather-light touch and my beard across your body', 'Deep relaxation to close the session, always at your pace and within your limits'],
     },
     es: {
       title: 'Sensitiva',
-      subtitle: 'Los dos desnudos. Masaje terapéutico, toques suaves, barba y lingam al final. Tú solo recibes.',
-      desc: 'Los dos sin ropa. Te acuestas y recibes, sin hacer nada.',
-      flow: ['Masaje terapéutico en todo el cuerpo', 'Toques suaves como plumas y mi barba por tu cuerpo', 'Lingam al final: masaje lento en el pene con gel. Puedes acabar, pero no es obligatorio'],
+      subtitle: 'Masaje terapéutico con toques suaves por todo el cuerpo, para apagar la cabeza. Tú solo recibes.',
+      desc: 'Te acuestas y recibes, sin hacer nada.',
+      flow: ['Masaje terapéutico en todo el cuerpo', 'Toques suaves como plumas y mi barba por tu cuerpo', 'Relajación profunda para cerrar la sesión, siempre a tu ritmo y dentro de tus límites'],
     },
   } },
   { id: 'completa', price: 390, min: 60, max: 80, combo: 60, theme: 'midnight', L: {
     pt: PT('completa'),
     en: {
-      title: 'Tantric Mix',
-      subtitle: 'Everything in the Sensitive plus body to body: I slide my body over yours and you can touch and massage me too. Lingam at the end.',
-      desc: 'Both of us undressed. We agree on the exchange before we start.',
-      flow: ['Therapeutic massage on the whole body to release pain and anxiety', 'Light touch all over that gives goosebumps, and my beard on a few spots', 'Body to body: I slide my body over yours, back and front', 'Interaction: if you want, you massage me and touch parts of my body', 'Lingam at the end: touch and massage of the penis. You can come, but it is not required'],
+      title: 'Mix Massage',
+      subtitle: 'Everything in the Sensitive plus more contact and shared sensations, in a sensory experience.',
+      desc: 'We agree on the pace and limits before we start.',
+      flow: ['Therapeutic massage on the whole body to release pain and anxiety', 'Light touch all over that gives goosebumps, and my beard on a few spots', 'More contact and shared sensations, at the pace agreed beforehand', 'Interaction: if you want, you take part in the exchange too', 'Deep relaxation to close the session, always at your pace and within your limits'],
     },
     es: {
-      title: 'Mix Tántrico',
-      subtitle: 'Todo lo de la Sensitiva y además cuerpo a cuerpo: deslizo mi cuerpo sobre el tuyo y tú también puedes tocarme y masajearme. Lingam al final.',
-      desc: 'Los dos sin ropa. El intercambio lo acordamos antes.',
-      flow: ['Masaje terapéutico en todo el cuerpo para soltar dolores y ansiedad', 'Toques suaves por todo el cuerpo que erizan la piel, y mi barba en algunos puntos', 'Cuerpo a cuerpo: deslizo mi cuerpo sobre el tuyo, de espaldas y de frente', 'Interacción: si quieres, me masajeas y tocas partes de mi cuerpo', 'Lingam al final: toques y masaje en el pene. Puedes acabar, pero no es obligatorio'],
+      title: 'Masaje Mix',
+      subtitle: 'Todo lo de la Sensitiva y además más contacto y sensaciones compartidas, en una experiencia sensorial.',
+      desc: 'El ritmo y los límites los acordamos antes.',
+      flow: ['Masaje terapéutico en todo el cuerpo para soltar dolores y ansiedad', 'Toques suaves por todo el cuerpo que erizan la piel, y mi barba en algunos puntos', 'Más contacto y sensaciones compartidas, con el ritmo acordado antes', 'Interacción: si quieres, también participas en el intercambio', 'Relajación profunda para cerrar la sesión, siempre a tu ritmo y dentro de tus límites'],
     },
   } },
   { id: 'aparo_solo', price: 130, min: 40, max: 60, combo: 0, theme: 'slate', L: {
@@ -538,7 +538,7 @@ const PACKAGES: { id: string; price: number; min: number; max: number; combo: nu
 type ReviewItem = { initials: string; name: string; tag: string; when: string; stars: number; text: string };
 
 
-// Avaliações da Home: as mesmas de lib/content.ts (texto moderado). As completas ficam em /avaliacoes (noindex).
+// Avaliações da home e de /avaliacoes: as mesmas de lib/content.ts (texto moderado).
 const REV_EN: Record<string, [string, string]> = {
   'M. B.': ['I had a massage with you and really enjoyed it. We will book again soon!', '1 week ago'],
   'Gui': ['I relaxed way too much. It was great and I liked meeting you. Got home very relaxed.', '2 weeks ago'],
@@ -576,194 +576,7 @@ const HOME_REVIEWS: Record<Lang, ReviewItem[]> = {
   es: REVIEWS_PT.map((r) => ({ initials: r.initials, name: r.name, tag: pkgTitle(r.session, 'es'), when: REV_ES[r.name]?.[1] || r.when, stars: r.stars, text: REV_ES[r.name]?.[0] || r.text })),
 };
 
-export const REVIEWS: Record<Lang, ReviewItem[]> = {
-  pt: [
-    {
-      initials: 'RM', name: 'Rafael M.', tag: 'Sensitiva', when: 'há 3 dias', stars: 5,
-      text: 'Cara, fazia tempo que eu não desligava assim. Começou tirando a tensão das costas e quando foi pra parte sensitiva fiquei muito excitado, gozei bastante e saí leve demais.',
-    },
-    {
-      initials: 'LT', name: 'Lucas T.', tag: 'Massagem Clássica', when: 'há 1 semana', stars: 5,
-      text: 'Peguei só a clássica porque tava com a lombar travada de treino. Relaxouuuu muito! A pistola no final pegou bem forte no nó do ombro, deu até uma ardida na hora mas depois soltou tudo.',
-    },
-    {
-      initials: 'BS', name: 'Bruno S.', tag: 'Mix Tântrico', when: 'há 2 semanas', stars: 5,
-      text: 'O corpo peludo dele deslizando com gel dá um tesão absurdo, ainda mais podendo tocar de volta. Não consegui segurar muito não, gozei muito mesmo. Volto mês que vem.',
-    },
-    {
-      initials: 'DG', name: 'Diego G.', tag: 'Sensações com a Barba', when: 'há 2 semanas', stars: 4,
-      text: 'Achei o incenso um pouco forte logo que entrei, pedi pra apagar e ele tirou na hora sem problema. Depois a barba passando no pescoço e nas costas me arrepiou inteiro, muito bom.',
-    },
-    {
-      initials: 'FA', name: 'Felipe A.', tag: 'Sensitiva', when: 'há 3 semanas', stars: 5,
-      text: 'Fui meio travado por ser a primeira vez, mas o Thalyson deixa tudo muito natural. Fui já de banho tomado como combinado, clima reservado e sem pressa nenhuma.',
-    },
-    {
-      initials: 'MC', name: 'Matheus C.', tag: 'Massagem Clássica', when: 'há 1 mês', stars: 5,
-      text: 'Trabalho o dia inteiro sentado e estava com o pescoço duro. A mão dele é firme na medida certa e com o creme hidratante não fica aquela meleca depois.',
-    },
-    {
-      initials: 'GV', name: 'Gabriel V.', tag: 'Mix Tântrico', when: 'há 1 mês', stars: 5,
-      text: 'Sou fã de cara peludo e o Thalyson tem presença demais. Pele quente, contato direto sem frescura e mão muito boa no lingam. Saí com as pernas bambas.',
-    },
-    {
-      initials: 'HN', name: 'Henrique N.', tag: 'Sensitiva', when: 'há 1 mês', stars: 4,
-      text: 'Por ser perto do Anhangabaú dá pra ouvir um pouco de barulho de rua lá fora, mas a música ambiente abafa bem e a massagem faz você esquecer do mundo. Gozei demais.',
-    },
-    {
-      initials: 'PR', name: 'Pedro R.', tag: 'Clássica + Aparo', when: 'há 1 mês', stars: 5,
-      text: 'Fiz o combo de aparo e massagem clássica. Aparo bem feito na máquina sem irritar e a massagem relaxou muito as costas. Preço justo pelo tempo.',
-    },
-    {
-      initials: 'AL', name: 'André L.', tag: 'Sensações com a Barba', when: 'há 2 meses', stars: 5,
-      text: 'Nunca tinha feito sessão naturista. O jeito tranquilo dele quebra o gelo rápido e o contraste da barba com a mão deixou tudo bem intenso.',
-    },
-    {
-      initials: 'CS', name: 'Caio S.', tag: 'Massagem Clássica', when: 'há 2 meses', stars: 4,
-      text: 'A pistola massageadora é meio agressiva pra quem tem cócegas ou sensibilidade, pedi pra pegar mais leve na panturrilha e ele ajustou na hora. Relaxou bastante.',
-    },
-    {
-      initials: 'RO', name: 'Rodrigo O.', tag: 'Sensitiva', when: 'há 2 meses', stars: 5,
-      text: 'Já fechei o plano de 2x no mês porque virou meu escape da rotina de SP. Atendimento direto, sem papo furado e sempre saio renovado.',
-    },
-    {
-      initials: 'VK', name: 'Vinícius K.', tag: 'Mix Tântrico', when: 'há 2 meses', stars: 5,
-      text: 'Espaço simples, limpo e bem reservado, você não cruza com ninguém. O contato corpo a corpo é surreal de bom, me excitou do começo ao fim.',
-    },
-    {
-      initials: 'JM', name: 'João M.', tag: 'Massagem Clássica', when: 'há 3 meses', stars: 5,
-      text: 'Cheguei moído de viagem, peguei 40 min de clássica e parecia que tinha dormido 8 horas. Recomendo demais pra quem precisa soltar o corpo.',
-    },
-    {
-      initials: 'TS', name: 'Tiago S.', tag: 'Sensitiva', when: 'há 3 meses', stars: 5,
-      text: 'Sem luxo de clínica cara, mas com uma entrega que dá de 10 a 0 em muito lugar por aí. Mão firme nas costas e toque muito bom na finalização.',
-    },
-  ],
-  en: [
-    {
-      initials: 'RM', name: 'Rafael M.', tag: 'Sensitive + Lingam', when: '3 days ago', stars: 5,
-      text: 'Honestly hadn’t switched off like that in ages. Started by releasing back tension and once the sensitive part kicked in I got super turned on, came hard and walked out light.',
-    },
-    {
-      initials: 'LT', name: 'Lucas T.', tag: 'Classic Massage', when: '1 week ago', stars: 5,
-      text: 'Booked just the classic because my lower back was locked from lifting. Relaxed me so much! The massage gun at the end hit a deep shoulder knot pretty hard at first, then released everything.',
-    },
-    {
-      initials: 'BS', name: 'Bruno S.', tag: 'Body to Body + Lingam', when: '2 weeks ago', stars: 5,
-      text: 'His hairy body gliding with gel is crazy hot, especially being able to touch back. Couldn’t hold back for long, came a lot. Coming back next month.',
-    },
-    {
-      initials: 'DG', name: 'Diego G.', tag: 'Beard Sensations', when: '2 weeks ago', stars: 4,
-      text: 'Thought the incense was a bit strong when I walked in, asked to put it out and he did right away. His beard brushing down my neck and back gave me chills, really good.',
-    },
-    {
-      initials: 'FA', name: 'Felipe A.', tag: 'Sensitive + Lingam', when: '3 weeks ago', stars: 5,
-      text: 'Went in a bit stiff for my first time, but Thalyson keeps everything natural. Arrived freshly showered as arranged, private vibe and zero rush.',
-    },
-    {
-      initials: 'MC', name: 'Matheus C.', tag: 'Classic Massage', when: '1 month ago', stars: 5,
-      text: 'I sit at a desk all day and my neck was tight. Firm pressure in the right spots and the moisturizing cream doesn’t leave you sticky afterward.',
-    },
-    {
-      initials: 'GV', name: 'Gabriel V.', tag: 'Body to Body + Lingam', when: '1 month ago', stars: 5,
-      text: 'Big fan of hairy guys and Thalyson has great presence. Warm skin, direct contact without pretension and great hands on the lingam. Left weak in the knees.',
-    },
-    {
-      initials: 'HN', name: 'Henrique N.', tag: 'Sensitive + Lingam', when: '1 month ago', stars: 4,
-      text: 'Being near Anhangabaú you hear a bit of street noise outside, but the background music covers it well and the massage makes you forget everything. Finished big.',
-    },
-    {
-      initials: 'PR', name: 'Pedro R.', tag: 'Classic + Trimming', when: '1 month ago', stars: 5,
-      text: 'Got the trimming + classic combo. Clean clipper trim without irritation and the massage loosened up my back. Fair price for the time.',
-    },
-    {
-      initials: 'AL', name: 'André L.', tag: 'Beard Sensations', when: '2 months ago', stars: 5,
-      text: 'Never tried a naturist session before. His calm vibe breaks the ice fast and the contrast of beard and hands felt intense.',
-    },
-    {
-      initials: 'CS', name: 'Caio S.', tag: 'Classic Massage', when: '2 months ago', stars: 4,
-      text: 'The massage gun feels a bit intense if you’re sensitive, asked him to go lighter on my calves and he adjusted right away. Very relaxing.',
-    },
-    {
-      initials: 'RO', name: 'Rodrigo O.', tag: 'Sensitive + Lingam', when: '2 months ago', stars: 5,
-      text: 'Already grabbed the 2x a month plan because it became my escape from SP rush. Straightforward service and always leave recharged.',
-    },
-    {
-      initials: 'VK', name: 'Vinícius K.', tag: 'Body to Body + Lingam', when: '2 months ago', stars: 5,
-      text: 'Simple, clean and discreet space, never bump into anyone. Body-to-body contact is unreal, had me turned on from start to finish.',
-    },
-    {
-      initials: 'JM', name: 'João M.', tag: 'Classic Massage', when: '3 months ago', stars: 5,
-      text: 'Arrived wrecked from a trip, booked 40 min classic and felt like I slept 8 hours. Highly recommend to unwind your body.',
-    },
-    {
-      initials: 'TS', name: 'Tiago S.', tag: 'Sensitive + Lingam', when: '3 months ago', stars: 5,
-      text: 'No fake luxury clinic vibe, just genuine skill that beats plenty of pricey places. Firm on the back and great touch at the end.',
-    },
-  ],
-  es: [
-    {
-      initials: 'RM', name: 'Rafael M.', tag: 'Sensitiva', when: 'hace 3 días', stars: 5,
-      text: 'Hacía tiempo que no desconectaba así. Empezó soltando la espalda y cuando pasó a la sensitiva me excité muchísimo, acabé bastante y salí liviano.',
-    },
-    {
-      initials: 'LT', name: 'Lucas T.', tag: 'Masaje Clásico', when: 'hace 1 semana', stars: 5,
-      text: 'Pedí solo el clásico porque tenía la lumbar trabada de entrenar. ¡Relajó muchísimo! La pistola al final pegó fuerte en el nudo del hombro pero soltó todo.',
-    },
-    {
-      initials: 'BS', name: 'Bruno S.', tag: 'Cuerpo a Cuerpo + Lingam', when: 'hace 2 semanas', stars: 5,
-      text: 'Su cuerpo peludo deslizando con gel calienta muchísimo, más aún pudiendo tocar de vuelta. No aguanté mucho y acabé un montón. Vuelvo el mes que viene.',
-    },
-    {
-      initials: 'DG', name: 'Diego G.', tag: 'Sensaciones con Barba', when: 'hace 2 semanas', stars: 4,
-      text: 'Sentí el incienso un poco fuerte al entrar, pedí apagarlo y lo sacó al toque. Después la barba pasando por cuello y espalda me erizó entero, muy bueno.',
-    },
-    {
-      initials: 'FA', name: 'Felipe A.', tag: 'Sensitiva', when: 'hace 3 semanas', stars: 5,
-      text: 'Fui algo nervioso por ser la primera vez, pero Thalyson hace todo muy natural. Fui recién duchado como acordamos, clima reservado y sin prisa.',
-    },
-    {
-      initials: 'MC', name: 'Matheus C.', tag: 'Masaje Clásico', when: 'hace 1 mes', stars: 5,
-      text: 'Trabajo todo el día sentado y tenía el cuello duro. Presión firme justa y con la crema hidratante no quedas pegajoso después.',
-    },
-    {
-      initials: 'GV', name: 'Gabriel V.', tag: 'Cuerpo a Cuerpo + Lingam', when: 'hace 1 mes', stars: 5,
-      text: 'Me encantan los tipos peludos y Thalyson tiene mucha presencia. Piel caliente, contacto directo sin vueltas y muy buena mano en el lingam.',
-    },
-    {
-      initials: 'HN', name: 'Henrique N.', tag: 'Sensitiva', when: 'hace 1 mes', stars: 4,
-      text: 'Al estar cerca de Anhangabaú se escucha algo de ruido de calle afuera, pero la música tapa bien y el masaje te hace olvidar todo. Acabé muchísimo.',
-    },
-    {
-      initials: 'PR', name: 'Pedro R.', tag: 'Clásico + Recorte', when: 'hace 1 mes', stars: 5,
-      text: 'Hice el combo de recorte y masaje clásico. Prolijo a máquina sin irritar y el masaje soltó la espalda. Buen precio por el tiempo.',
-    },
-    {
-      initials: 'AL', name: 'André L.', tag: 'Sensaciones con Barba', when: 'hace 2 meses', stars: 5,
-      text: 'Nunca había probado sesión naturista. Su onda tranquila rompe el hielo rápido y el contraste de la barba con la mano estuvo muy intenso.',
-    },
-    {
-      initials: 'CS', name: 'Caio S.', tag: 'Masaje Clásico', when: 'hace 2 meses', stars: 4,
-      text: 'La pistola masajeadora es un poco intensa si tienes sensibilidad, le pedí más suave en los gemelos y ajustó al instante. Relajó bastante.',
-    },
-    {
-      initials: 'RO', name: 'Rodrigo O.', tag: 'Sensitiva', when: 'hace 2 meses', stars: 5,
-      text: 'Ya tomé el plan 2x al mes porque se volvió mi cable a tierra en SP. Atención directa, sin vueltas y salgo renovado.',
-    },
-    {
-      initials: 'VK', name: 'Vinícius K.', tag: 'Cuerpo a Cuerpo + Lingam', when: 'hace 2 meses', stars: 5,
-      text: 'Espacio simple, limpio y discreto, no te cruzas con nadie. El contacto cuerpo a cuerpo es increíble, me excitó de principio a fin.',
-    },
-    {
-      initials: 'JM', name: 'João M.', tag: 'Masaje Clásico', when: 'hace 3 meses', stars: 5,
-      text: 'Llegué molido de viaje, tomé 40 min de clásico y parecía que había dormido 8 horas. Muy recomendable.',
-    },
-    {
-      initials: 'TS', name: 'Tiago S.', tag: 'Sensitiva', when: 'hace 3 meses', stars: 5,
-      text: 'Sin lujo de clínica cara, pero con una entrega que supera a muchos lugares. Firme en la espalda y muy buen toque al final.',
-    },
-  ],
-};
+export const REVIEWS: Record<Lang, ReviewItem[]> = HOME_REVIEWS;
 
 const dr = (p: { min: number; max: number }, l?: Lang) => (p.max > p.min ? `${p.min} ${l === 'en' ? 'to' : 'a'} ${p.max}` : `${p.min}`);
 const MASSAGES = PACKAGES.filter((p) => p.combo > 0);
