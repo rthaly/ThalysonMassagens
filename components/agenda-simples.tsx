@@ -8,6 +8,7 @@ import { reviews as REVIEWS_V7, sessions as SESSOES_DETALHE, whatsapp } from '@/
 import { AvaliacoesV7 } from './avaliacoes-v7'
 import { OndePesaV7 } from './onde-pesa-v7'
 import { SobreV7 } from './sobre-v7'
+import { PlanosV7 } from './planos-v7'
 import styles from './agenda-simples.module.css'
 import v7 from './secoes-v7.module.css'
 
@@ -468,9 +469,9 @@ export default function AgendaSimples() {
           <figure className={styles.portrait}>
             <img
               src="/hero-massagem.webp"
-              alt="Thalyson fazendo massagem nas costas de um cliente, de camiseta preta, em sala com parede branca e maca de madeira"
-              width={1920}
-              height={1280}
+              alt="Thalyson fazendo massagem nas costas de um cliente na maca de madeira, em sala com parede branca"
+              width={998}
+              height={1331}
               fetchPriority="high"
             />
             <figcaption className={styles.caption}>Thalyson, terapeuta corporal — Bela Vista, São Paulo</figcaption>
@@ -1032,6 +1033,9 @@ export default function AgendaSimples() {
 
       {/* SOBRE (v7) — quem vai te atender */}
       <SobreV7 />
+
+      {/* PLANOS (v7) — mensal + pacotes 2/4/6 + vale-presente */}
+      <PlanosV7 />
 
       {/* PRIMEIRA VEZ? — FAQ visível */}
       <section className={styles.faq}>

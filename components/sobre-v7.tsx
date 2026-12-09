@@ -12,8 +12,8 @@ export function SobreV7() {
             <img
               src="/thalyson-retrato.webp"
               alt="Thalyson, terapeuta corporal"
-              width={1120}
-              height={2240}
+              width={1153}
+              height={1441}
               loading="lazy"
             />
           </figure>
@@ -57,6 +57,31 @@ export function SobreV7() {
                 Falar no WhatsApp
               </a>
             </div>
+          </div>
+        </div>
+        <div className={v7.space}>
+          <p className={styles.kicker}>O espaço</p>
+          <h3>A sala onde acontece</h3>
+          <p className={v7.spaceSub}>Maca de madeira, lençol descartável e horário só seu.</p>
+          <div className={v7.spaceGrid}>
+            <figure>
+              <img
+                src="/espaco-sala.webp"
+                alt="Sala de atendimento: maca de madeira com lençol descartável, parede branca, planta e piso de taco"
+                width={945}
+                height={630}
+                loading="lazy"
+              />
+            </figure>
+            <figure>
+              <img
+                src="/espaco-maca.webp"
+                alt="Maca com lençol descartável, planta e prateleira com óleos"
+                width={945}
+                height={630}
+                loading="lazy"
+              />
+            </figure>
           </div>
         </div>
       </div>
