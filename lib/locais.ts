@@ -36,7 +36,7 @@ export const LOCAIS: Local[] = [
     intro: 'Se você trabalha na Paulista ou na Consolação, dá para marcar uma sessão depois do expediente. Atendo na Bela Vista, vizinha da Paulista, com horário marcado e só uma pessoa por vez.',
     blocos: [
       { h2: 'Depois do expediente na Paulista', p: 'Se você sai do escritório com o pescoço duro e os ombros sobrecarregados, a Massagem Terapêutica Relaxante foi feita para isso. Ela dura de 40 a 60 minutos, cabe numa saída do trabalho e trabalha o corpo todo com pressão firme, de pés e panturrilhas a costas, pescoço, braços e mãos.' },
-      { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 22h. O site mostra os horários livres e o próximo disponível. Se preferir, também vou até o seu endereço em São Paulo; nos horários de trânsito pesado há uma taxa de deslocamento de R$ 18.' },
+      { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 22h. O site mostra os horários livres e o próximo disponível. Se preferir, também vou até o seu endereço em São Paulo; o deslocamento é calculado depois e confirmado no WhatsApp antes de fechar.' },
       { h2: 'Como reservar', p: 'Escolha a sessão no site e envie o pedido pelo WhatsApp. O sinal de R$ 40 no Pix segura o horário e é descontado do total.' },
     ],
     faq: [
@@ -59,7 +59,7 @@ export const LOCAIS: Local[] = [
     faq: [
       { q: 'Qual estação de metrô fica mais perto?', a: 'O Metrô Anhangabaú. Passo o endereço exato pelo WhatsApp depois da reserva.' },
       { q: 'Posso pagar no cartão?', a: 'Pode, em até 12 vezes. As taxas do parcelamento eu informo antes, pelo WhatsApp.' },
-      { q: 'Tem plano para quem vem com frequência?', a: 'Tem. O plano 2x no mês dá 10% de desconto nas duas sessões, e no pacote de 5 sessões você paga 4.' },
+      { q: 'Tem plano para quem vem com frequência?', a: 'Tem. O plano mensal dá 10% de desconto (Relaxante R$ 162, Sensitiva R$ 225, Mix R$ 351 por mês) e os pacotes de 2, 4 ou 6 sessões dão 10%, 15% e 20% off.' },
     ],
   },
   {
@@ -70,13 +70,13 @@ export const LOCAIS: Local[] = [
     intro: 'Se você prefere ficar em casa, eu vou até você. Levo os cremes; só peço que você já esteja de banho tomado na hora combinada.',
     blocos: [
       { h2: 'Como funciona em casa', p: 'Você informa o CEP, o número e o bairro no pedido, e o site já preenche a rua. Eu chego no horário combinado, a gente conversa dois minutos para alinhar pressão e música, e começamos.' },
-      { h2: 'Horários e deslocamento', p: 'Para atendimento no endereço, deixo uma folga de 30 minutos antes e depois do horário para o deslocamento. Nos horários de trânsito pesado, às 12h, 13h, 17h, 18h e 19h, há uma taxa de deslocamento de R$ 18.' },
+      { h2: 'Horários e deslocamento', p: 'Para atendimento no endereço, deixo uma folga de 30 minutos antes e depois do horário para o deslocamento. O valor do deslocamento é calculado depois e confirmado no WhatsApp antes de fechar.' },
       { h2: 'Reserva e pagamento', p: 'O sinal de R$ 40 no Pix segura o horário e é descontado do total. O restante você paga depois da sessão, no Pix, no cartão ou em dinheiro. Avisando até 12 horas antes, você remarca ou recebe o sinal de volta.' },
     ],
     faq: [
       { q: 'Quais regiões de São Paulo você atende?', a: 'Atendo no endereço do cliente em São Paulo. Combinamos pelo WhatsApp para confirmar se o horário e o local funcionam.' },
       { q: 'O que eu preciso preparar em casa?', a: 'Estar de banho tomado na hora combinada. Os demais detalhes combinamos pelo WhatsApp antes de confirmar o atendimento.' },
-      { q: 'Tem taxa para ir até o endereço?', a: 'Só nos horários de trânsito pesado, e o valor é de R$ 18. Fora desses horários não há taxa.' },
+      { q: 'Tem taxa para ir até o endereço?', a: 'O deslocamento é calculado depois e confirmado no WhatsApp antes de fechar.' },
     ],
   },
   {
@@ -103,7 +103,7 @@ export const LOCAIS: Local[] = [
     h1: 'Massagem perto da República',
     intro: 'Quem passa pela República sabe como o Centro cansa. Atendo na Bela Vista, perto do Metrô Anhangabaú, com hora marcada e atenção só para você.',
     blocos: [
-      { h2: 'Uma pausa no meio do Centro', p: 'Dá para encaixar a sessão no almoço estendido ou na saída do trabalho. A Massagem Terapêutica Relaxante leva de 40 a 60 minutos. Se quiser mais tempo, a Massagem Sensitiva e a Massagem Mix duram de 60 a 80 minutos.' },
+      { h2: 'Um respiro no meio do Centro', p: 'Dá para encaixar a sessão no almoço estendido ou na saída do trabalho. A Massagem Terapêutica Relaxante leva de 40 a 60 minutos. Se quiser mais tempo, a Massagem Sensitiva e a Massagem Mix duram de 60 a 80 minutos.' },
       { h2: 'Horários', p: 'Atendo todos os dias, das 9h às 22h. O site mostra o próximo horário livre, então você não precisa ficar perguntando pelo WhatsApp.' },
       { h2: 'Sinal e pagamento', p: 'O sinal de R$ 40 no Pix confirma o horário e é descontado do total. O endereço exato vai pelo WhatsApp depois da reserva.' },
     ],
@@ -121,7 +121,7 @@ export const LOCAIS: Local[] = [
     intro: 'Da Consolação até a Bela Vista é um pulo. Atendo numa suíte reservada, com hora marcada e um cliente por vez, para você chegar, deitar e esquecer o relógio.',
     blocos: [
       { h2: 'Escolha pela sessão', p: 'A Massagem Terapêutica Relaxante (R$ 180) foca em costas, ombros e pescoço travados. A Massagem Sensitiva (R$ 250) junta a terapêutica com toques leves pelo corpo todo. A Massagem Mix (R$ 390) inclui troca de massagem entre os dois.' },
-      { h2: 'Atendimento no seu endereço', p: 'Se preferir não sair de casa, vou até você em São Paulo. Nos horários de trânsito pesado há uma taxa de deslocamento de R$ 18.' },
+      { h2: 'Atendimento no seu endereço', p: 'Se preferir não sair de casa, vou até você em São Paulo. O deslocamento é calculado depois e confirmado no WhatsApp antes de fechar.' },
       { h2: 'Como reservar', p: 'Veja os horários livres no site, monte o pedido e envie pelo WhatsApp. Eu confirmo pessoalmente.' },
     ],
     faq: [

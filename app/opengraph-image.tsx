@@ -10,8 +10,8 @@ export const contentType = 'image/png'
 
 // Arte que aparece quando o link é compartilhado (WhatsApp, Instagram, Google). Só nomes públicos.
 export default async function Image() {
-  const photo = await readFile(join(process.cwd(), 'public', 'thalyson.jpg'))
-  const src = `data:image/jpeg;base64,${photo.toString('base64')}`
+  const photo = await readFile(join(process.cwd(), 'public', 'thalyson-retrato.webp'))
+  const src = `data:image/webp;base64,${photo.toString('base64')}`
   const min = Math.min(...PUBLIC_SERVICES.filter((s) => s.name.startsWith('Massagem')).map((s) => s.price))
   const ink = '#161412'
   const mute = '#57524A'
