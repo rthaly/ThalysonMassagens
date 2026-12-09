@@ -37,7 +37,7 @@
 import { NextResponse } from 'next/server'
 import crypto from 'node:crypto'
 import { MercadoPagoError, buscarPagamento, type PagamentoBuscado } from '@/lib/mercadopago'
-import { SESSOES_CATALOGO } from '@/lib/pricing'
+import { PLANOS, SESSOES_CATALOGO, isPlanoId, precoPlano, type PlanoId } from '@/lib/pricing'
 import { freeSlots, isValidDate } from '@/lib/slots'
 import { readPublicBusy } from '@/lib/calendar'
 import { criarAgendamentoPago, type CriarAgendamentoPagoInput } from '@/lib/agendamento-pago'
@@ -116,6 +116,9 @@ function dataValida(data: string): boolean {
 
 // Valida o metadata do pagamento ANTES de chamar criarAgendamentoPago.
 // Metadata ruim é erro permanente (200 + log), não transitório (500).
+// Plano: o total é RECALCULADO no servidor (nunca confia no metadata) e
+// o sinal tem que ser o total (plano paga integral, sem resto). Cupom com
+// plano é inválido — o checkout já rejeita, aqui é a segunda trava.
 function metadataParaAgendamento(
   metadata: Record<string, string>,
   paymentId: string,
@@ -136,6 +139,17 @@ function metadataParaAgendamento(
   if (!Number.isInteger(duracaoMin) || duracaoMin < 15 || duracaoMin > 180) return null
   if (!PAYMENT_ID_RE.test(paymentId)) return null
 
+  let plano: PlanoId | null = null
+  const planoBruto = (metadata.plano ?? '').trim()
+  if (planoBruto !== '') {
+    if (!isPlanoId(planoBruto)) return null
+    if (item.slug === 'aparo_solo') return null
+    if ((metadata.cupom ?? '') !== '') return null
+    const esperado = precoPlano(planoBruto, item.slug)
+    if (esperado === null || total !== esperado || sinal !== total) return null
+    plano = planoBruto
+  }
+
   return {
     sessao: item.slug,
     dataISO: metadata.data,
@@ -147,6 +161,9 @@ function metadataParaAgendamento(
     total,
     sinal,
     paymentId,
+    plano,
+    planoNome: plano ? PLANOS[plano].nome : undefined,
+    sessoesPlano: plano ? PLANOS[plano].sessoes : undefined,
   }
 }
 
