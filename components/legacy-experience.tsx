@@ -21,8 +21,11 @@ import { LiquidLens } from '@/components/liquid-lens';
 // do MP (Secure Fields) — nunca entram no nosso DOM, no nosso estado
 // ou em qualquer fetch nosso. O que vai para /api/checkout é só o token
 // (uso único), a bandeira, o emissor, as parcelas, o CPF e o nome do
-// titular. Sem a chave pública, a aba Cartão fica indisponível e o Pix
-// continua funcionando (ver cardNoKey).
+// titular. Sem a chave pública, a aba Cartão NEM APARECE — só o Pix
+// (nunca um botão morto ou aviso de indisponível: o que vai para o ar
+// tem o cartão funcionando ou a opção nem existe). Com a chave
+// cadastrada no Vercel (NEXT_PUBLIC_MP_PUBLIC_KEY, Production) e o
+// redeploy feito, a aba aparece sozinha, sem mudar código.
 //
 // Sem dependência npm: o script oficial é carregado sob demanda, uma
 // única vez, quando o cliente escolhe Cartão no passo 4.
@@ -224,7 +227,7 @@ const T: Record<Lang, Record<string, string>> = {
     gerarPix: 'Gerar Pix do sinal', pagarPix: 'Pagar {v} no Pix', confirmWa: 'Confirmar no WhatsApp',
     pixH: 'Paga o sinal no Pix', pixP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — não precisa sair da página.', pixPlanH: 'Paga o plano no Pix', pixPlanP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — e a primeira sessão já fica marcada.', pixCheck: 'Já paguei — verificar agora', pixWait: 'Aguardando o pagamento...', pixCopy: 'Copiar código Pix', pixCopied2: 'Código Pix copiado!', pixErr: 'Não consegui gerar o Pix agora. Tenta de novo ou me chama no WhatsApp.', paidPix: 'pago no Pix',
     donePixH: 'Sinal confirmado', donePixP: 'Teu horário fica travado pra você. Confirma no WhatsApp que eu já deixo tudo certo.', donePlanH: 'Plano confirmado', donePlanP: 'Tua primeira sessão do plano já tá marcada. Confirma no WhatsApp que eu já deixo tudo certo.',
-    waZap: 'Seu WhatsApp com DDD', waZapPh: '(11) 99999-9999', waZapErr: 'Coloca um WhatsApp válido com DDD.',
+    waZap: 'Seu WhatsApp com DDD (opcional)', waZapPh: '(11) 99999-9999', waZapErr: 'Coloca um WhatsApp válido com DDD.',
     plH: 'Planos e pacotes', plS: 'Vem sempre? Sai mais barato. Plano mensal por sessão e pacotes de 2, 4 ou 6 sessões — tudo pago no site via Pix ou cartão.', plMensal: 'Plano mensal', plPerMonth: '/mês', plOnePerMonth: '1 sessão por mês', plNoAcc: 'Não acumula', plWantMonthly: 'Quero o Mensal', plPack: 'Pacote {n}', plValid: 'Vale por {m} meses', plWantPack: 'Quero o Pacote {n}', plNote: 'Mensal não acumula e é pago mês a mês no site, sem cobrança automática. Pacotes valem 2, 4 ou 6 meses a partir do pagamento. Avulsa: Relaxante R$ 180, Sensitiva R$ 250, Mix R$ 390.', plGift: 'Vale-presente', plGiftD: 'A partir de R$ 130, para qualquer sessão. Combinado no WhatsApp.',
     min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'com cupom', pixHint: 'no Pix',
     oSingle: 'Só esta sessão', oSingleD: 'Paga uma vez, sem compromisso. Aceita o cupom RELAX25.',
@@ -240,7 +243,6 @@ const T: Record<Lang, Record<string, string>> = {
     cardInstallments: 'Parcelas', cardDebitNote: 'No débito, o pagamento é à vista.',
     cardInstNote: 'Parcelas e juros são os do Mercado Pago para este cartão — o valor que aparece aqui é o exato.',
     cardSecure: 'Os dados do cartão vão direto ao Mercado Pago e não passam pelo site.',
-    cardNoKey: 'O pagamento com cartão está indisponível no momento — paga no Pix.',
     cardLoadErr: 'Não consegui carregar o pagamento com cartão. Tenta de novo ou paga no Pix.',
     cardBrandErr: 'Não reconheci este cartão. Confere o número ou tenta outro cartão.',
     cardTokenErr: 'Não consegui validar o cartão. Confere os dados ou tenta outro cartão.',
@@ -393,7 +395,6 @@ const T: Record<Lang, Record<string, string>> = {
     cardInstallments: 'Installments', cardDebitNote: 'Debit is charged in full.',
     cardInstNote: 'Installments and interest are the ones from Mercado Pago for this card — the amount shown here is the exact one.',
     cardSecure: 'Card data goes straight to Mercado Pago and never touches this site.',
-    cardNoKey: 'Card payment is unavailable right now — please pay by Pix.',
     cardLoadErr: 'Could not load card payment. Try again or pay by Pix.',
     cardBrandErr: 'Could not recognize this card. Check the number or try another card.',
     cardTokenErr: 'Could not validate the card. Check the data or try another card.',
@@ -546,7 +547,6 @@ const T: Record<Lang, Record<string, string>> = {
     cardInstallments: 'Cuotas', cardDebitNote: 'En débito, el pago es en una sola cuota.',
     cardInstNote: 'Las cuotas y los intereses son los de Mercado Pago para esta tarjeta: lo que ves aquí es el monto exacto.',
     cardSecure: 'Los datos de la tarjeta van directo a Mercado Pago y no pasan por el sitio.',
-    cardNoKey: 'El pago con tarjeta no está disponible ahora: paga por Pix.',
     cardLoadErr: 'No pude cargar el pago con tarjeta. Intenta de nuevo o paga por Pix.',
     cardBrandErr: 'No reconocí esta tarjeta. Revisa el número o prueba otra tarjeta.',
     cardTokenErr: 'No pude validar la tarjeta. Revisa los datos o prueba otra tarjeta.',
@@ -1769,7 +1769,8 @@ export default function App() {
   const zapDigitos = data.whatsapp.replace(/\D/g, '');
   const errors = {
     name: data.name.trim().length < 3 ? t('nameErr') : '',
-    whatsapp: zapDigitos.length < 10 || zapDigitos.length > 11 ? t('waZapErr') : '',
+    // WhatsApp OPCIONAL: vazio passa; preenchido tem que ser válido.
+    whatsapp: zapDigitos.length > 0 && (zapDigitos.length < 10 || zapDigitos.length > 11) ? t('waZapErr') : '',
     date: !data.date ? t('dateErr') : '',
     time: data.date && !data.time ? t('timeErr') : '',
     address: isHome && !(data.street && data.number && data.bairro) ? t('addrErr') : '',
@@ -2017,7 +2018,9 @@ export default function App() {
   // roda depois do render, então eles já estão no DOM.
   useEffect(() => {
     if (metodo !== 'cartao' || view !== 4 || !reviewed || pix) return undefined;
-    if (!MP_PUBLIC_KEY) { setCartaoErro(t('cardNoKey')); return undefined; }
+    // A aba Cartão só existe com a chave pública (o seletor não a mostra
+    // sem ela), então aqui a chave sempre existe — sem estado de "cartão
+    // indisponível" no ar.
     let vivo = true;
     setCartaoErro('');
     carregarMpJs()
@@ -2897,6 +2900,7 @@ export default function App() {
 
                         <div>
                           <Label htmlFor="zap" className="lbl-ui">{t('waZap')}</Label>
+                          <p className="text-xs c-mute mb-2">{lang === 'en' ? 'so I can send you the address and the confirmation' : lang === 'es' ? 'para enviarte la dirección y la confirmación' : 'pra eu te mandar o endereço e a confirmação'}</p>
                           <Input id="zap" autoComplete="tel" type="tel" inputMode="tel" value={data.whatsapp} maxLength={16} placeholder={t('waZapPh')} onChange={(e) => set({ whatsapp: e.target.value })} aria-invalid={touched && !!errors.whatsapp} aria-describedby={touched && errors.whatsapp ? 'zap-err' : undefined} />
                           {touched && errors.whatsapp && <p id="zap-err" className="err" role="alert">{errors.whatsapp}</p>}
                         </div>
@@ -2977,10 +2981,13 @@ export default function App() {
                         {/* Método de pagamento: Pix ou cartão (Checkout
                             Transparente). A escolha some depois que o
                             pagamento é criado — trocar o método no meio
-                            invalidaria o pagamento pendente. */}
+                            invalidaria o pagamento pendente. A aba Cartão
+                            só aparece com a chave pública do MP
+                            (NEXT_PUBLIC_MP_PUBLIC_KEY); sem ela, só o Pix
+                            — nunca um botão morto. */}
                         <div>
                           <p className="lbl-ui">{t('payMethod')}</p>
-                          <div className="grid grid-cols-2 gap-3" role="group" aria-label={t('payMethod')}>
+                          <div className={cn('grid gap-3', MP_PUBLIC_KEY ? 'grid-cols-2' : 'grid-cols-1')} role="group" aria-label={t('payMethod')}>
                             <Button
                               type="button"
                               aria-pressed={metodo === 'pix'}
@@ -2990,6 +2997,7 @@ export default function App() {
                             >
                               {t('payPix')}
                             </Button>
+                            {MP_PUBLIC_KEY && (
                             <Button
                               type="button"
                               aria-pressed={metodo === 'cartao'}
@@ -2999,6 +3007,7 @@ export default function App() {
                             >
                               {t('payCard')}
                             </Button>
+                            )}
                           </div>
                         </div>
 
@@ -3007,10 +3016,6 @@ export default function App() {
                             nunca toca o nosso DOM. */}
                         {metodo === 'cartao' && !pix && (
                           <Card className="p-6 space-y-4">
-                            {!MP_PUBLIC_KEY ? (
-                              <p className="err" role="alert">{t('cardNoKey')}</p>
-                            ) : (
-                              <>
                                 <div>
                                   <Label className="lbl-ui" htmlFor="mp-card-number">{t('cardNumber')}</Label>
                                   <div id="mp-card-number" className="mp-field" />
@@ -3069,8 +3074,6 @@ export default function App() {
                                 )}
                                 {cartaoErro && <p className="err" role="alert">{cartaoErro}</p>}
                                 <p className="text-xs c-mute">{t('cardSecure')}</p>
-                              </>
-                            )}
                           </Card>
                         )}
 
@@ -3078,7 +3081,7 @@ export default function App() {
                           {metodo === 'cartao' ? (
                             <Button
                               onClick={pagarCartao}
-                              disabled={cartaoEnviando || !cartaoPronto || !MP_PUBLIC_KEY}
+                              disabled={cartaoEnviando || !cartaoPronto}
                               className="btn-ui btn-p btn-xl"
                             >
                               {cartaoEnviando

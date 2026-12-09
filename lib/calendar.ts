@@ -89,13 +89,16 @@ export async function createOwnerCalendarEvent(input: OwnerCalendarEventInput): 
   const telefone = input.telefone.replace(/[^+0-9()\- ]/g, '').slice(0, 32)
   const sessao = input.sessao.trim().slice(0, 100)
   const cupom = input.cupom?.trim().toUpperCase().slice(0, 40) ?? ''
-  if (!nome || !telefone || !sessao || !Number.isFinite(input.total) || input.total < 0 || !Number.isFinite(input.sinal) || input.sinal < 0 || input.sinal > input.total) {
+  // Telefone OPCIONAL: sem WhatsApp o evento é criado do mesmo jeito (é
+  // ele que trava o slot na agenda do dono) — a descrição marca
+  // "sem contato" para o dono ver que não tem como alcançar a cliente.
+  if (!nome || !sessao || !Number.isFinite(input.total) || input.total < 0 || !Number.isFinite(input.sinal) || input.sinal < 0 || input.sinal > input.total) {
     throw new Error('Dados do agendamento inválidos.')
   }
   try {
     const token = await getToken(CONNECTOR_UID, { subject: { type: 'user', id: ownerId }, scopes: CALENDAR_SCOPES })
     const descricao = [
-      `WhatsApp: ${telefone}`,
+      `WhatsApp: ${telefone || 'sem contato'}`,
       `Total: R$ ${input.total.toFixed(2)}`,
       `Sinal: R$ ${input.sinal.toFixed(2)}`,
       ...(cupom ? [`Cupom: ${cupom}`] : []),

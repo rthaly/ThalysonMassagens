@@ -124,10 +124,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   try {
     body = (await request.json()) as unknown
   } catch {
-    return erro('informe a sessão, a data, a hora, o nome e o whatsapp', 400)
+    return erro('informe a sessão, a data, a hora e o nome', 400)
   }
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return erro('informe a sessão, a data, a hora, o nome e o whatsapp', 400)
+    return erro('informe a sessão, a data, a hora e o nome', 400)
   }
   const b = body as Record<string, unknown>
 
@@ -166,11 +166,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     return erro('os horários são de hora em hora, das 9h às 21h', 400)
   }
 
-  // 4. Nome e WhatsApp.
+  // 4. Nome (obrigatório) e WhatsApp (OPCIONAL — vazio passa; preenchido
+  //    tem que ser válido com DDD. Sem número, o atendimento nasce marcado
+  //    como sem contato no painel — nunca se inventa número).
   const nome = typeof b.nome === 'string' ? b.nome.trim().slice(0, 100) : ''
   if (nome.length < 2) return erro('informe o seu nome', 400)
   const zap = typeof b.whatsapp === 'string' ? normZap(b.whatsapp) : ''
-  if (zap.length < 10 || zap.length > 11) return erro('informe um whatsapp válido com DDD', 400)
+  if (zap !== '' && (zap.length < 10 || zap.length > 11)) return erro('informe um whatsapp válido com DDD', 400)
 
   // 5. Plano — opcional; só para as 3 sessões de massagem (nunca aparo)
   //    e nunca junto com cupom (planos já têm desconto).

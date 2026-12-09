@@ -132,8 +132,10 @@ function metadataParaAgendamento(
   if (!HORA_RE.test(metadata.hora ?? '')) return null
   const nome = (metadata.nome ?? '').trim()
   if (nome.length < 2) return null
+  // WhatsApp OPCIONAL: vazio passa (o atendimento nasce sem contato);
+  // preenchido tem que ser válido com DDD.
   const zap = (metadata.whatsapp ?? '').replace(/\D/g, '')
-  if (zap.length < 10 || zap.length > 11) return null
+  if (zap !== '' && (zap.length < 10 || zap.length > 11)) return null
   const total = Number(metadata.total)
   const sinal = Number(metadata.sinal)
   const duracaoMin = Number(metadata.duracaoMin)

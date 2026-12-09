@@ -77,6 +77,8 @@ body{font-size:16px}
 .adm-item-acoes .admin-primary,.adm-item-acoes .admin-secondary{min-height:44px}
 .adm-item-acoes a.admin-secondary{text-decoration:none;display:inline-flex;align-items:center}
 .adm-badge{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.adm-zap-novo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.adm-zap-novo input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 .adm-badge.realizado{color:var(--ok)}.adm-badge.faltou,.adm-badge.cancelado{color:var(--warn)}
 .adm-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .adm-busca{display:grid;gap:6px;margin:12px 0}

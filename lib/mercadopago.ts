@@ -56,9 +56,13 @@ function accessToken(): string {
 // a mensagem volta). A confirmação do agendamento chega pelo site e pelo
 // WhatsApp. Se o checkout passar a coletar o e-mail real, basta trocar a
 // chamada em app/api/checkout/route.ts por esse e-mail — esta função some.
-/** E-mail sintético e único por cliente, derivado do WhatsApp (só dígitos). */
+/** E-mail sintético e único por cliente, derivado do WhatsApp (só dígitos).
+ *  Sem WhatsApp, usa um endereço fixo válido — o Mercado Pago exige um
+ *  e-mail de pagador, mas ele nunca recebe nada de verdade (a confirmação
+ *  chega pelo site e pelo WhatsApp quando houver número). */
 export function emailSinteticoPix(whatsappDigitos: string): string {
   const digitos = whatsappDigitos.replace(/\D/g, '')
+  if (digitos === '') return 'sem-whatsapp@relaxarhoje.com.br'
   return `pix-${digitos}@relaxarhoje.com.br`
 }
 
