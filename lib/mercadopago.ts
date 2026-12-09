@@ -305,11 +305,22 @@ export type MetodoPagamentoMp = {
   nome: string | null
 }
 
+// ---------------------------------------------------------------------------
+// Busca de um método de pagamento (bandeira) pelo id.
+//
+// CORREÇÃO v12.1: NÃO existe GET /v1/payment_methods/{id} no Mercado Pago
+// (a v12 usava esse caminho e todo cartão caía em 404 "resource
+// /payment_methods/visa not found"). O endpoint documentado é a LISTA
+// GET /v1/payment_methods — busca nela pelo id e devolve o tipo
+// (credit_card / debit_card / prepaid_card / ...). É também o que permite
+// validar o débito, que o endpoint de parcelas não cobre (ele só lista
+// crédito — debvisa/debmaster devolvem "payment method not found").
+// ---------------------------------------------------------------------------
 export async function buscarMetodoPagamento(paymentMethodId: string): Promise<MetodoPagamentoMp> {
   if (!/^[a-z0-9_]{2,32}$/.test(paymentMethodId)) {
     throw new MercadoPagoError('método de pagamento inválido.', 400)
   }
-  const response = await fetch(`${MP_API_BASE}/v1/payment_methods/${encodeURIComponent(paymentMethodId)}`, {
+  const response = await fetch(`${MP_API_BASE}/v1/payment_methods`, {
     method: 'GET',
     headers: { Authorization: `Bearer ${accessToken()}` },
     cache: 'no-store',
@@ -318,13 +329,17 @@ export async function buscarMetodoPagamento(paymentMethodId: string): Promise<Me
   if (!response.ok) {
     throw new MercadoPagoError(mensagemErroApi(response.status, body), response.status)
   }
-  if (!isRecord(body)) {
+  if (!Array.isArray(body)) {
     throw new MercadoPagoError('resposta inesperada do Mercado Pago.', 502)
   }
+  const achado = body.find((m) => isRecord(m) && m.id === paymentMethodId)
+  if (!achado || !isRecord(achado)) {
+    throw new MercadoPagoError('método de pagamento inválido.', 400)
+  }
   return {
-    id: asString(body.id) ?? paymentMethodId,
-    paymentTypeId: asString(body.payment_type_id),
-    nome: asString(body.name),
+    id: asString(achado.id) ?? paymentMethodId,
+    paymentTypeId: asString(achado.payment_type_id),
+    nome: asString(achado.name),
   }
 }
 

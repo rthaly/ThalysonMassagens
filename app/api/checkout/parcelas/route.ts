@@ -14,6 +14,10 @@
 // Sem token, 503 — igual ao checkout. Valor fora da faixa ou bandeira
 // inválida, 400. O MP não devolver parcelas para o valor (ex.: valor
 // abaixo do mínimo da bandeira) vira 502 com a mensagem dele.
+//
+// ATENÇÃO: esta rota é só para CRÉDITO. O endpoint de parcelas do MP não
+// cobre débito (debvisa/debmaster devolvem "payment method not found") —
+// débito é sempre à vista (1x) e não precisa listar parcelas.
 
 import { NextResponse } from 'next/server'
 import { MercadoPagoError, buscarParcelas, mercadoPagoConfigurado } from '@/lib/mercadopago'

@@ -234,7 +234,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     } else if (parcelasBrutas !== undefined) {
       return erro('parcelas inválidas', 400)
     }
-    if (parcelas < 1 || parcelas > 12) return erro('parcelas inválidas', 400)
+    if (parcelas < 1 || parcelas > 24) return erro('parcelas inválidas', 400)
     const issuerBruto = b.issuerId
     if (typeof issuerBruto === 'number' && Number.isInteger(issuerBruto)) {
       issuerId = issuerBruto
