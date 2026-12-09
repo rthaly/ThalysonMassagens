@@ -2,9 +2,11 @@
 //
 // POST /api/webhook/mercadopago — recebe a notificação do Mercado Pago
 // quando um pagamento muda de status e, se aprovado, cria o agendamento
-// pago. Vale para Pix E cartão (crédito/débito): o cartão chega pelo
-// mesmo caminho — aprovado por paymentId, metadata, re-checagem do slot
-// e criação idempotente. A única diferença é o método aceito no passo 5.
+// pago. Vale para os métodos do Checkout Pro (Pix, cartão de crédito/
+// débito e saldo do Mercado Pago): o pagamento chega pelo mesmo caminho
+// — aprovado por paymentId, metadata, re-checagem do slot e criação
+// idempotente. Boleto não existe no nosso checkout (excluído na
+// preferência), então um aprovado assim continua sendo ignorado.
 //
 // Contrato (o que o Mercado Pago espera desta rota):
 //   - 200 = "recebi, não reenvie". Devolvemos 200 para tudo o que já está
@@ -172,6 +174,21 @@ function metadataParaAgendamento(
   }
 }
 
+// Rótulo do método para o campo pagamento do atendimento (o painel
+// mostra o texto como está). Pix avulso continua 'Mercado Pago Pix',
+// como antes; cartão leva o nº de parcelas quando parcelado.
+function rotuloPagamento(pagamento: PagamentoBuscado): string {
+  if (pagamento.paymentMethodId === 'pix') return 'Mercado Pago Pix'
+  if (pagamento.paymentTypeId === 'credit_card') {
+    const n = pagamento.installments ?? 1
+    return n > 1 ? `Mercado Pago Cartão ${n}x` : 'Mercado Pago Cartão'
+  }
+  if (pagamento.paymentTypeId === 'debit_card' || pagamento.paymentTypeId === 'prepaid_card') {
+    return 'Mercado Pago Cartão'
+  }
+  return 'Mercado Pago'
+}
+
 // ---------------------------------------------------------------------------
 // Rotas
 // ---------------------------------------------------------------------------
@@ -237,17 +254,19 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   // 5. Só pagamento aprovado cria agendamento. Qualquer outro status é
   //    200 sem fazer nada (o GET de status do checkout cobre o polling).
-  //    Método: Pix (payment_method_id 'pix') ou cartão — payment_type_id
-  //    credit_card, debit_card ou prepaid_card. Qualquer outro método
-  //    (boleto, saldo, etc.) é ignorado: nunca criamos esse tipo de
-  //    pagamento no checkout, então um aprovado assim não é nosso.
+  //    Método: Pix (payment_method_id 'pix'), cartão — payment_type_id
+  //    credit_card, debit_card ou prepaid_card — ou saldo do Mercado
+  //    Pago ('account_money'). Qualquer outro método (boleto, etc.) é
+  //    ignorado: nunca criamos esse tipo de pagamento no checkout, então
+  //    um aprovado assim não é nosso.
   if (pagamento.status !== 'approved') {
     return NextResponse.json({ ok: true, status: pagamento.status })
   }
   const tipoCartao = pagamento.paymentTypeId
   const ehPix = pagamento.paymentMethodId === 'pix'
   const ehCartao = tipoCartao === 'credit_card' || tipoCartao === 'debit_card' || tipoCartao === 'prepaid_card'
-  if (!ehPix && !ehCartao) {
+  const ehSaldoMp = pagamento.paymentMethodId === 'account_money' || tipoCartao === 'account_money'
+  if (!ehPix && !ehCartao && !ehSaldoMp) {
     console.warn(`webhook mercadopago: pagamento ${paymentId} aprovado mas com método não aceito (${pagamento.paymentMethodId}/${tipoCartao})`)
     return NextResponse.json({ ok: true, ignorado: 'método não aceito' })
   }
@@ -282,7 +301,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   //    Erro aqui é transitório (banco fora, SQL não rodado): 500 para o
   //    Mercado Pago retentar. A retentativa não duplica nada.
   try {
-    const resultado = await criarAgendamentoPago(input)
+    const resultado = await criarAgendamentoPago({ ...input, pagamentoLabel: rotuloPagamento(pagamento) })
     return NextResponse.json({
       ok: true,
       atendimentoId: resultado.atendimentoId,

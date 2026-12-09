@@ -50,6 +50,9 @@ export type CriarAgendamentoPagoInput = {
   plano?: PlanoId | null
   planoNome?: string
   sessoesPlano?: number
+  // Rótulo do método de pagamento ('Mercado Pago Pix', 'Mercado Pago
+  // Cartão 3x', ...). Sem ele, usa o rótulo histórico 'Mercado Pago Pix'.
+  pagamentoLabel?: string
 }
 
 export type CriarAgendamentoPagoResult = {
@@ -165,7 +168,10 @@ export async function criarAgendamentoPago(
   // O plano vai no campo pagamento ('Mercado Pago Pix — Plano Mensal'):
   // o painel mostra o texto como está (fallback do PAGAMENTO_LABEL) e a
   // sessão continua limpa. O evento no Google leva o plano no título.
-  const pagamentoLabel = plano ? `Mercado Pago Pix — ${planoNome}` : 'Mercado Pago Pix'
+  // O rótulo base vem do método real do pagamento (Pix, cartão, saldo);
+  // sem ele, cai no rótulo histórico 'Mercado Pago Pix'.
+  const pagamentoBase = (input.pagamentoLabel ?? '').trim() || 'Mercado Pago Pix'
+  const pagamentoLabel = plano ? `${pagamentoBase} — ${planoNome}` : pagamentoBase
   const sessaoEvento = plano ? `${item.nome} — ${planoNome}` : item.nome
 
   // 1. Insert idempotente por [mp:<paymentId>] — a checagem e o insert são

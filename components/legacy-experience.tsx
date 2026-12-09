@@ -12,103 +12,25 @@ import { AssistantChat, type ChatBooking } from '@/components/assistant-chat';
 import { LiquidLens } from '@/components/liquid-lens';
 
 // ---------------------------------------------------------------------------
-// Cartão via Mercado Pago (Checkout Transparente, Core Methods).
+// Pagamento via Mercado Pago (Checkout Pro, v13).
 // ---------------------------------------------------------------------------
 //
-// O cartão é tokenizado no NAVEGADOR com o MercadoPago.js oficial
-// (script https://sdk.mercadopago.com/js/v2 + chave PÚBLICA
-// NEXT_PUBLIC_MP_PUBLIC_KEY). Número, validade e CVV vivem em iframes
-// do MP (Secure Fields) — nunca entram no nosso DOM, no nosso estado
-// ou em qualquer fetch nosso. O que vai para /api/checkout é só o token
-// (uso único), a bandeira, o emissor, as parcelas, o CPF e o nome do
-// titular. Sem a chave pública, a aba Cartão NEM APARECE — só o Pix
-// (nunca um botão morto ou aviso de indisponível: o que vai para o ar
-// tem o cartão funcionando ou a opção nem existe). Com a chave
-// cadastrada no Vercel (NEXT_PUBLIC_MP_PUBLIC_KEY, Production) e o
-// redeploy feito, a aba aparece sozinha, sem mudar código.
+// O site NÃO cobra nada direto: no passo 4 há UM botão "Pagar com
+// Mercado Pago". Ao clicar, o servidor cria a preferência do Checkout
+// Pro (POST /api/checkout) e o navegador redireciona para o
+// `init_point` — no celular abre o app do Mercado Pago quando
+// instalado, senão a página web. A cliente paga LÁ DENTRO (Pix,
+// cartão à vista ou parcelado, saldo) e volta para o site pelos
+// `back_urls` (?checkout=sucesso|pendente|erro + payment_id).
+// Nenhum dado de cartão passa pelo site: não existe MercadoPago.js,
+// Secure Fields, token nem endpoint de parcelas — tudo isso foi
+// removido na v13. O pagamento aprovado chega pelo webhook, que cria
+// o agendamento (idempotente por paymentId) e trava o slot.
 //
-// Sem dependência npm: o script oficial é carregado sob demanda, uma
-// única vez, quando o cliente escolhe Cartão no passo 4.
-
-const MP_SDK_URL = 'https://sdk.mercadopago.com/js/v2'
-const MP_PUBLIC_KEY = process.env.NEXT_PUBLIC_MP_PUBLIC_KEY?.trim() ?? ''
-
-type MpField = {
-  mount: (id: string) => MpField
-  unmount: () => void
-  update: (opts: { placeholder?: string }) => void
-  on: (event: 'binChange', cb: (data: { bin: string }) => void) => void
-}
-
-type MpPaymentMethod = {
-  id: string
-  name: string
-  payment_type_id: string
-  settings?: { card_number?: unknown; security_code?: unknown }[]
-  additional_info_needed?: string[]
-  issuer?: { id: number; name: string }
-}
-
-type MpPayerCost = {
-  installments: number
-  installment_amount: number
-  total_amount: number
-  recommended_message: string
-  installment_rate?: number
-}
-
-type MpInstance = {
-  fields: {
-    create: (
-      kind: 'cardNumber' | 'expirationDate' | 'securityCode',
-      opts: { placeholder?: string; style?: Record<string, string> },
-    ) => MpField
-    createCardToken: (data: {
-      cardholderName: string
-      identificationType: string
-      identificationNumber: string
-    }) => Promise<{ id: string }>
-  }
-  getPaymentMethods: (opts: { bin: string }) => Promise<{ results: MpPaymentMethod[] }>
-  getIssuers: (opts: { paymentMethodId: string; bin?: string }) => Promise<{ id: number; name: string }[]>
-  getInstallments: (opts: {
-    amount: number
-    bin: string
-    paymentTypeId?: string
-  }) => Promise<{ payment_method_id: string; payment_type_id: string; payer_costs: MpPayerCost[] }[]>
-}
-
-declare global {
-  interface Window {
-    MercadoPago?: new (publicKey: string, opts?: { locale?: string }) => MpInstance
-  }
-}
-
-let mpScriptPromise: Promise<void> | null = null
-function carregarMpJs(): Promise<void> {
-  if (typeof window === 'undefined') return Promise.reject(new Error('sem janela'))
-  if (window.MercadoPago) return Promise.resolve()
-  if (mpScriptPromise) return mpScriptPromise
-  mpScriptPromise = new Promise<void>((resolve, reject) => {
-    const s = document.createElement('script')
-    s.src = MP_SDK_URL
-    s.async = true
-    s.onload = () => (window.MercadoPago ? resolve() : reject(new Error('SDK do Mercado Pago não carregou')))
-    s.onerror = () => reject(new Error('falha ao carregar o SDK do Mercado Pago'))
-    document.head.appendChild(s)
-  })
-  return mpScriptPromise
-}
-
-// Formata o CPF enquanto digita: 000.000.000-00 (só máscara — o servidor
-// valida os dígitos verificadores antes de mandar ao MP).
-function formatarCpf(v: string): string {
-  const d = v.replace(/\D/g, '').slice(0, 11)
-  return d
-    .replace(/(\d{3})(\d)/, '$1.$2')
-    .replace(/(\d{3})(\d)/, '$1.$2')
-    .replace(/(\d{3})(\d{1,2})$/, '$1-$2')
-}
+// Na volta, o wizard lê `payment_id` da URL e consulta o status na
+// API (GET /api/checkout/[paymentId]) até aprovar — a reserva vem no
+// metadata do pagamento, então a confirmação não depende do estado do
+// navegador, que se perde no redirecionamento.
 
 const SITE_NAME = 'Relaxar hoje com Thalyson';
 const LEGAL = {
@@ -147,7 +69,7 @@ const C = {
 };
 // Preços dos planos vêm de lib/pricing.ts (fonte única; o servidor cobra os
 // mesmos valores). Mensal −10% (não acumula); pacotes P2 −10% / P4 −15% /
-// P6 −20%. A compra fecha no checkout do site (Pix ou cartão) — nunca no
+// P6 −20%. A compra fecha no checkout do Mercado Pago — nunca no
 // WhatsApp. O mensal é pago mês a mês, sem cobrança automática (não é
 // assinatura recorrente).
 const MONTHLY_PRICE = PRECO_MENSAL;
@@ -172,9 +94,9 @@ const T: Record<Lang, Record<string, string>> = {
     slide4: 'Uma hora só sua.',
     slide5: 'Calor, calma e cuidado.',
     slidesAlt: 'Homens relaxando durante a massagem',
-    bookS: 'Leva um minuto. Você paga no Pix ou no cartão aqui no site e confirma no WhatsApp depois.',
+    bookS: 'Leva um minuto. Você paga no checkout do Mercado Pago e confirma no WhatsApp depois.',
     bookH: 'Agende seu horário',
-    ar4D: 'Avulsa: sinal de R$ 40 no Pix ou no cartão para segurar o horário; o resto depois da sessão. Plano: total no Pix ou no cartão aqui no site.',
+    ar4D: 'Avulsa: sinal de R$ 40 no checkout do Mercado Pago para segurar o horário; o resto depois da sessão. Plano: total no checkout do Mercado Pago.',
     ar4T: 'Pagamento',
     ar3D: 'Venha de banho tomado. Incenso e música você escolhe na reserva.',
     ar3T: 'Banho tomado',
@@ -196,7 +118,7 @@ const T: Record<Lang, Record<string, string>> = {
     heroRev: 'avaliações',
     heroHours: 'Todo dia, 9h às 22h',
     heroCompare: 'Comparar sessões',
-    heroLine: 'Sessões a partir de {a}. Você reserva com sinal de {s} no Pix ou no cartão e paga o resto depois.',
+    heroLine: 'Sessões a partir de {a}. Você reserva com sinal de {s} no Mercado Pago e paga o resto depois.',
     restH1: 'Na 1ª sessão: {v}',
     sFormat: 'Formato',
     stepOf: 'Passo {a} de {b}',
@@ -224,39 +146,18 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Escolha a sessão', s2: 'Como você quer fazer', s3: 'Dia, horário e seu nome', s4: 'Revise e confirme',
-    gerarPix: 'Gerar Pix do sinal', pagarPix: 'Pagar {v} no Pix', confirmWa: 'Confirmar no WhatsApp',
-    pixH: 'Paga o sinal no Pix', pixP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — não precisa sair da página.', pixPlanH: 'Paga o plano no Pix', pixPlanP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — e a primeira sessão já fica marcada.', pixCheck: 'Já paguei — verificar agora', pixWait: 'Aguardando o pagamento...', pixCopy: 'Copiar código Pix', pixCopied2: 'Código Pix copiado!', pixErr: 'Não consegui gerar o Pix agora. Tenta de novo ou me chama no WhatsApp.', paidPix: 'pago no Pix',
+    payMpBtn: 'Pagar com Mercado Pago', confirmWa: 'Confirmar no WhatsApp',
+    payMpNote: 'Você paga no checkout do Mercado Pago — Pix, cartão à vista ou parcelado. Depois volta aqui com tudo confirmado.', payMpWait: 'Abrindo o checkout do Mercado Pago...', payMpErr: 'Não consegui abrir o checkout do Mercado Pago agora. Tenta de novo ou me chama no WhatsApp.', payMpSignal: 'Você paga o sinal de {v} agora; o restante, {r}, só depois da sessão.', payMpPlan: 'Você paga o total de {v} de uma vez.', paidMp: 'pago no Mercado Pago', payCheck: 'Já paguei — verificar agora', payRetry: 'Tentar de novo', payReturnPendingH: 'Pagamento pendente', payReturnPendingP: 'O Mercado Pago ainda não confirmou o pagamento. Se você já pagou lá, toca em verificar.', payReturnErrH: 'Pagamento não concluído', payReturnErrP: 'Nada foi cobrado. Você pode tentar de novo.',
     donePixH: 'Sinal confirmado', donePixP: 'Teu horário fica travado pra você. Confirma no WhatsApp que eu já deixo tudo certo.', donePlanH: 'Plano confirmado', donePlanP: 'Tua primeira sessão do plano já tá marcada. Confirma no WhatsApp que eu já deixo tudo certo.',
     waZap: 'Seu WhatsApp com DDD (opcional)', waZapPh: '(11) 99999-9999', waZapErr: 'Coloca um WhatsApp válido com DDD.',
-    plH: 'Planos e pacotes', plS: 'Vem sempre? Sai mais barato. Plano mensal por sessão e pacotes de 2, 4 ou 6 sessões — tudo pago no site via Pix ou cartão.', plMensal: 'Plano mensal', plPerMonth: '/mês', plOnePerMonth: '1 sessão por mês', plNoAcc: 'Não acumula', plWantMonthly: 'Quero o Mensal', plPack: 'Pacote {n}', plValid: 'Vale por {m} meses', plWantPack: 'Quero o Pacote {n}', plNote: 'Mensal não acumula e é pago mês a mês no site, sem cobrança automática. Pacotes valem 2, 4 ou 6 meses a partir do pagamento. Avulsa: Relaxante R$ 180, Sensitiva R$ 250, Mix R$ 390.', plGift: 'Vale-presente', plGiftD: 'A partir de R$ 130, para qualquer sessão. Combinado no WhatsApp.',
+    plH: 'Planos e pacotes', plS: 'Vem sempre? Sai mais barato. Plano mensal por sessão e pacotes de 2, 4 ou 6 sessões — tudo pago no checkout do Mercado Pago.', plMensal: 'Plano mensal', plPerMonth: '/mês', plOnePerMonth: '1 sessão por mês', plNoAcc: 'Não acumula', plWantMonthly: 'Quero o Mensal', plPack: 'Pacote {n}', plValid: 'Vale por {m} meses', plWantPack: 'Quero o Pacote {n}', plNote: 'Mensal não acumula e é pago mês a mês no checkout do Mercado Pago, sem cobrança automática. Pacotes valem 2, 4 ou 6 meses a partir do pagamento. Avulsa: Relaxante R$ 180, Sensitiva R$ 250, Mix R$ 390.', plGift: 'Vale-presente', plGiftD: 'A partir de R$ 130, para qualquer sessão. Combinado no WhatsApp.',
     min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'com cupom', pixHint: 'no Pix',
     oSingle: 'Só esta sessão', oSingleD: 'Paga uma vez, sem compromisso. Aceita o cupom RELAX25.',
-    oMonthly: 'Plano mensal', oMonthlyD: '1 sessão por mês, 10% off. Você marca a 1ª agora e paga mês a mês no site.',
+    oMonthly: 'Plano mensal', oMonthlyD: '1 sessão por mês, 10% off. Você marca a 1ª agora e paga mês a mês no checkout do Mercado Pago.',
     save: 'Economia de', was: 'De', listen: 'Ouvir descrição', pause: 'Pausar', resume: 'Continuar', stopA: 'Parar',
     noTts: 'Seu navegador não tem suporte para áudio.',
     skip: 'Ir para o conteúdo', legalNav: 'Documentos legais',
-    packNote: 'O plano é pago no Pix ou no cartão aqui no site e não soma com cupom. Você marca a 1ª sessão agora; as próximas sessões do pacote você agenda depois, pelo site.',
-    payMethod: 'Como você quer pagar?', payPix: 'Pix', payCard: 'Cartão',
-    cardNumber: 'Número do cartão', cardExpiry: 'Validade', cardCvv: 'CVV',
-    cardName: 'Nome no cartão', cardNamePh: 'Como está no cartão', cardCpf: 'CPF do titular', cardCpfPh: '000.000.000-00',
-    cardCredit: 'Crédito', cardDebit: 'Débito',
-    cardInstallments: 'Parcelas', cardDebitNote: 'No débito, o pagamento é à vista.',
-    cardInstNote: 'Parcelas e juros são os do Mercado Pago para este cartão — o valor que aparece aqui é o exato.',
-    cardSecure: 'Os dados do cartão vão direto ao Mercado Pago e não passam pelo site.',
-    cardLoadErr: 'Não consegui carregar o pagamento com cartão. Tenta de novo ou paga no Pix.',
-    cardBrandErr: 'Não reconheci este cartão. Confere o número ou tenta outro cartão.',
-    cardTokenErr: 'Não consegui validar o cartão. Confere os dados ou tenta outro cartão.',
-    cardErr: 'Não consegui cobrar no cartão agora. Tenta de novo ou paga no Pix.',
-    cardRejected: 'O cartão foi recusado. Confere os dados, tenta outro cartão — ou paga no Pix.',
-    cardCpfErr: 'Coloca o CPF do titular (11 dígitos).',
-    cardNameErr: 'Coloca o nome que está no cartão.',
-    cardInstErr: 'Escolhe as parcelas para pagar no cartão.',
-    cardPayBtn: 'Pagar {v} no cartão', cardPayBtnInst: 'Pagar {n}x de {v} no cartão',
-    cardH: 'Paga no cartão', cardPlanH: 'Paga o plano no cartão',
-    cardCheck: 'Verificar pagamento', paidCard: 'pago no cartão',
-    cardAuthH: 'Confirma no app do banco',
-    cardAuthP: 'O banco pediu uma confirmação. Conclui a verificação no quadro abaixo — assim que confirmar, esta tela atualiza sozinha.',
-    signalCard: 'Sinal da reserva (cartão agora)',
+    packNote: 'O plano é pago no checkout do Mercado Pago e não soma com cupom. Você marca a 1ª sessão agora; as próximas sessões do pacote você agenda depois, pelo site.',
     recSlotH: 'Horário recomendado livre agora', recSlotBtn: 'Usar este horário',
     name: 'Como você quer ser chamado?', namePh: 'Seu nome ou apelido', nameErr: 'Digite pelo menos 3 letras.',
     place: 'Onde vai ser?', studio: 'Na minha suíte (Bela Vista)', home: 'No seu endereço (SP)',
@@ -267,7 +168,7 @@ const T: Record<Lang, Record<string, string>> = {
     demo: 'Horários sujeitos a confirmação rápida no WhatsApp.', dateErr: 'Escolha um dia.', timeErr: 'Escolha um horário.', from: 'Das', to: 'às', unavailable: 'ocupado',
     cont: 'Ver resumo', fill: 'Preencha os campos destacados acima', change: 'Alterar dados', sPack: 'Sessão', sWhen: 'Quando', sLoc: 'Local', sLocStudio: 'Suíte Bela Vista (próximo ao Metrô Anhangabaú)',
     lPack: 'Sessão escolhida', lMonthly: 'Plano mensal (1x por mês)', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano', lCoupon: 'Cupom aplicado',
-    saved: 'Total economizado', total: 'Total', signal: 'Sinal da reserva (Pix agora)', rest: 'Restante após a sessão',
+    saved: 'Total economizado', total: 'Total', signal: 'Sinal da reserva', rest: 'Restante após a sessão',
     prefsH: 'Clima da sessão (opcional)', prefIncenseS: 'Incenso aceso', prefMusicS: 'Música ambiente', seeReviews: 'Ver avaliações', aboutN: 'Thalyson, na Bela Vista (SP)',
     prefIncense: 'Gosto de incenso aceso',
     prefMusic: 'Quero música ambiente tocando',
@@ -329,9 +230,9 @@ const T: Record<Lang, Record<string, string>> = {
     slide4: 'An hour just for you.',
     slide5: 'Warmth, calm and care.',
     slidesAlt: 'Men relaxing during a massage',
-    bookS: 'Takes a minute. You pay by Pix or card on the site and confirm on WhatsApp after.',
+    bookS: 'Takes a minute. You pay in the Mercado Pago checkout and confirm on WhatsApp after.',
     bookH: 'Book your time',
-    ar4D: 'Single: R$ 40 Pix or card deposit to hold your time; the rest after the session. Plan: full total by Pix or card on the site.',
+    ar4D: 'Single: R$ 40 deposit in the Mercado Pago checkout to hold your time; the rest after the session. Plan: full total in the Mercado Pago checkout.',
     ar4T: 'Payment',
     ar3D: 'Arrive freshly showered. You choose incense and music when booking.',
     ar3T: 'Showered',
@@ -353,7 +254,7 @@ const T: Record<Lang, Record<string, string>> = {
     heroRev: 'reviews',
     heroHours: 'Daily, 9am to 10pm',
     heroCompare: 'Compare sessions',
-    heroLine: 'Sessions from {a}. Hold your time with a {s} Pix or card deposit and pay the rest after.',
+    heroLine: 'Sessions from {a}. Hold your time with a {s} deposit in Mercado Pago and pay the rest after.',
     restH1: 'At the 1st session: {v}',
     sFormat: 'Format',
     stepOf: 'Step {a} of {b}',
@@ -381,34 +282,14 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Choose your session', s2: 'How you want it', s3: 'Day, time and your name', s4: 'Review and confirm',
+    payMpBtn: 'Pay with Mercado Pago', payMpNote: 'You pay in the Mercado Pago checkout — Pix, card in full or in installments. Then you come back here with everything confirmed.', payMpWait: 'Opening the Mercado Pago checkout...', payMpErr: 'Could not open the Mercado Pago checkout now. Try again or message me on WhatsApp.', payMpSignal: 'You pay the {v} deposit now; the remaining {r} only after the session.', payMpPlan: 'You pay the full {v} at once.', paidMp: 'paid with Mercado Pago', payCheck: 'I already paid — check now', payRetry: 'Try again', payReturnPendingH: 'Payment pending', payReturnPendingP: 'Mercado Pago has not confirmed the payment yet. If you already paid there, tap check now.', payReturnErrH: 'Payment not completed', payReturnErrP: 'Nothing was charged. You can try again.',
     min: 'min', flowH: 'What happens', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'with coupon', pixHint: 'on Pix',
     oSingle: 'Just this session', oSingleD: 'Pay once, no commitment. The RELAX25 coupon works.',
-    oMonthly: 'Monthly plan', oMonthlyD: '1 session a month, 10% off. Book the 1st now and pay month by month on the site.',
+    oMonthly: 'Monthly plan', oMonthlyD: '1 session a month, 10% off. Book the 1st now and pay month by month in the Mercado Pago checkout.',
     save: 'You save', was: 'Was', listen: 'Listen to description', pause: 'Pause', resume: 'Resume', stopA: 'Stop',
     voiceLow: 'Adapted voice mode for this device', noTts: 'Your browser does not support audio narration.',
     skip: 'Skip to content', legalNav: 'Legal documents',
     packNote: 'The plan is paid by Pix or card on the site and does not stack with coupons. Book the 1st session now; the remaining pack sessions you schedule later, on the site.',
-    payMethod: 'How do you want to pay?', payPix: 'Pix', payCard: 'Card',
-    cardNumber: 'Card number', cardExpiry: 'Expiry', cardCvv: 'CVV',
-    cardName: 'Name on card', cardNamePh: 'As on the card', cardCpf: 'Cardholder CPF', cardCpfPh: '000.000.000-00',
-    cardCredit: 'Credit', cardDebit: 'Debit',
-    cardInstallments: 'Installments', cardDebitNote: 'Debit is charged in full.',
-    cardInstNote: 'Installments and interest are the ones from Mercado Pago for this card — the amount shown here is the exact one.',
-    cardSecure: 'Card data goes straight to Mercado Pago and never touches this site.',
-    cardLoadErr: 'Could not load card payment. Try again or pay by Pix.',
-    cardBrandErr: 'Could not recognize this card. Check the number or try another card.',
-    cardTokenErr: 'Could not validate the card. Check the data or try another card.',
-    cardErr: 'Could not charge the card now. Try again or pay by Pix.',
-    cardRejected: 'The card was declined. Check the data, try another card — or pay by Pix.',
-    cardCpfErr: 'Enter the cardholder CPF (11 digits).',
-    cardNameErr: 'Enter the name as on the card.',
-    cardInstErr: 'Choose the installments to pay by card.',
-    cardPayBtn: 'Pay {v} by card', cardPayBtnInst: 'Pay {n}x of {v} by card',
-    cardH: 'Pay by card', cardPlanH: 'Pay the plan by card',
-    cardCheck: 'Check payment', paidCard: 'paid by card',
-    cardAuthH: 'Confirm in your bank app',
-    cardAuthP: 'The bank asked for confirmation. Complete the verification in the frame below — this screen updates on its own once confirmed.',
-    signalCard: 'Booking deposit (card now)',
     recSlotH: 'Next open recommended slot', recSlotBtn: 'Use this time',
     name: 'What should I call you?', namePh: 'Your first name or nickname', nameErr: 'Enter at least 3 letters.',
     place: 'Where will it be?', studio: 'At my suite (Bela Vista)', home: 'At your address (SP)',
@@ -419,7 +300,7 @@ const T: Record<Lang, Record<string, string>> = {
     demo: 'Times subject to quick confirmation on WhatsApp.', dateErr: 'Choose a day.', timeErr: 'Choose a time.', from: 'From', to: 'to', unavailable: 'booked',
     cont: 'See summary', fill: 'Fill in the highlighted fields above', change: 'Edit details', sPack: 'Session', sWhen: 'Date & time', sLoc: 'Location', sLocStudio: 'Bela Vista Suite (near Anhangabaú Metro)',
     lPack: 'Chosen session', lMonthly: 'Monthly plan (1x a month)', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Plan discount', lCoupon: 'Coupon applied',
-    saved: 'Total saved', total: 'Final total', signal: 'Booking deposit (Pix now)', rest: 'Balance after session',
+    saved: 'Total saved', total: 'Final total', signal: 'Booking deposit', rest: 'Balance after session',
     prefsH: 'Session atmosphere (optional)', prefIncenseS: 'Incense on', prefMusicS: 'Background music', seeReviews: 'See reviews', aboutN: 'Thalyson, in Bela Vista (SP)',
     prefIncense: 'I like incense burning',
     prefMusic: 'I want background music playing',
@@ -481,9 +362,9 @@ const T: Record<Lang, Record<string, string>> = {
     slide4: 'Una hora solo tuya.',
     slide5: 'Calor, calma y cuidado.',
     slidesAlt: 'Hombres relajándose durante el masaje',
-    bookS: 'Toma un minuto. Pagas por Pix o con tarjeta en el sitio y confirmas por WhatsApp después.',
+    bookS: 'Toma un minuto. Pagas en el checkout de Mercado Pago y confirmas por WhatsApp después.',
     bookH: 'Reserva tu horario',
-    ar4D: 'Individual: seña de R$ 40 por Pix o con tarjeta para reservar la hora; el resto después de la sesión. Plan: total por Pix o con tarjeta en el sitio.',
+    ar4D: 'Individual: seña de R$ 40 en el checkout de Mercado Pago para reservar la hora; el resto después de la sesión. Plan: total en el checkout de Mercado Pago.',
     ar4T: 'Pago',
     ar3D: 'Ven recién duchado. Incienso y música los eliges al reservar.',
     ar3T: 'Duchado',
@@ -505,7 +386,7 @@ const T: Record<Lang, Record<string, string>> = {
     heroRev: 'reseñas',
     heroHours: 'Todos los días, 9h a 22h',
     heroCompare: 'Comparar sesiones',
-    heroLine: 'Sesiones desde {a}. Reservas con una seña de {s} por Pix o con tarjeta y pagas el resto después.',
+    heroLine: 'Sesiones desde {a}. Reservas con una seña de {s} en Mercado Pago y pagas el resto después.',
     restH1: 'En la 1ª sesión: {v}',
     sFormat: 'Formato',
     stepOf: 'Paso {a} de {b}',
@@ -533,34 +414,14 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Elige la sesión', s2: 'Cómo lo quieres', s3: 'Día, hora y tu nombre', s4: 'Revisa y confirma',
+    payMpBtn: 'Pagar con Mercado Pago', payMpNote: 'Pagas en el checkout de Mercado Pago — Pix, tarjeta al contado o en cuotas. Después vuelves aquí con todo confirmado.', payMpWait: 'Abriendo el checkout de Mercado Pago...', payMpErr: 'No pude abrir el checkout de Mercado Pago ahora. Intenta de nuevo o escríbeme por WhatsApp.', payMpSignal: 'Pagas la seña de {v} ahora; el resto, {r}, solo después de la sesión.', payMpPlan: 'Pagas el total de {v} de una vez.', paidMp: 'pagado con Mercado Pago', payCheck: 'Ya pagué — verificar ahora', payRetry: 'Intentar de nuevo', payReturnPendingH: 'Pago pendiente', payReturnPendingP: 'Mercado Pago aún no confirmó el pago. Si ya pagaste allí, toca verificar.', payReturnErrH: 'Pago no completado', payReturnErrP: 'No se cobró nada. Puedes intentar de nuevo.',
     min: 'min', flowH: 'Qué pasa', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'con cupón', pixHint: 'en Pix',
     oSingle: 'Solo esta sesión', oSingleD: 'Pagas una vez, sin compromiso. Acepta el cupón RELAX25.',
-    oMonthly: 'Plan mensual', oMonthlyD: '1 sesión por mes, 10% dto. Reservas la 1ª ahora y pagas mes a mes en el sitio.',
+    oMonthly: 'Plan mensual', oMonthlyD: '1 sesión por mes, 10% dto. Reservas la 1ª ahora y pagas mes a mes en el checkout de Mercado Pago.',
     save: 'Ahorro de', was: 'Antes', listen: 'Oír descripción', pause: 'Pausar', resume: 'Continuar', stopA: 'Detener',
     voiceLow: 'Audio adaptado para este dispositivo', noTts: 'Tu navegador no soporta narración en audio.',
     skip: 'Ir al contenido', legalNav: 'Documentos legales',
     packNote: 'El plan se paga por Pix o con tarjeta en el sitio y no se suma al cupón. Reservas la 1ª sesión ahora; las demás sesiones del paquete las agendas después, en el sitio.',
-    payMethod: '¿Cómo quieres pagar?', payPix: 'Pix', payCard: 'Tarjeta',
-    cardNumber: 'Número de tarjeta', cardExpiry: 'Vencimiento', cardCvv: 'CVV',
-    cardName: 'Nombre en la tarjeta', cardNamePh: 'Como figura en la tarjeta', cardCpf: 'CPF del titular', cardCpfPh: '000.000.000-00',
-    cardCredit: 'Crédito', cardDebit: 'Débito',
-    cardInstallments: 'Cuotas', cardDebitNote: 'En débito, el pago es en una sola cuota.',
-    cardInstNote: 'Las cuotas y los intereses son los de Mercado Pago para esta tarjeta: lo que ves aquí es el monto exacto.',
-    cardSecure: 'Los datos de la tarjeta van directo a Mercado Pago y no pasan por el sitio.',
-    cardLoadErr: 'No pude cargar el pago con tarjeta. Intenta de nuevo o paga por Pix.',
-    cardBrandErr: 'No reconocí esta tarjeta. Revisa el número o prueba otra tarjeta.',
-    cardTokenErr: 'No pude validar la tarjeta. Revisa los datos o prueba otra tarjeta.',
-    cardErr: 'No pude cobrar con la tarjeta ahora. Intenta de nuevo o paga por Pix.',
-    cardRejected: 'La tarjeta fue rechazada. Revisa los datos, prueba otra tarjeta, o paga por Pix.',
-    cardCpfErr: 'Ingresa el CPF del titular (11 dígitos).',
-    cardNameErr: 'Ingresa el nombre como figura en la tarjeta.',
-    cardInstErr: 'Elige las cuotas para pagar con tarjeta.',
-    cardPayBtn: 'Pagar {v} con tarjeta', cardPayBtnInst: 'Pagar {n}x de {v} con tarjeta',
-    cardH: 'Paga con tarjeta', cardPlanH: 'Paga el plan con tarjeta',
-    cardCheck: 'Verificar pago', paidCard: 'pagado con tarjeta',
-    cardAuthH: 'Confirma en la app del banco',
-    cardAuthP: 'El banco pidió una confirmación. Completa la verificación en el cuadro de abajo: esta pantalla se actualiza sola cuando confirmes.',
-    signalCard: 'Señal de reserva (tarjeta ahora)',
     recSlotH: 'Horario recomendado libre ahora', recSlotBtn: 'Usar este horario',
     name: '¿Cómo quieres que te llame?', namePh: 'Tu nombre o apodo', nameErr: 'Escribe al menos 3 letras.',
     place: '¿Dónde será?', studio: 'En mi suite (Bela Vista)', home: 'En tu dirección (SP)',
@@ -571,7 +432,7 @@ const T: Record<Lang, Record<string, string>> = {
     demo: 'Horarios sujetos a confirmación rápida en WhatsApp.', dateErr: 'Elige un día.', timeErr: 'Elige un horario.', from: 'De', to: 'a', unavailable: 'ocupado',
     cont: 'Ver resumen', fill: 'Completa los campos marcados arriba', change: 'Cambiar datos', sPack: 'Sesión', sWhen: 'Fecha y horario', sLoc: 'Lugar', sLocStudio: 'Suite Bela Vista (cerca del Metro Anhangabaú)',
     lPack: 'Sesión elegida', lMonthly: 'Plan mensual (1x al mes)', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento del plan', lCoupon: 'Cupón aplicado',
-    saved: 'Total ahorrado', total: 'Total', signal: 'Señal de reserva (Pix ahora)', rest: 'Restante después de la sesión',
+    saved: 'Total ahorrado', total: 'Total', signal: 'Señal de reserva', rest: 'Restante después de la sesión',
     prefsH: 'Ambiente de la sesión (opcional)', prefIncenseS: 'Incienso encendido', prefMusicS: 'Música ambiente', seeReviews: 'Ver reseñas', aboutN: 'Thalyson, en Bela Vista (SP)',
     prefIncense: 'Me gusta con incienso encendido',
     prefMusic: 'Quiero música ambiental sonando',
@@ -739,7 +600,7 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = HOME_REVIEWS;
 const dr = (p: { min: number; max: number }, l?: Lang) => (p.max > p.min ? `${p.min} ${l === 'en' ? 'to' : 'a'} ${p.max}` : `${p.min}`);
 const MASSAGES = PACKAGES.filter((p) => p.combo > 0);
 // Planos RASSAMA por sessão (decisão do dono, 2026-12-09): mensal −10% (não acumula),
-// pacotes P2 −10% / P4 −15% / P6 −20%, válidos 2/4/6 meses. Pagos no site via Pix.
+// pacotes P2 −10% / P4 −15% / P6 −20%, válidos 2/4/6 meses. Pagos no checkout do Mercado Pago.
 const PLANOS_MENSAIS = (['classica', 'sensitiva', 'completa'] as const).map((id) => ({
   id, mensal: PRECO_MENSAL[id], avulsa: SESSOES_CATALOGO.find((x) => x.slug === id)?.valor ?? 0,
 }));
@@ -774,7 +635,7 @@ const DOCS: Record<DocId, { title: string; body: ReactNode }> = {
     <H>1. Prestador</H><P>{LEGAL.RAZAO}, CNPJ {LEGAL.CNPJ}, {LEGAL.ENDERECO}, {LEGAL.EMAIL}.</P>
     <H>2. Serviço</H><P>Massagem e serviços de estética masculina, exclusivos para maiores de 18 anos, conforme o pacote escolhido. As descrições são informativas; massagem não substitui tratamento médico e não promete resultado de saúde.</P>
     <H>3. Solicitação e confirmação</H><P>O horário só está garantido após o pagamento aprovado no site (sinal de R$ 40 na avulsa, ou o total do plano). A disponibilidade mostrada é a agenda real. Depois do pagamento aprovado, a confirmação final é no WhatsApp, com todos os detalhes da reserva.</P>
-    <H>4. Preços e planos</H><P>Os valores são exibidos em reais. O sinal confirma a reserva e é abatido do total; o restante é pago após a sessão. O plano mensal (1 sessão por mês, 10% de desconto) e os pacotes de 2, 4 ou 6 sessões (10%, 15% e 20% de desconto, validade de 2, 4 e 6 meses) não acumulam com cupom; são pagos no site via Pix ou cartão, com o total de uma vez. O mensal é pago mês a mês, sem cobrança automática. As sessões seguintes do pacote são agendadas pelo site conforme disponibilidade. O deslocamento para atendimento no seu endereço é calculado depois e confirmado no WhatsApp antes de fechar. Parcelamento no cartão pode ter taxas, informadas antes do pagamento.</P>
+    <H>4. Preços e planos</H><P>Os valores são exibidos em reais. O sinal confirma a reserva e é abatido do total; o restante é pago após a sessão. O plano mensal (1 sessão por mês, 10% de desconto) e os pacotes de 2, 4 ou 6 sessões (10%, 15% e 20% de desconto, validade de 2, 4 e 6 meses) não acumulam com cupom; são pagos no checkout do Mercado Pago, com o total de uma vez. O mensal é pago mês a mês, sem cobrança automática. As sessões seguintes do pacote são agendadas pelo site conforme disponibilidade. O deslocamento para atendimento no seu endereço é calculado depois e confirmado no WhatsApp antes de fechar. O parcelamento é feito dentro do checkout do Mercado Pago e pode ter taxas, informadas lá antes do pagamento.</P>
     <H>5. Conduta e higiene</H><P>Exige-se respeito mútuo e higiene pessoal (estar já de banho tomado no horário combinado, tanto na suíte quanto em domicílio). O terapeuta pode encerrar a sessão, sem devolução do valor dos serviços já prestados, em caso de desrespeito, assédio, sintomas infecciosos/gripais evidentes, uso de drogas, embriaguez ou risco à segurança. Informe previamente condições de saúde e alergias.</P>
     <H>6. Lei aplicável</H><P>Lei brasileira, incluindo o Código de Defesa do Consumidor. Foro do domicílio do consumidor.</P></>) },
   refund: { title: 'Política de Cancelamento e Reembolso', body: (<>
@@ -1482,11 +1343,6 @@ const CSS = `
 @media(min-width:640px){.wiz-nav{max-width:520px}}
 .wiz-nav .btn-ui{width:100%}
 .pay-h{font:500 21px/1.25 var(--f-serif),'Fraunces',Georgia,serif;margin:0 0 4px}
-.mp-field{display:block;width:100%;min-height:56px;border-radius:18px;background:var(--surf);border:1.5px solid var(--line);overflow:hidden}
-.mp-field iframe{width:100%;height:56px;border:0;display:block}
-.mp-field:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--rg)}
-.mp-3ds{width:100%;height:480px;border:0;border-radius:18px;background:var(--surf)}
-@media(max-width:640px){.mp-3ds{height:440px}}
 .row-v{min-width:0;max-width:64%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(min-width:640px){.end-card{padding:40px}}
 `;
@@ -1553,37 +1409,20 @@ export default function App() {
   const [ageOk, setAgeOk] = useState(false);
   const [healthOk, setHealthOk] = useState(false);
   const [sendErr, setSendErr] = useState('');
-  // Pagamento criado (Pix ou cartão — o nome `pix` é histórico: antes só
-  // existia Pix). No cartão, qr/copia ficam vazios e valem metodo,
-  // parcelas, parcelaValor e, quando o banco pede 3DS, authUrl/authCreq.
-  const [pix, setPix] = useState<{
-    paymentId: string; qr: string; copia: string; total: number; sinal: number; expira: string;
-    metodo?: 'pix' | 'cartao'; tipoCartao?: string | null; parcelas?: number; parcelaValor?: number;
-    authUrl?: string | null; authCreq?: string | null;
+  // Pagamento via Checkout Pro: a preferência é criada no passo 4 e o
+  // navegador redireciona para o Mercado Pago na hora — o estado
+  // `pagamento` só ganha conteúdo na VOLTA (?checkout=...&payment_id=...),
+  // quando a tela consulta o status na API. O `retorno` guarda de qual
+  // back_url a cliente voltou (sucesso/pendente/erro).
+  const [pagamento, setPagamento] = useState<{
+    paymentId: string; total: number; sinal: number;
   } | null>(null);
-  // Método escolhido no passo 4 (Pix ou cartão). O cartão usa os campos
-  // seguros do MercadoPago.js — ver o bloco no topo do arquivo.
-  const [metodo, setMetodo] = useState<'pix' | 'cartao'>('pix')
-  const [cartaoPronto, setCartaoPronto] = useState(false) // SDK carregado + campos montados
-  const [cartaoErro, setCartaoErro] = useState('')
-  const [cartaoTipos, setCartaoTipos] = useState<MpPaymentMethod[]>([]) // crédito/débito do BIN
-  const [cartaoTipo, setCartaoTipo] = useState<'credit_card' | 'debit_card' | null>(null)
-  const [cartaoBandeira, setCartaoBandeira] = useState('') // payment_method_id: visa, master, debvisa...
-  const [cartaoEmissor, setCartaoEmissor] = useState<number | null>(null)
-  const [cartaoParcelas, setCartaoParcelas] = useState<MpPayerCost[]>([]) // payer_costs REAIS do MP
-  const [cartaoParcela, setCartaoParcela] = useState(1)
-  const [cartaoNome, setCartaoNome] = useState('')
-  const [cartaoCpf, setCartaoCpf] = useState('')
-  const [cartaoEnviando, setCartaoEnviando] = useState(false)
-  const mpRef = useRef<MpInstance | null>(null)
-  const mpCamposRef = useRef<MpField[]>([])
-  const mpBinRef = useRef('')
-  const desafioFormRef = useRef<HTMLFormElement>(null)
-  const [pixErr, setPixErr] = useState('');
-  const [pixGerando, setPixGerando] = useState(false);
-  const [pixPago, setPixPago] = useState(false);
-  const [pixVerificando, setPixVerificando] = useState(false);
-  const [gateErr, setGateErr] = useState('');
+  const [pago, setPago] = useState(false);
+  const [retorno, setRetorno] = useState<{ tipo: 'sucesso' | 'pendente' | 'erro'; paymentId: string } | null>(null);
+  const retornoRef = useRef<{ tipo: 'sucesso' | 'pendente' | 'erro'; paymentId: string } | null>(null);
+  const [payErr, setPayErr] = useState('');
+  const [payGerando, setPayGerando] = useState(false);
+  const [payVerificando, setPayVerificando] = useState(false);  const [gateErr, setGateErr] = useState('');
   const [optIn, setOptIn] = useState(false);
   const [hp, setHp] = useState('');
   const [busy, setBusy] = useState<Busy>([]);
@@ -1625,11 +1464,22 @@ export default function App() {
       const pkgQ = SLUG_TO_PKG[(q.get('sessao') || '').toLowerCase()] || '';
       const couponQ = (q.get('cupom') || '').trim().toUpperCase();
       if (pkgQ || couponQ || q.has('agendar')) deepLink.current = { pkg: pkgQ, coupon: couponQ, book: true };
+      // Volta do Mercado Pago: back_urls trazem ?checkout=sucesso|pendente
+      // |erro + payment_id. Guarda para o efeito de retorno aplicar
+      // quando o site abrir (sem passar pela tela de boas-vindas).
+      const paymentIdRetorno = q.get('payment_id') ?? '';
+      if (/^[A-Za-z0-9_-]{1,64}$/.test(paymentIdRetorno)) {
+        const tipoQ = q.get('checkout');
+        retornoRef.current = {
+          tipo: tipoQ === 'erro' ? 'erro' : tipoQ === 'pendente' ? 'pendente' : 'sucesso',
+          paymentId: paymentIdRetorno,
+        };
+      }
     } catch { /* */ }
     const onboarded = store.get('thaly_onboard_final') === 'yes';
     // Sem espera artificial: abre assim que o navegador terminou de montar a página.
     const id = setTimeout(() => {
-      if (onboarded) { setAgeOk(true); setPhase('site'); } else setPhase('welcome');
+      if (onboarded || retornoRef.current) { setAgeOk(true); setPhase('site'); } else setPhase('welcome');
     }, 0);
     return () => clearTimeout(id);
   }, []);
@@ -1864,22 +1714,17 @@ export default function App() {
     const pk = pkg.L.pt;
     const fullAddr = `${clean(data.street)}, ${clean(data.number)}${data.comp ? ' - ' + clean(data.comp) : ''} - ${clean(data.bairro)}${data.cep ? ` (CEP ${data.cep})` : ''}`;
     const locTxt = isHome ? `No meu endereço: ${fullAddr}` : 'Na sua suíte (Bela Vista)';
-    if (pixPago && pix) {
+    if (pago && pagamento) {
       let m = `Oi, Thalyson! Sou ${clean(data.name)} e confirmei meu agendamento:\n\n`;
       m += `• Sessão: ${pk.title} (${invoice.dur} min)\n`;
-      if (hasPlan) m += pix.metodo === 'cartao'
-        ? `• Plano: ${offerLabel} — ${money(pix.total)} pago no cartão${(pix.parcelas ?? 1) > 1 ? ` (${pix.parcelas}x de ${money(pix.parcelaValor ?? pix.sinal)})` : ''}${isMonthly ? ' (1 sessão por mês)' : ` (${planSessions} sessões, esta é a 1ª)`}\n`
-        : `• Plano: ${offerLabel} — ${money(pix.total)} pago no Pix${isMonthly ? ' (1 sessão por mês)' : ` (${planSessions} sessões, esta é a 1ª)`}\n`;
+      if (hasPlan) m += `• Plano: ${offerLabel} — ${money(pagamento.total)} pago no Mercado Pago${isMonthly ? ' (1 sessão por mês)' : ` (${planSessions} sessões, esta é a 1ª)`}\n`;
       else m += `• Formato: Avulsa\n`;
       m += `• Quando: ${dStr} às ${data.time}\n`;
       m += `• Onde: ${locTxt}\n`;
       if (isHome) m += `• Mapa: ${mapsLink()}\n`;
       m += `• Nome: ${clean(data.name)}\n`;
-      m += `• Total: ${money(pix.total)}\n`;
-      m += pix.metodo === 'cartao'
-        ? `• Pago no cartão: ${money(pix.sinal)}${(pix.parcelas ?? 1) > 1 ? ` (${pix.parcelas}x de ${money(pix.parcelaValor ?? pix.sinal)})` : ' (à vista)'}\n`
-        : `• Pago no Pix: ${money(pix.sinal)}\n`;
-      if (!hasPlan && invoice.rest > 0) m += `• Restante após a sessão: ${money(invoice.rest)}\n`;
+      m += `• Total: ${money(pagamento.total)}\n`;
+      m += `• Pago no Mercado Pago: ${money(pagamento.sinal)}\n`;      if (!hasPlan && invoice.rest > 0) m += `• Restante após a sessão: ${money(invoice.rest)}\n`;
       if (coupon.applied) m += `• Cupom ${coupon.applied} aplicado.\n`;
       m += `Me confirma o horário?`;
       return waLink(m);
@@ -1899,7 +1744,7 @@ export default function App() {
     const endDateTime = `${endDay}T${fromMin(endMinTotal % 1440).replace(':', '')}00`;
     const text = encodeURIComponent(`Massagem: ${pkg.L.pt.title} - Thalyson`);
     const hygieneNote = isHome ? 'Estar já de banho tomado quando o massagista chegar.' : 'Ir já de banho tomado.';
-    const details = encodeURIComponent(hasPlan ? `${offerLabel}: ${money(invoice.total)} ${pix?.metodo === 'cartao' ? 'pago no cartão' : 'pago no Pix'}. ${hygieneNote}` : `Total: ${money(invoice.total)}. Sinal: ${money(invoice.sinal)} ${pix?.metodo === 'cartao' ? 'no cartão' : `via Pix (${C.PIX_KEY})`}. Restante após a sessão: ${money(invoice.rest)}. ${hygieneNote}`);
+    const details = encodeURIComponent(hasPlan ? `${offerLabel}: ${money(invoice.total)} pago no Mercado Pago. ${hygieneNote}` : `Total: ${money(invoice.total)}. Sinal: ${money(invoice.sinal)} no Mercado Pago. Restante após a sessão: ${money(invoice.rest)}. ${hygieneNote}`);
     const location = encodeURIComponent(isHome ? `${data.street}, ${data.number} - ${data.bairro}, São Paulo` : 'Bela Vista, São Paulo - SP');
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${startDateTime}/${endDateTime}&details=${details}&location=${location}&ctz=America/Sao_Paulo`;
   };
@@ -1911,12 +1756,15 @@ export default function App() {
     safeTrack('revisar_valores', { sessao: pkg.id, plano: offerEff, local: data.locType });
   };
 
-  const gerarPix = async () => {
+  // Checkout Pro: cria a preferência no servidor e redireciona para o
+  // checkout do Mercado Pago. A cliente paga lá dentro (Pix, cartão à
+  // vista ou parcelado) e volta pelos back_urls (?checkout=...).
+  const irParaMercadoPago = async () => {
     if (!step3Valid) { setTouched(true); showToast(t('fill')); setView(3); return; }
     if (!healthOk) { vibrate(50); setSendErr(t('needHealth')); document.getElementById('health-ok')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (!ageOk) { vibrate(50); setSendErr(t('needAge')); return; }
     if (!data.date || !data.time) return;
-    setSendErr(''); setPixErr(''); setPixGerando(true);
+    setSendErr(''); setPayErr(''); setPayGerando(true);
     try {
       const r = await fetch('/api/checkout', {
         method: 'POST',
@@ -1931,259 +1779,82 @@ export default function App() {
           ...(!hasPlan && coupon.applied ? { cupom: coupon.applied } : {}),
         }),
       });
-      const j = (await r.json()) as { paymentId?: string; qrCodeBase64?: string; copiaECola?: string; total?: number; valorSinal?: number; expiraEm?: string; erro?: string };
-      if (!r.ok || !j.paymentId || !j.qrCodeBase64 || !j.copiaECola) { setPixErr(j.erro ?? t('pixErr')); return; }
-      setPix({ paymentId: j.paymentId, qr: j.qrCodeBase64, copia: j.copiaECola, total: j.total ?? invoice.total, sinal: j.valorSinal ?? invoice.sinal, expira: j.expiraEm ?? '', metodo: 'pix' });
-      safeTrack('pix_gerado', { sessao: pkg.id, plano: planId ?? 'avulsa', valor: j.valorSinal ?? invoice.sinal });
+      const j = (await r.json()) as { preferenceId?: string; initPoint?: string; erro?: string };
+      if (!r.ok || !j.initPoint) { setPayErr(j.erro ?? t('payMpErr')); return; }
+      safeTrack('mp_checkout_aberto', { sessao: pkg.id, plano: planId ?? 'avulsa', valor: invoice.sinal });
+      window.location.href = j.initPoint;
     } catch {
-      setPixErr(t('pixErr'));
+      setPayErr(t('payMpErr'));
     } finally {
-      setPixGerando(false);
+      setPayGerando(false);
     }
   };
 
-  // --- Cartão (Checkout Transparente) ------------------------------------
-  // Limpa tudo que depende do BIN digitado (bandeira, tipo, parcelas).
-  const limparCartao = useCallback(() => {
-    mpBinRef.current = '';
-    setCartaoTipos([]); setCartaoTipo(null); setCartaoBandeira(''); setCartaoEmissor(null);
-    setCartaoParcelas([]); setCartaoParcela(1); setCartaoErro('');
-  }, []);
+  type ReservaStatus = {
+    sessao: string; data: string; hora: string; nome: string;
+    total: number; sinal: number; plano: string; cupom: string;
+  } | null
 
-  // Escolhe o método (crédito ou débito) de um BIN já detectado e carrega
-  // as parcelas REAIS do MP (crédito) ou fixa 1x (débito).
-  const escolherMetodoBin = async (mp: MpInstance, metodoBin: MpPaymentMethod, bin: string) => {
-    setCartaoTipo(metodoBin.payment_type_id as 'credit_card' | 'debit_card');
-    setCartaoBandeira(metodoBin.id);
-    setCartaoEmissor(metodoBin.issuer ? metodoBin.issuer.id : null);
-    setCartaoParcelas([]); setCartaoParcela(1);
-    if (metodoBin.additional_info_needed?.includes('issuer_id')) {
-      try {
-        const emissores = await mp.getIssuers({ paymentMethodId: metodoBin.id, bin });
-        if (emissores.length > 0) setCartaoEmissor(emissores[0].id);
-      } catch { /* fica o emissor do método */ }
-    }
-    if (metodoBin.payment_type_id === 'credit_card') {
-      try {
-        const lista = await mp.getInstallments({ amount: invoice.sinal, bin, paymentTypeId: 'credit_card' });
-        const custos = lista[0]?.payer_costs ?? [];
-        if (custos.length === 0) { setCartaoErro(t('cardInstErr')); return; }
-        setCartaoParcelas(custos);
-        setCartaoParcela(1);
-      } catch {
-        setCartaoErro(t('cardInstErr'));
-      }
-    } else {
-      // Débito: à vista — uma única "parcela" com o valor cheio.
-      setCartaoParcelas([{ installments: 1, installment_amount: invoice.sinal, total_amount: invoice.sinal, recommended_message: '' }]);
-      setCartaoParcela(1);
-    }
-  };
-
-  // BIN digitado no campo seguro: descobre a bandeira e o tipo (crédito
-  // e/ou débito) e carrega as parcelas. O número do cartão nunca sai do
-  // iframe do MP — aqui só chega o BIN.
-  const aoMudarBin = useCallback(async (bin: string) => {
-    if (!bin || bin === mpBinRef.current) return;
-    mpBinRef.current = bin;
-    setCartaoTipos([]); setCartaoTipo(null); setCartaoBandeira(''); setCartaoEmissor(null);
-    setCartaoParcelas([]); setCartaoParcela(1); setCartaoErro('');
-    const mp = mpRef.current;
-    if (!mp) return;
+  // Consulta o status do pagamento na API (nunca confia no navegador)
+  // e, quando aprovado, reconstrói a reserva a partir do metadata do
+  // pagamento — o estado do navegador se perdeu no redirecionamento ao
+  // Mercado Pago. Aprovado aqui = pagamento aprovado lá; o atendimento
+  // é criado pelo webhook (assíncrono) e a confirmação final vai no
+  // WhatsApp.
+  const checarPagamento = useCallback(async () => {
+    if (!pagamento || pago) return;
+    setPayVerificando(true);
     try {
-      const { results } = await mp.getPaymentMethods({ bin });
-      const validos = (results ?? []).filter((r) => r.payment_type_id === 'credit_card' || r.payment_type_id === 'debit_card');
-      if (validos.length === 0) { setCartaoErro(t('cardBrandErr')); return; }
-      setCartaoTipos(validos);
-      // Prefere crédito (permite parcelar); se o cartão só tem débito, vai de débito à vista.
-      const escolhido = validos.find((r) => r.payment_type_id === 'credit_card') ?? validos[0];
-      await escolherMetodoBin(mp, escolhido, bin);
-    } catch {
-      setCartaoErro(t('cardBrandErr'));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [invoice.sinal]);
-
-  // Cartão múltiplo (crédito + débito): o cliente escolhe o tipo.
-  const escolherTipoCartao = (tipo: 'credit_card' | 'debit_card') => {
-    const mp = mpRef.current;
-    if (!mp) return;
-    const alvo = cartaoTipos.find((r) => r.payment_type_id === tipo);
-    if (!alvo) return;
-    void escolherMetodoBin(mp, alvo, mpBinRef.current);
-  };
-
-  // Monta os campos seguros do cartão quando a aba Cartão abre no passo 4.
-  // Os divs mp-card-number/expiry/cvv só existem nesse estado — o efeito
-  // roda depois do render, então eles já estão no DOM.
-  useEffect(() => {
-    if (metodo !== 'cartao' || view !== 4 || !reviewed || pix) return undefined;
-    // A aba Cartão só existe com a chave pública (o seletor não a mostra
-    // sem ela), então aqui a chave sempre existe — sem estado de "cartão
-    // indisponível" no ar.
-    let vivo = true;
-    setCartaoErro('');
-    carregarMpJs()
-      .then(() => {
-        if (!vivo || !window.MercadoPago) return;
-        const mp = new window.MercadoPago(MP_PUBLIC_KEY, { locale: 'pt-BR' });
-        mpRef.current = mp;
-        const estilo = { fontSize: '17px', color: '#161412', fontFamily: 'inherit' };
-        const num = mp.fields.create('cardNumber', { placeholder: '0000 0000 0000 0000', style: estilo }).mount('mp-card-number');
-        const exp = mp.fields.create('expirationDate', { placeholder: 'MM/AA', style: estilo }).mount('mp-card-expiry');
-        const cvv = mp.fields.create('securityCode', { placeholder: 'CVV', style: estilo }).mount('mp-card-cvv');
-        mpCamposRef.current = [num, exp, cvv];
-        num.on('binChange', (d) => { void aoMudarBin(d.bin); });
-        if (vivo) setCartaoPronto(true);
-      })
-      .catch(() => { if (vivo) setCartaoErro(t('cardLoadErr')); });
-    return () => {
-      vivo = false;
-      for (const c of mpCamposRef.current) { try { c.unmount(); } catch { /* campo já saiu */ } }
-      mpCamposRef.current = [];
-      mpRef.current = null;
-      setCartaoPronto(false);
-    };
-  }, [metodo, view, reviewed, pix, aoMudarBin]);
-
-  // Desafio 3DS: o MP devolve authUrl + authCreq; o desafio é um POST do
-  // navegador para o banco, dentro do iframe mp-3ds-frame. O form é
-  // enviado sozinho quando aparece na tela.
-  useEffect(() => {
-    if (pix?.authUrl && pix?.authCreq) desafioFormRef.current?.submit();
-  }, [pix?.authUrl, pix?.authCreq]);
-
-  // Cria o token no navegador (MercadoPago.js) e cobra no servidor.
-  // O token é o único dado do cartão que sai daqui — número, validade e
-  // CVV ficam nos iframes do MP e nunca chegam neste fetch.
-  const pagarCartao = async () => {
-    if (!step3Valid) { setTouched(true); showToast(t('fill')); setView(3); return; }
-    if (!healthOk) { vibrate(50); setSendErr(t('needHealth')); document.getElementById('health-ok')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (!ageOk) { vibrate(50); setSendErr(t('needAge')); return; }
-    if (!data.date || !data.time) return;
-    const cpfDigitos = cartaoCpf.replace(/\D/g, '');
-    if (cpfDigitos.length !== 11) { setPixErr(t('cardCpfErr')); return; }
-    if (cartaoNome.trim().length < 2) { setPixErr(t('cardNameErr')); return; }
-    if (!cartaoBandeira || !cartaoTipo) { setPixErr(t('cardBrandErr')); return; }
-    if (cartaoTipo === 'credit_card' && cartaoParcelas.length === 0) { setPixErr(t('cardInstErr')); return; }
-    const mp = mpRef.current;
-    if (!mp) { setPixErr(t('cardLoadErr')); return; }
-    setSendErr(''); setPixErr(''); setCartaoEnviando(true);
-    try {
-      let token: { id: string };
-      try {
-        token = await mp.fields.createCardToken({
-          cardholderName: cartaoNome.trim(),
-          identificationType: 'CPF',
-          identificationNumber: cpfDigitos,
-        });
-      } catch {
-        setPixErr(t('cardTokenErr'));
-        return;
-      }
-      const r = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessao: pkg.id,
-          data: dateKey(data.date),
-          hora: data.time,
-          nome: data.name.trim(),
-          whatsapp: zapDigitos,
-          ...(hasPlan ? { plano: planId } : {}),
-          ...(!hasPlan && coupon.applied ? { cupom: coupon.applied } : {}),
-          metodo: 'cartao',
-          cardToken: token.id,
-          parcelas: cartaoParcela,
-          paymentMethodId: cartaoBandeira,
-          ...(cartaoEmissor !== null ? { issuerId: cartaoEmissor } : {}),
-          identificationType: 'CPF',
-          identificationNumber: cpfDigitos,
-          cardholderName: cartaoNome.trim(),
-        }),
-      });
-      const j = (await r.json()) as {
-        paymentId?: string; status?: string; statusDetail?: string; tipoCartao?: string;
-        valorCobrado?: number; parcelas?: number; parcelaValor?: number;
-        total?: number; authUrl?: string | null; authCreq?: string | null; erro?: string;
-      };
-      if (!r.ok || !j.paymentId) { setPixErr(j.erro ?? t('cardErr')); return; }
-      setPix({
-        paymentId: j.paymentId, qr: '', copia: '', total: j.total ?? invoice.total,
-        sinal: j.valorCobrado ?? invoice.sinal, expira: '', metodo: 'cartao',
-        tipoCartao: j.tipoCartao ?? cartaoTipo, parcelas: j.parcelas ?? cartaoParcela,
-        parcelaValor: j.parcelaValor ?? invoice.sinal,
-        authUrl: j.authUrl ?? null, authCreq: j.authCreq ?? null,
-      });
-      safeTrack('cartao_gerado', { sessao: pkg.id, plano: planId ?? 'avulsa', valor: j.valorCobrado ?? invoice.sinal, parcelas: j.parcelas ?? cartaoParcela });
-      // Aprovado na hora: confirma direto; senão o polling acompanha
-      // (pendente, desafio 3DS) até aprovar ou recusar.
-      if (j.status === 'approved') {
-        setPixPago(true);
-        setDone(true);
-        store.set('thaly_returning_final', 'yes');
-        store.del(DRAFT_KEY);
-        safeTrack('cartao_aprovado', { sessao: pkg.id });
-        scrollToRef(bookRef, 60);
-      }
-    } catch {
-      setPixErr(t('cardErr'));
-    } finally {
-      setCartaoEnviando(false);
-    }
-  };
-
-  const checarPix = useCallback(async () => {
-    if (!pix || pixPago) return;
-    setPixVerificando(true);
-    try {
-      const r = await fetch(`/api/checkout/${encodeURIComponent(pix.paymentId)}`, { cache: 'no-store' });
+      const r = await fetch(`/api/checkout/${encodeURIComponent(pagamento.paymentId)}`, { cache: 'no-store' });
       if (!r.ok) return;
-      const j = (await r.json()) as { status?: string };
+      const j = (await r.json()) as { status?: string; reserva?: ReservaStatus };
       if (j.status === 'approved') {
-        setPixPago(true);
+        const res = j.reserva ?? null;
+        if (res) {
+          const dia = days.find((x) => dateKey(x.d) === res.data)?.d ?? null;
+          if (dia) {
+            set({ packageId: res.sessao, date: dia, time: res.hora, name: res.nome });
+            setOffer((res.plano === 'monthly' || res.plano === 'pack2' || res.plano === 'pack4' || res.plano === 'pack6' ? res.plano : 'single') as Offer);
+            if (res.cupom) setCoupon({ input: '', applied: res.cupom, value: C.COUPONS[res.cupom] ?? 0, error: '' });
+          }
+          setPagamento({ paymentId: pagamento.paymentId, total: res.total, sinal: res.sinal });
+        }
+        setPago(true);
         setDone(true);
         store.set('thaly_returning_final', 'yes');
         store.del(DRAFT_KEY);
-        safeTrack('pix_aprovado', { sessao: pkg.id });
+        safeTrack('mp_aprovado', { sessao: res?.sessao ?? pkg.id });
+        try { window.history.replaceState(null, '', window.location.pathname); } catch { /* */ }
         scrollToRef(bookRef, 60);
-      } else if ((j.status === 'rejected' || j.status === 'expired') && pix.metodo === 'cartao') {
-        // Cartão recusado: o token é de uso único e o pagamento morreu —
-        // limpa e deixa tentar outro cartão (ou o Pix) do zero.
-        setPixErr(t('cardRejected'));
-        setPix(null);
-        limparCartao();
+      } else if (j.status === 'rejected' || j.status === 'expired') {
+        setPayErr(t('payReturnErrP'));
+        setRetorno({ tipo: 'erro', paymentId: pagamento.paymentId });
       }
     } catch { /* tenta de novo no próximo ciclo */ } finally {
-      setPixVerificando(false);
+      setPayVerificando(false);
     }
-  }, [pix, pixPago, pkg.id, limparCartao]);
+  }, [pagamento, pago, days, pkg.id]);
 
-  const copyPixCode = async () => {
-    if (!pix) return;
-    const ok = await copyText(pix.copia);
-    showToast(ok ? t('pixCopied2') : pix.copia);
-  };
-
-  // Mudou a escolha depois do Pix gerado: o Pix era do horário antigo, descarta e gera outro.
-  const pixFirst = useRef(true);
+  // Mudou a escolha depois da volta do Mercado Pago sem pagar: a
+  // preferência era do horário antigo — descarta o retorno pendente.
+  const retornoFirst = useRef(true);
   useEffect(() => {
-    if (pixFirst.current) { pixFirst.current = false; return; }
-    if (!pixPago) { setPix(null); setPixErr(''); limparCartao(); }
+    if (retornoFirst.current) { retornoFirst.current = false; return; }
+    if (!pago) { setPagamento(null); setRetorno(null); setPayErr(''); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.packageId, offer, data.date, data.time, coupon.applied]);
 
   // Poll do pagamento a cada 5 s até aprovar (o webhook cria o atendimento; a tela só afirma quando o status vira approved).
   useEffect(() => {
-    if (!pix || pixPago) return undefined;
-    const id = setInterval(() => { void checarPix(); }, 5000);
+    if (!pagamento || pago) return undefined;
+    void checarPagamento();
+    const id = setInterval(() => { void checarPagamento(); }, 5000);
     return () => clearInterval(id);
-  }, [pix, pixPago, checarPix]);
+  }, [pagamento, pago, checarPagamento]);
 
   const resetBooking = () => {
     setTouched(false); setHealthOk(false); setDone(false); setReviewed(false); setOffer('single'); setView(1);
-    setPix(null); setPixPago(false); setPixErr(''); setSendErr('');
-    setMetodo('pix'); limparCartao(); setCartaoNome(''); setCartaoCpf('');
+    setPagamento(null); setPago(false); setRetorno(null); setPayErr(''); setSendErr('');
     setData((p) => ({ ...p, whatsapp: '', locType: 'studio', cep: '', street: '', number: '', comp: '', bairro: '', date: null, time: '', packageId: '', incense: true, music: true }));
   };
   const restart = () => {
@@ -2219,6 +1890,33 @@ export default function App() {
   const minVisual = getVisualPrice(minMassagePrice);
   const allReviews = HOME_REVIEWS[lang];
   const visibleReviews = showAllReviews ? allReviews : allReviews.slice(0, 3);
+
+  // ---- Volta do Mercado Pago: abre o passo 4 e começa a consultar o status ----
+  useEffect(() => {
+    if (phase !== 'site' || !retornoRef.current) return;
+    const r = retornoRef.current;
+    retornoRef.current = null;
+    // Restaura a escolha do rascunho (o estado se perdeu no redirect):
+    // sem ela o passo 4 não renderiza (chosen=false) e a tela de retorno
+    // some. Se não houver rascunho, o polling aprova e reconstrói tudo
+    // do metadata do pagamento.
+    try {
+      const raw = store.get(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as Draft;
+        if (d && PACKAGES.some((p) => p.id === d.packageId)) {
+          const day = d.date ? days.find((x) => dateKey(x.d) === d.date)?.d ?? null : null;
+          set({ packageId: d.packageId, date: day, time: day ? d.time : '', locType: d.locType });
+          setOffer(d.offer === 'monthly' ? 'monthly' : 'single');
+        }
+      }
+    } catch { /* sem rascunho: o polling reconstrói do metadata */ }
+    setPagamento({ paymentId: r.paymentId, total: 0, sinal: 0 });
+    setRetorno(r);
+    setReviewed(true);
+    setView(4);
+    scrollToRef(bookRef, 400);
+  }, [phase]);
 
   // ---- Deep links (?sessao=, ?cupom=, ?agendar) aplicados quando o site abre ----
   useEffect(() => {
@@ -2613,12 +2311,12 @@ export default function App() {
                   <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 c-ok" style={{ background: 'color-mix(in srgb,var(--ok) 18%,transparent)' }}><Icon name="check" size={32} /></div>
                   <h2 className="serif text-4xl font-light mb-4">{t(hasPlan ? 'donePlanH' : 'donePixH')}</h2>
                   <p className="leading-relaxed mb-4 c-mute">{t(hasPlan ? 'donePlanP' : 'donePixP')}</p>
-                  {pixPago && pix && <p className="font-bold mb-8 numw">{hasPlan ? `${offerLabel} · ${pt.title} · ${money(pix.total)} (${pix.metodo === 'cartao' ? t('paidCard') : t('paidPix')})` : `${pt.title} · ${money(pix.total)} (${pix.metodo === 'cartao' ? t('signalCard') : t('signal')}: ${money(pix.sinal)} — pago)`}</p>}
+                  {pago && pagamento && <p className="font-bold mb-8 numw">{hasPlan ? `${offerLabel} · ${pt.title} · ${money(pagamento.total)} (${t('paidMp')})` : `${pt.title} · ${money(pagamento.total)} (${t('signal')}: ${money(pagamento.sinal)} — pago)`}</p>}
                   <div className="btn-col max-w-sm">
                     <Button asChild className="btn-ui btn-p w-full">
                       <a href={sentLink || whatsappLink()} target="_blank" rel="noopener noreferrer">{t('confirmWa')}</a>
                     </Button>
-                    {pixPago && googleCalendarLink() && (
+                    {pago && googleCalendarLink() && (
                       <Button asChild className="btn-ui btn-g w-full">
                         <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer"><Icon name="cal" size={16} /> {t('addCal')}</a>
                       </Button>
@@ -2978,161 +2676,39 @@ export default function App() {
                           {!ageOk && renderAge('age-ok')}
                         </div>
 
-                        {/* Método de pagamento: Pix ou cartão (Checkout
-                            Transparente). A escolha some depois que o
-                            pagamento é criado — trocar o método no meio
-                            invalidaria o pagamento pendente. A aba Cartão
-                            só aparece com a chave pública do MP
-                            (NEXT_PUBLIC_MP_PUBLIC_KEY); sem ela, só o Pix
-                            — nunca um botão morto. */}
-                        <div>
-                          <p className="lbl-ui">{t('payMethod')}</p>
-                          <div className={cn('grid gap-3', MP_PUBLIC_KEY ? 'grid-cols-2' : 'grid-cols-1')} role="group" aria-label={t('payMethod')}>
-                            <Button
-                              type="button"
-                              aria-pressed={metodo === 'pix'}
-                              disabled={pix !== null}
-                              onClick={() => { vibrate(15); setMetodo('pix'); }}
-                              className={cn('btn-ui btn-md', metodo === 'pix' ? 'btn-p' : 'btn-g')}
-                            >
-                              {t('payPix')}
-                            </Button>
-                            {MP_PUBLIC_KEY && (
-                            <Button
-                              type="button"
-                              aria-pressed={metodo === 'cartao'}
-                              disabled={pix !== null}
-                              onClick={() => { vibrate(15); setMetodo('cartao'); if (!cartaoNome.trim() && data.name.trim()) setCartaoNome(data.name.trim()); }}
-                              className={cn('btn-ui btn-md', metodo === 'cartao' ? 'btn-p' : 'btn-g')}
-                            >
-                              {t('payCard')}
-                            </Button>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Cartão: número, validade e CVV são iframes do
-                            MercadoPago.js (mp-field) — o dado do cartão
-                            nunca toca o nosso DOM. */}
-                        {metodo === 'cartao' && !pix && (
-                          <Card className="p-6 space-y-4">
-                                <div>
-                                  <Label className="lbl-ui" htmlFor="mp-card-number">{t('cardNumber')}</Label>
-                                  <div id="mp-card-number" className="mp-field" />
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                  <div>
-                                    <Label className="lbl-ui" htmlFor="mp-card-expiry">{t('cardExpiry')}</Label>
-                                    <div id="mp-card-expiry" className="mp-field" />
-                                  </div>
-                                  <div>
-                                    <Label className="lbl-ui" htmlFor="mp-card-cvv">{t('cardCvv')}</Label>
-                                    <div id="mp-card-cvv" className="mp-field" />
-                                  </div>
-                                </div>
-                                <div>
-                                  <Label className="lbl-ui" htmlFor="mp-nome">{t('cardName')}</Label>
-                                  <Input id="mp-nome" autoComplete="cc-name" type="text" value={cartaoNome} maxLength={100} placeholder={t('cardNamePh')} onChange={(e) => setCartaoNome(e.target.value)} />
-                                </div>
-                                <div>
-                                  <Label className="lbl-ui" htmlFor="mp-cpf">{t('cardCpf')}</Label>
-                                  <Input id="mp-cpf" autoComplete="off" type="text" inputMode="numeric" value={cartaoCpf} maxLength={14} placeholder={t('cardCpfPh')} onChange={(e) => setCartaoCpf(formatarCpf(e.target.value))} />
-                                </div>
-                                {cartaoTipos.length > 1 && (
-                                  <div className="grid grid-cols-2 gap-3" role="group" aria-label={t('payCard')}>
-                                    <Button
-                                      type="button"
-                                      aria-pressed={cartaoTipo === 'credit_card'}
-                                      onClick={() => escolherTipoCartao('credit_card')}
-                                      className={cn('btn-ui btn-md', cartaoTipo === 'credit_card' ? 'btn-p' : 'btn-g')}
-                                    >
-                                      {t('cardCredit')}
-                                    </Button>
-                                    <Button
-                                      type="button"
-                                      aria-pressed={cartaoTipo === 'debit_card'}
-                                      onClick={() => escolherTipoCartao('debit_card')}
-                                      className={cn('btn-ui btn-md', cartaoTipo === 'debit_card' ? 'btn-p' : 'btn-g')}
-                                    >
-                                      {t('cardDebit')}
-                                    </Button>
-                                  </div>
-                                )}
-                                {cartaoTipo === 'credit_card' && cartaoParcelas.length > 0 && (
-                                  <div>
-                                    <Label className="lbl-ui" htmlFor="mp-parcelas">{t('cardInstallments')}</Label>
-                                    <select id="mp-parcelas" className="inp-ui w-full" value={cartaoParcela} onChange={(e) => setCartaoParcela(Number(e.target.value))}>
-                                      {cartaoParcelas.map((p) => (
-                                        <option key={p.installments} value={p.installments}>{p.recommended_message}</option>
-                                      ))}
-                                    </select>
-                                    <p className="text-xs mt-2 c-mute">{t('cardInstNote')}</p>
-                                  </div>
-                                )}
-                                {cartaoTipo === 'debit_card' && (
-                                  <p className="text-sm c-mute">{t('cardDebitNote')}</p>
-                                )}
-                                {cartaoErro && <p className="err" role="alert">{cartaoErro}</p>}
-                                <p className="text-xs c-mute">{t('cardSecure')}</p>
-                          </Card>
-                        )}
-
+                        {/* Pagamento: UM botão — Checkout Pro do Mercado
+                            Pago. A cliente paga lá dentro (Pix, cartão à
+                            vista ou parcelado) e volta para o site. */}
                         <div className="btn-col">
-                          {metodo === 'cartao' ? (
-                            <Button
-                              onClick={pagarCartao}
-                              disabled={cartaoEnviando || !cartaoPronto}
-                              className="btn-ui btn-p btn-xl"
-                            >
-                              {cartaoEnviando
-                                ? t('pixWait')
-                                : cartaoTipo === 'credit_card' && cartaoParcela > 1
-                                  ? t('cardPayBtnInst').replace('{n}', String(cartaoParcela)).replace('{v}', money(cartaoParcelas.find((p) => p.installments === cartaoParcela)?.installment_amount ?? invoice.sinal))
-                                  : t('cardPayBtn').replace('{v}', money(invoice.sinal))}
-                            </Button>
-                          ) : (
-                            <Button onClick={gerarPix} disabled={pixGerando} className="btn-ui btn-p btn-xl">{pixGerando ? t('pixWait') : hasPlan ? t('pagarPix').replace('{v}', money(invoice.total)) : t('gerarPix')}</Button>
-                          )}
+                          <Button onClick={irParaMercadoPago} disabled={payGerando} className="btn-ui btn-p btn-xl">
+                            {payGerando ? t('payMpWait') : t('payMpBtn')}
+                          </Button>
+                          <p className="text-sm text-center c-mute">
+                            {hasPlan
+                              ? t('payMpPlan').replace('{v}', money(invoice.total))
+                              : t('payMpSignal').replace('{v}', money(invoice.sinal)).replace('{r}', money(invoice.rest))}
+                          </p>
+                          <p className="text-xs text-center c-mute">{t('payMpNote')}</p>
                           {sendErr && <p className="err" role="alert">{sendErr}</p>}
-                          {pixErr && <p className="err" role="alert">{pixErr}</p>}
+                          {payErr && <p className="err" role="alert">{payErr}</p>}
                           <Button onClick={() => setView(3)} className="btn-ui btn-g btn-md">{t('wizBack')}</Button>
                         </div>
-                        {pix && !pixPago && pix.metodo === 'cartao' && (
+                        {pagamento && !pago && retorno && retorno.tipo !== 'erro' && (
                           <Card className="p-6 text-center">
-                            <p className="pay-h numw">{hasPlan ? t('cardPlanH') : t('cardH')}</p>
-                            <p className="text-sm mb-4 c-mute">
-                              {(pix.parcelas ?? 1) > 1
-                                ? t('cardPayBtnInst').replace('{n}', String(pix.parcelas)).replace('{v}', money(pix.parcelaValor ?? pix.sinal))
-                                : `${t('signalCard')}: ${money(pix.sinal)} · Total: ${money(pix.total)}`}
-                            </p>
-                            {pix.authUrl && pix.authCreq ? (
-                              <>
-                                <p className="text-sm mb-4 c-mute">{t('cardAuthP')}</p>
-                                <form ref={desafioFormRef} method="post" action={pix.authUrl} target="mp-3ds-frame">
-                                  <input type="hidden" name="creq" value={pix.authCreq} />
-                                </form>
-                                <iframe name="mp-3ds-frame" title={t('cardAuthH')} className="mp-3ds" />
-                              </>
-                            ) : (
-                              <p className="text-xs mt-3 c-mute">{t('pixWait')}</p>
-                            )}
+                            <p className="pay-h numw">{t('payReturnPendingH')}</p>
+                            <p className="text-sm mb-4 c-mute">{t('payReturnPendingP')}</p>
                             <div className="btn-col mt-4">
-                              <Button onClick={() => void checarPix()} disabled={pixVerificando} className="btn-ui btn-p btn-md w-full">{t('cardCheck')}</Button>
+                              <Button onClick={() => void checarPagamento()} disabled={payVerificando} className="btn-ui btn-p btn-md w-full">{t('payCheck')}</Button>
                             </div>
                           </Card>
                         )}
-                        {pix && !pixPago && pix.metodo !== 'cartao' && (
+                        {pagamento && !pago && retorno?.tipo === 'erro' && (
                           <Card className="p-6 text-center">
-                            <p className="pay-h numw">{hasPlan ? t('pixPlanH') : t('pixH')}</p>
-                            <p className="text-sm mb-4 c-mute">{hasPlan ? t('pixPlanP') : t('pixP')}</p>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`data:image/png;base64,${pix.qr}`} alt="QR Code Pix" width={240} height={240} className="mx-auto rounded-2xl" />
-                            <p className="mt-4 text-sm font-bold numw">{hasPlan ? `${t('total')}: ${money(pix.total)} · ${t('paidPix')}` : `${t('signal')}: ${money(pix.sinal)} · Total: ${money(pix.total)}`}</p>
+                            <p className="pay-h numw">{t('payReturnErrH')}</p>
+                            <p className="text-sm mb-4 c-mute">{t('payReturnErrP')}</p>
                             <div className="btn-col mt-4">
-                              <Button onClick={copyPixCode} className="btn-ui btn-g btn-md w-full"><Icon name="copy" size={16} /> {t('pixCopy')}</Button>
-                              <Button onClick={checarPix} disabled={pixVerificando} className="btn-ui btn-p btn-md w-full">{t('pixCheck')}</Button>
+                              <Button onClick={() => { setPagamento(null); setRetorno(null); setPayErr(''); }} className="btn-ui btn-p btn-md w-full">{t('payRetry')}</Button>
                             </div>
-                            <p className="text-xs mt-3 c-mute">{t('pixWait')}</p>
                           </Card>
                         )}
                       </div>
@@ -3160,12 +2736,12 @@ export default function App() {
                     </div>
                     <p className="text-xs c-mute numw">
                       {hasPlan
-                        ? `${offerLabel} · ${money(planPrice)}${isMonthly ? t('plPerMonth') : ''} · ${metodo === 'cartao' ? t('paidCard') : t('paidPix')}`
+                        ? `${offerLabel} · ${money(planPrice)}${isMonthly ? t('plPerMonth') : ''} · ${t('paidMp')}`
                         : lang === 'en'
-                          ? `Deposit: ${money(invoice.sinal)} via ${metodo === 'cartao' ? 'card' : 'Pix'} · Rest after: ${money(invoice.rest)}`
+                          ? `Deposit: ${money(invoice.sinal)} via Mercado Pago · Rest after: ${money(invoice.rest)}`
                           : lang === 'es'
-                            ? `Seña: ${money(invoice.sinal)} vía ${metodo === 'cartao' ? 'tarjeta' : 'Pix'} · Restante después: ${money(invoice.rest)}`
-                            : `Sinal: ${money(invoice.sinal)} via ${metodo === 'cartao' ? 'cartão' : 'Pix'} · Restante após: ${money(invoice.rest)}`}
+                            ? `Seña: ${money(invoice.sinal)} vía Mercado Pago · Restante después: ${money(invoice.rest)}`
+                            : `Sinal: ${money(invoice.sinal)} via Mercado Pago · Restante após: ${money(invoice.rest)}`}
                     </p>
                   </div>
                 </aside>
