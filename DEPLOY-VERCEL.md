@@ -39,6 +39,8 @@ Vercel → seu projeto → **Analytics → Events**. Eventos (anônimos, sem coo
 | `ajuda_exibida` / `ajuda_clicada` | Convite de ajuda para quem parou no meio |
 | `rascunho_retomado` | Voltou e continuou uma reserva |
 | `link_direto` | Chegou por um link com `?sessao=` ou `?cupom=` |
+| `mp_checkout_aberto` | Clicou em "Pagar com Mercado Pago" (Checkout Pro aberto) |
+| `mp_aprovado` | Pagamento aprovado no retorno do Mercado Pago |
 
 Em planos gratuitos da Vercel, eventos personalizados podem exigir o plano Pro; as visitas normais continuam aparecendo.
 
