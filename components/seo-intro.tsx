@@ -10,7 +10,7 @@ export function SeoIntro() {
   return (
     <section aria-labelledby="seo-intro" style={{ background: 'var(--panel)', color: 'var(--ink)', borderTop: '1px solid var(--line)', padding: '48px 20px 64px', fontFamily: 'var(--sans)', lineHeight: 1.6 }}>
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
-        <h1 id="seo-intro" style={{ fontSize: 28, lineHeight: 1.15, margin: '0 0 10px', fontWeight: 500, fontFamily: 'var(--serif)' }}>Massagem relaxante na Bela Vista, São Paulo</h1>
+        <h2 id="seo-intro" style={{ fontSize: 28, lineHeight: 1.15, margin: '0 0 10px', fontWeight: 800, fontFamily: 'var(--sans)' }}>Massagem relaxante na Bela Vista, São Paulo</h2>
         <p style={{ color: 'var(--muted)', margin: '0 0 18px' }}>
           Atendo com hora marcada, só uma pessoa por horário, na Bela Vista, perto do Metrô Anhangabaú, ou no seu endereço. Você vê os valores antes de marcar e confirma direto comigo pelo WhatsApp.
         </p>

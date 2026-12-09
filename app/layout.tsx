@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import { Analytics } from '@vercel/analytics/next'
-import { Fraunces, Poppins } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { PUBLIC_SERVICES, SITE_NAME, SITE_URL } from '@/lib/site'
 import './globals.css'
 
-// Fontes servidas pelo próprio site: sem pedir ao Google na hora de abrir a página
-const fraunces = Fraunces({ subsets: ['latin'], axes: ['opsz'], display: 'swap', variable: '--f-serif' })
-const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--f-sans' })
+// Fonte única do site (v5): Inter 400–800, servida pelo próprio site —
+// sem pedir ao Google na hora de abrir a página.
+const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], display: 'swap', variable: '--f-inter' })
 
 export const metadata: Metadata = {
   verification: { other: { 'msvalidate.01': 'FD25BC6DAB155244C506C19AE0CB84BA' } },
@@ -48,5 +48,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       itemListElement: PUBLIC_SERVICES.map((s) => ({ '@type': 'Offer', price: s.price, priceCurrency: 'BRL', itemOffered: { '@type': 'Service', name: s.name, description: `${s.description} ${s.minutes} minutos.` } })),
     },
   }
-  return <html lang="pt-BR" data-theme="light" className={`${fraunces.variable} ${poppins.variable}`}><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }}/>{children}{process.env.NODE_ENV === 'production' && <Analytics/>}</body></html>
+  return <html lang="pt-BR" data-theme="light" className={inter.variable}><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }}/>{children}{process.env.NODE_ENV === 'production' && <Analytics/>}</body></html>
 }
