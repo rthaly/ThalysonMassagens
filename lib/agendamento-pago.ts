@@ -114,8 +114,10 @@ function validar(input: CriarAgendamentoPagoInput): {
 
   const nome = input.nome.trim().slice(0, 100)
   if (!nome) throw new Error('Nome inválido.')
+  // WhatsApp OPCIONAL: vazio passa (o atendimento nasce sem contato);
+  // preenchido tem que ser válido com DDD.
   const zap = normZap(input.whatsapp)
-  if (zap.length < 10 || zap.length > 11) throw new Error('WhatsApp inválido.')
+  if (zap !== '' && (zap.length < 10 || zap.length > 11)) throw new Error('WhatsApp inválido.')
   if (!Number.isFinite(input.total) || input.total <= 0 || input.total > 100_000) {
     throw new Error('Total inválido.')
   }

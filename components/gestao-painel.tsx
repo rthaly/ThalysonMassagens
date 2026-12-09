@@ -364,6 +364,7 @@ function Resumo({
                 </div>
                 <div className="adm-item-sub">
                   Restante: {money(Math.max(0, a.valor - a.sinal))}
+                  {!a.whatsapp && <> · <span className="adm-badge cancelado">sem contato</span></>}
                   {obsVisivel(a.obs) && <> · {obsVisivel(a.obs)}</>}
                 </div>
                 <div className="adm-item-acoes">
@@ -461,6 +462,11 @@ function Resumo({
                   </span>
                   <span>{a.sessao}</span>
                 </div>
+                {!a.whatsapp && (
+                  <div className="adm-item-sub">
+                    <span className="adm-badge cancelado">sem contato</span>
+                  </div>
+                )}
                 <div className="adm-item-acoes">
                   <button className="admin-primary" disabled={busy} onClick={() => onStatus(a, 'realizado')}>
                     Realizado
@@ -543,6 +549,36 @@ function Atendimentos({
   const [perdaAlvo, setPerdaAlvo] = useState<{ a: Atend; status: 'faltou' | 'cancelado' } | null>(null)
   const [remarcando, setRemarcando] = useState<{ a: Atend; data: string; hora: string } | null>(null)
   const [remarcandoBusy, setRemarcandoBusy] = useState(false)
+  // WhatsApp digitado depois para um atendimento "sem contato" (a cliente
+  // confirmou no WhatsApp do dono e o número chegou por lá): um campo por
+  // atendimento, salvo com o mesmo update do painel.
+  const [zapNovo, setZapNovo] = useState<Record<string, string>>({})
+  const [zapSalvando, setZapSalvando] = useState<string | null>(null)
+
+  // Registra o WhatsApp de um atendimento "sem contato" e tira a marca:
+  // o distintivo some sozinho porque ele deriva de !a.whatsapp. Só aceita
+  // número válido com DDD; nunca inventa número.
+  async function onZapNovo(a: Atend) {
+    const zapClean = digits(zapNovo[a.id] ?? '').slice(0, 11)
+    if (zapClean.length < 10 || zapClean.length > 11) {
+      setAviso('Coloca um WhatsApp válido com DDD.')
+      return
+    }
+    setZapSalvando(a.id)
+    const { error } = await supabase.from('atendimentos').update({ whatsapp: zapClean }).eq('id', a.id)
+    setZapSalvando(null)
+    if (error) {
+      setAviso(error.message || 'Não foi possível salvar o WhatsApp.')
+      return
+    }
+    setZapNovo((m) => {
+      const n = { ...m }
+      delete n[a.id]
+      return n
+    })
+    setAviso('WhatsApp salvo — sem contato resolvido.')
+    onSalvo()
+  }
 
   useEffect(() => {
     setF((prev) => ({ ...prev, sincronizarAgenda: calendarConnected }))
@@ -983,6 +1019,7 @@ function Atendimentos({
                     {a.sinal > 0 && <> · sinal {money(a.sinal)}</>}
                     {a.pagamento && <> · {PAGAMENTO_LABEL[a.pagamento] ?? a.pagamento}</>}
                     {a.cupom && <> · cupom {a.cupom}</>}
+                    {!a.whatsapp && <> · <span className="adm-badge cancelado">sem contato</span></>}
                     {gcalId && <span className="adm-gcal-tag"> · Na agenda Google</span>}
                     {a.status !== 'marcado' && perda && <> · perda: {PERDA_LABEL[perda]}</>}
                   </div>
@@ -1028,6 +1065,26 @@ function Atendimentos({
                       <a className="admin-secondary" href={zapLink(a.whatsapp, `Oi, ${a.cliente.split(' ')[0]}!`)} target="_blank" rel="noopener noreferrer">
                         WhatsApp
                       </a>
+                    )}
+                    {!a.whatsapp && (
+                      <span className="adm-zap-novo">
+                        <input
+                          type="tel"
+                          inputMode="tel"
+                          maxLength={16}
+                          placeholder="WhatsApp com DDD"
+                          value={zapNovo[a.id] ?? ''}
+                          onChange={(e) => setZapNovo((m) => ({ ...m, [a.id]: e.target.value }))}
+                          aria-label={`WhatsApp de ${a.cliente}`}
+                        />
+                        <button
+                          className="admin-secondary"
+                          disabled={zapSalvando === a.id || !(zapNovo[a.id] ?? '').trim()}
+                          onClick={() => void onZapNovo(a)}
+                        >
+                          Salvar WhatsApp
+                        </button>
+                      </span>
                     )}
                     <button
                       className="admin-secondary"
@@ -1266,6 +1323,7 @@ function Clientes({
                     {c.feitas > 1 && <> · média {money(ticketCliente)}</>}
                     {c.ultima && <> · última em {soDia(c.ultima)}</>}
                     {fav && <> · prefere {fav}</>}
+                    {!c.whatsapp && <> · <span className="adm-badge cancelado">sem contato</span></>}
                   </div>
                   <div className="adm-item-acoes">
                     {c.whatsapp && (

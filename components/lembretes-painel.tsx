@@ -61,6 +61,9 @@ export function LembretesPainel({
   }
 
   async function enviarLembrete1(a: AtendimentoRecord) {
+    // Sem WhatsApp não há para onde enviar — e a tag [lemb1:ok] NÃO pode
+    // ser gravada (ela diria que o lembrete foi enviado).
+    if (!a.whatsapp) return
     window.open(zapLink(a.whatsapp, buildLembrete1Msg(a)), '_blank')
     setBusyId(a.id)
     const ok = await gravarObs(a, withLemb1(a.obs))
@@ -70,6 +73,9 @@ export function LembretesPainel({
 
   async function enviarEndereco(a: AtendimentoRecord) {
     if (!endereco.trim()) return
+    // Sem WhatsApp não há para onde enviar — e a tag [lemb2:ok] NÃO pode
+    // ser gravada (ela diria que o endereço foi enviado).
+    if (!a.whatsapp) return
     window.open(zapLink(a.whatsapp, buildEnderecoMsg(a, endereco)), '_blank')
     setBusyId(a.id)
     const ok = await gravarObs(a, withLemb2(a.obs))
@@ -135,9 +141,10 @@ export function LembretesPainel({
                       <div className="adm-item-sub">
                         {money(a.valor)}
                         {a.sinal > 0 && !obsHasSinalOk(a.obs) && <> · falta o sinal de {money(SINAL_VALOR)}</>}
+                        {!a.whatsapp && <> · <span className="adm-badge cancelado">sem contato</span></>}
                       </div>
                       <div className="adm-item-acoes">
-                        <button type="button" className="admin-primary" disabled={busyId === a.id} onClick={() => void enviarLembrete1(a)}>
+                        <button type="button" className="admin-primary" disabled={busyId === a.id || !a.whatsapp} onClick={() => void enviarLembrete1(a)}>
                           Enviar confirmação
                         </button>
                       </div>
@@ -175,12 +182,13 @@ export function LembretesPainel({
                       </div>
                       <div className="adm-item-sub">
                         {money(a.valor)} · sinal confirmado
+                        {!a.whatsapp && <> · <span className="adm-badge cancelado">sem contato</span></>}
                       </div>
                       <div className="adm-item-acoes">
                         <button
                           type="button"
                           className="admin-primary"
-                          disabled={!endereco.trim() || busyId === a.id}
+                          disabled={!endereco.trim() || busyId === a.id || !a.whatsapp}
                           onClick={() => void enviarEndereco(a)}
                         >
                           Enviar endereço
