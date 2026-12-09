@@ -1,7 +1,10 @@
 // app/api/webhook/mercadopago/route.ts
 //
 // POST /api/webhook/mercadopago — recebe a notificação do Mercado Pago
-// quando um Pix muda de status e, se aprovado, cria o agendamento pago.
+// quando um pagamento muda de status e, se aprovado, cria o agendamento
+// pago. Vale para Pix E cartão (crédito/débito): o cartão chega pelo
+// mesmo caminho — aprovado por paymentId, metadata, re-checagem do slot
+// e criação idempotente. A única diferença é o método aceito no passo 5.
 //
 // Contrato (o que o Mercado Pago espera desta rota):
 //   - 200 = "recebi, não reenvie". Devolvemos 200 para tudo o que já está
@@ -230,14 +233,21 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ erro: 'não foi possível consultar o pagamento' }, { status: 500 })
   }
 
-  // 5. Só Pix aprovado cria agendamento. Qualquer outro status é 200
-  //    sem fazer nada (o GET de status do checkout cobre o polling).
+  // 5. Só pagamento aprovado cria agendamento. Qualquer outro status é
+  //    200 sem fazer nada (o GET de status do checkout cobre o polling).
+  //    Método: Pix (payment_method_id 'pix') ou cartão — payment_type_id
+  //    credit_card, debit_card ou prepaid_card. Qualquer outro método
+  //    (boleto, saldo, etc.) é ignorado: nunca criamos esse tipo de
+  //    pagamento no checkout, então um aprovado assim não é nosso.
   if (pagamento.status !== 'approved') {
     return NextResponse.json({ ok: true, status: pagamento.status })
   }
-  if (pagamento.paymentMethodId !== null && pagamento.paymentMethodId !== 'pix') {
-    console.warn(`webhook mercadopago: pagamento ${paymentId} aprovado mas não é Pix (${pagamento.paymentMethodId})`)
-    return NextResponse.json({ ok: true, ignorado: 'não é pix' })
+  const tipoCartao = pagamento.paymentTypeId
+  const ehPix = pagamento.paymentMethodId === 'pix'
+  const ehCartao = tipoCartao === 'credit_card' || tipoCartao === 'debit_card' || tipoCartao === 'prepaid_card'
+  if (!ehPix && !ehCartao) {
+    console.warn(`webhook mercadopago: pagamento ${paymentId} aprovado mas com método não aceito (${pagamento.paymentMethodId}/${tipoCartao})`)
+    return NextResponse.json({ ok: true, ignorado: 'método não aceito' })
   }
 
   // 6. Metadata inválida = erro permanente: 200 + log (retentar não ajuda).

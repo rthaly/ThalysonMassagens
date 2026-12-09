@@ -1,7 +1,7 @@
 // app/api/checkout/[paymentId]/route.ts
 //
 // GET /api/checkout/[paymentId] — a página do checkout consulta aqui,
-// de tempos em tempos, até o Pix ser aprovado (ou expirar).
+// de tempos em tempos, até o pagamento ser aprovado (Pix ou cartão).
 //
 // O status vem sempre da API do Mercado Pago (buscarPagamento), nunca de
 // nada que o navegador afirme. Mapeamento:
@@ -11,7 +11,8 @@
 //   rejected, cancelled               -> rejected
 //   refunded, charged_back            -> rejected (o dinheiro voltou)
 //   qualquer um acima com o QR vencido -> expired (o Pix expirou sem
-//     pagamento — o cliente precisa gerar outro checkout)
+//     pagamento — o cliente precisa gerar outro checkout; cartão não
+//     tem expiração de QR, então nunca vira expired por aqui)
 
 import { NextResponse } from 'next/server'
 import { MercadoPagoError, buscarPagamento, mercadoPagoConfigurado } from '@/lib/mercadopago'
@@ -50,6 +51,9 @@ export async function GET(
       status: mapearStatus(pagamento.status, pagamento.expiraEm),
       paymentId: pagamento.paymentId,
       expiraEm: pagamento.expiraEm,
+      paymentMethodId: pagamento.paymentMethodId,
+      paymentTypeId: pagamento.paymentTypeId,
+      installments: pagamento.installments,
     })
   } catch (err) {
     if (err instanceof MercadoPagoError) {

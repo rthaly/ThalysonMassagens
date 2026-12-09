@@ -1,7 +1,12 @@
 // lib/mercadopago.ts
 //
-// Cliente HTTP direto da API do Mercado Pago (Checkout Transparente, Pix).
+// Cliente HTTP direto da API do Mercado Pago (Checkout Transparente:
+// Pix + cartão de crédito/débito com parcelamento).
 // Zero dependência nova: usa só o fetch global e node:crypto — sem SDK.
+// A tokenização do cartão é feita no navegador com o MercadoPago.js
+// oficial (script https://sdk.mercadopago.com/js/v2 + chave pública
+// NEXT_PUBLIC_MP_PUBLIC_KEY); os dados do cartão NUNCA passam pelo
+// nosso servidor — só o token (uso único) chega em /api/checkout.
 //
 // O token de PRODUÇÃO (MP_ACCESS_TOKEN, começa com APP_USR-) NUNCA vai
 // para o cliente: este arquivo é server-only e só roda em route handlers.
@@ -184,13 +189,271 @@ export async function criarPagamentoPix(input: CriarPagamentoPixInput): Promise<
 }
 
 // ---------------------------------------------------------------------------
+// Parcelas reais do Mercado Pago (o cliente NUNCA inventa parcela, juro
+// ou valor: o que aparece na tela vem daqui, e o checkout revalida a
+// escolha do cliente contra esta mesma fonte antes de criar o pagamento).
+// ---------------------------------------------------------------------------
+//
+// GET /v1/payment_methods/installments?amount=&payment_method_id=
+// [&bin=&issuer.id=] — com o access token. Devolve, por método, a lista
+// payer_costs com installments, installment_amount, total_amount e
+// recommended_message (o texto exato que a tela mostra, sem arredondar
+// na mão). Cada opção traz min/max allowed amount: é o MP quem diz se
+// aquele valor parcela em N vezes — ex.: o sinal de R$ 40 em geral só
+// permite 1x, e é isso que a tela mostra.
+
+export type ParcelaMp = {
+  installments: number // nº de parcelas (1 = à vista)
+  installmentAmount: number // valor de cada parcela, como o MP devolve
+  totalAmount: number // total com juros do MP (se houver), como devolvido
+  recommendedMessage: string // ex.: '3x de R$ 54,00 (R$ 162,00)'
+  minAllowedAmount: number
+  maxAllowedAmount: number
+  installmentRate: number // % de juros do MP (0 = sem juros)
+}
+
+export type ParcelasMp = {
+  paymentMethodId: string
+  paymentTypeId: string | null
+  issuerId: number | null
+  payerCosts: ParcelaMp[]
+}
+
+export type BuscarParcelasInput = {
+  valor: number // em reais, o valor exato da cobrança (servidor calcula)
+  paymentMethodId: string // ex.: 'visa' (crédito) ou 'debvisa' (débito)
+  bin?: string // 6 primeiros dígitos do cartão (refina a resposta do MP)
+  issuerId?: number
+}
+
+function asParcelaMp(value: unknown): ParcelaMp | null {
+  if (!isRecord(value)) return null
+  const installments = asNumber(value.installments)
+  const installmentAmount = asNumber(value.installment_amount)
+  const totalAmount = asNumber(value.total_amount)
+  if (installments === null || !Number.isInteger(installments) || installments < 1) return null
+  if (installmentAmount === null || installmentAmount <= 0) return null
+  if (totalAmount === null || totalAmount <= 0) return null
+  return {
+    installments,
+    installmentAmount,
+    totalAmount,
+    recommendedMessage: asString(value.recommended_message) ?? `${installments}x de R$ ${installmentAmount}`,
+    minAllowedAmount: asNumber(value.min_allowed_amount) ?? 0,
+    maxAllowedAmount: asNumber(value.max_allowed_amount) ?? Number.POSITIVE_INFINITY,
+    installmentRate: asNumber(value.installment_rate) ?? 0,
+  }
+}
+
+export async function buscarParcelas(input: BuscarParcelasInput): Promise<ParcelasMp> {
+  if (!Number.isFinite(input.valor) || input.valor <= 0) {
+    throw new MercadoPagoError('valor inválido para consultar as parcelas.', 400)
+  }
+  if (!/^[a-z0-9_]{2,32}$/.test(input.paymentMethodId)) {
+    throw new MercadoPagoError('método de pagamento inválido.', 400)
+  }
+  const params = new URLSearchParams({
+    amount: String(input.valor),
+    payment_method_id: input.paymentMethodId,
+  })
+  if (input.bin) params.set('bin', input.bin)
+  if (typeof input.issuerId === 'number') params.set('issuer.id', String(input.issuerId))
+
+  const response = await fetch(`${MP_API_BASE}/v1/payment_methods/installments?${params.toString()}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${accessToken()}` },
+    cache: 'no-store',
+  })
+
+  const body: unknown = await lerJsonResposta(response)
+  if (!response.ok) {
+    throw new MercadoPagoError(mensagemErroApi(response.status, body), response.status)
+  }
+  if (!Array.isArray(body) || body.length === 0 || !isRecord(body[0])) {
+    throw new MercadoPagoError('o Mercado Pago não devolveu as parcelas para este cartão.', 502)
+  }
+  const primeiro = body[0]
+  const payerCosts: ParcelaMp[] = []
+  if (Array.isArray(primeiro.payer_costs)) {
+    for (const pc of primeiro.payer_costs) {
+      const p = asParcelaMp(pc)
+      if (p) payerCosts.push(p)
+    }
+  }
+  if (payerCosts.length === 0) {
+    throw new MercadoPagoError('o Mercado Pago não devolveu as parcelas para este cartão.', 502)
+  }
+  const issuerObj = isRecord(primeiro.issuer) ? primeiro.issuer : null
+  const issuerId = asNumber(issuerObj !== null ? issuerObj.id : null)
+  return {
+    paymentMethodId: asString(primeiro.payment_method_id) ?? input.paymentMethodId,
+    paymentTypeId: asString(primeiro.payment_type_id),
+    issuerId: issuerId !== null && Number.isInteger(issuerId) ? issuerId : null,
+    payerCosts,
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Método de pagamento (valida que a bandeira existe e diz o tipo dela).
+// Usado para o débito: o débito não tem parcela para validar, então a
+// prova de que o método existe e é débito vem daqui.
+// ---------------------------------------------------------------------------
+
+export type MetodoPagamentoMp = {
+  id: string
+  paymentTypeId: string | null
+  nome: string | null
+}
+
+export async function buscarMetodoPagamento(paymentMethodId: string): Promise<MetodoPagamentoMp> {
+  if (!/^[a-z0-9_]{2,32}$/.test(paymentMethodId)) {
+    throw new MercadoPagoError('método de pagamento inválido.', 400)
+  }
+  const response = await fetch(`${MP_API_BASE}/v1/payment_methods/${encodeURIComponent(paymentMethodId)}`, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${accessToken()}` },
+    cache: 'no-store',
+  })
+  const body: unknown = await lerJsonResposta(response)
+  if (!response.ok) {
+    throw new MercadoPagoError(mensagemErroApi(response.status, body), response.status)
+  }
+  if (!isRecord(body)) {
+    throw new MercadoPagoError('resposta inesperada do Mercado Pago.', 502)
+  }
+  return {
+    id: asString(body.id) ?? paymentMethodId,
+    paymentTypeId: asString(body.payment_type_id),
+    nome: asString(body.name),
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Criação do pagamento com CARTÃO (crédito ou débito).
+//
+// O navegador manda SÓ o token (gerado pelo MercadoPago.js com a chave
+// pública): número, CVV e validade nunca chegam aqui — se chegarem, o
+// checkout rejeita antes de qualquer chamada ao MP. O valor, as parcelas
+// e a bandeira já foram validados em app/api/checkout/route.ts; aqui só
+// se executa a cobrança.
+//
+// 3DS (doc oficial): three_d_secure_mode 'optional' + capture true +
+// binary_mode false. Sem desafio, o pagamento já volta approved; com
+// desafio, volta pending + status_detail pending_challenge + three_ds_info
+// (external_resource_url + creq) — a tela mostra o desafio do banco em
+// iframe e continua consultando o status até aprovar ou rejeitar.
+// ---------------------------------------------------------------------------
+
+export type CriarPagamentoCartaoInput = {
+  valor: number // em reais: sinal na avulsa, total integral no plano
+  descricao: string
+  externalReference: string
+  metadata: Record<string, string>
+  notificationUrl: string
+  payerEmail: string // e-mail sintético (ver emailSinteticoPix)
+  payerFirstName: string
+  token: string // CardToken do MercadoPago.js (uso único, 7 dias)
+  installments: number // 1 = à vista; > 1 só no crédito, validado antes
+  paymentMethodId: string // ex.: 'visa', 'master', 'elo', 'debvisa'
+  issuerId: number | null
+  identificationType: string // 'CPF'
+  identificationNumber: string // só dígitos, 11
+  cardholderName: string
+}
+
+export type PagamentoCartaoCriado = {
+  paymentId: string
+  status: string
+  statusDetail: string | null
+  paymentMethodId: string | null
+  paymentTypeId: string | null
+  transactionAmount: number | null
+  installments: number
+  // Desafio 3DS (só quando status=pending + status_detail=pending_challenge)
+  authUrl: string | null
+  authCreq: string | null
+}
+
+export async function criarPagamentoCartao(input: CriarPagamentoCartaoInput): Promise<PagamentoCartaoCriado> {
+  if (!Number.isFinite(input.valor) || input.valor <= 0) {
+    throw new MercadoPagoError('valor inválido.', 400)
+  }
+  if (!Number.isInteger(input.installments) || input.installments < 1 || input.installments > 12) {
+    throw new MercadoPagoError('parcelas inválidas.', 400)
+  }
+
+  const response = await fetch(`${MP_API_BASE}/v1/payments`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken()}`,
+      'Content-Type': 'application/json',
+      'X-Idempotency-Key': randomUUID(),
+    },
+    body: JSON.stringify({
+      transaction_amount: input.valor,
+      token: input.token,
+      description: input.descricao,
+      installments: input.installments,
+      payment_method_id: input.paymentMethodId,
+      ...(input.issuerId !== null ? { issuer_id: input.issuerId } : {}),
+      payer: {
+        email: input.payerEmail,
+        first_name: input.payerFirstName,
+        identification: {
+          type: input.identificationType,
+          number: input.identificationNumber,
+        },
+      },
+      external_reference: input.externalReference,
+      notification_url: input.notificationUrl,
+      metadata: input.metadata,
+      // 3DS opcional (recomendação oficial do MP) + captura automática.
+      three_d_secure_mode: 'optional',
+      capture: true,
+      binary_mode: false,
+    }),
+    cache: 'no-store',
+  })
+
+  const body: unknown = await lerJsonResposta(response)
+  if (!response.ok) {
+    throw new MercadoPagoError(mensagemErroApi(response.status, body), response.status)
+  }
+  if (!isRecord(body)) {
+    throw new MercadoPagoError('resposta inesperada do Mercado Pago.', 502)
+  }
+
+  const id = body.id
+  const paymentId = typeof id === 'number' ? String(id) : asString(id)
+  if (!paymentId) {
+    throw new MercadoPagoError('o Mercado Pago não devolveu o id do pagamento.', 502)
+  }
+
+  const threeDs = isRecord(body.three_ds_info) ? body.three_ds_info : null
+  return {
+    paymentId,
+    status: asString(body.status) ?? 'pending',
+    statusDetail: asString(body.status_detail),
+    paymentMethodId: asString(body.payment_method_id),
+    paymentTypeId: asString(body.payment_type_id),
+    transactionAmount: asNumber(body.transaction_amount),
+    installments: input.installments,
+    authUrl: threeDs !== null ? asString(threeDs.external_resource_url) : null,
+    authCreq: threeDs !== null ? asString(threeDs.creq) : null,
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Busca de um pagamento (o webhook NUNCA confia no corpo da notificação)
 // ---------------------------------------------------------------------------
 
 export type PagamentoBuscado = {
   paymentId: string
   status: string
+  statusDetail: string | null
   paymentMethodId: string | null
+  paymentTypeId: string | null
+  installments: number | null
   externalReference: string | null
   metadata: Record<string, string>
   transactionAmount: number | null
@@ -231,7 +494,13 @@ export async function buscarPagamento(paymentId: string): Promise<PagamentoBusca
   return {
     paymentId: idTexto,
     status: asString(body.status) ?? 'pending',
+    statusDetail: asString(body.status_detail),
     paymentMethodId: asString(body.payment_method_id),
+    paymentTypeId: asString(body.payment_type_id),
+    installments: (() => {
+      const n = asNumber(body.installments)
+      return n !== null && Number.isInteger(n) ? n : null
+    })(),
     externalReference: asString(body.external_reference),
     metadata,
     transactionAmount: asNumber(body.transaction_amount),

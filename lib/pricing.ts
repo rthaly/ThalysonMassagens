@@ -12,11 +12,10 @@ export const CUPONS_ATIVOS = ['RELAX25'] as const
 // ---------------------------------------------------------------------------
 // Planos RASSAMA — fonte única de verdade dos preços (servidor e site).
 // Mensal −10% (1 sessão/mês, não acumula); pacotes P2 −10% / P4 −15% /
-// P6 −20%, válidos 2/4/6 meses. A compra fecha no checkout Pix do site
-// (pagamento único do total do plano, igual ao sinal) — nunca no WhatsApp.
-// O mensal NÃO é assinatura recorrente: o Mercado Pago do projeto só tem
-// Pix avulso, então o mensal é pago mês a mês, uma compra por mês, sem
-// cobrança automática. Cartão também não existe no projeto (só Pix).
+// P6 −20%, válidos 2/4/6 meses. A compra fecha no checkout do site
+// (pagamento único do total do plano, igual ao sinal — Pix ou cartão)
+// — nunca no WhatsApp. O mensal NÃO é assinatura recorrente: é pago
+// mês a mês, uma compra por mês, sem cobrança automática.
 // ---------------------------------------------------------------------------
 export type PlanoId = 'monthly' | 'pack2' | 'pack4' | 'pack6'
 
