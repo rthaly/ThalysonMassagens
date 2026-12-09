@@ -1,0 +1,495 @@
+/* Seções v7 — home pública do Relaxe (avaliações, onde pesa mais, sobre,
+   widget de próximo horário, passo a passo das sessões, nome 18+ e
+   política de cancelamento, como funciona em 5 fases).
+   Mesmas convenções de components/agenda-simples.module.css: creme
+   #F5F2EE, tinta #121110, secundário #6E675C, âmbar #C98A5A no máximo
+   1x por seção, Inter 800 nos títulos, cantos 24px, sem box-shadow. */
+
+/* HERO — widget de próximo horário livre (dados reais de /api/disponibilidade) */
+.nextSlot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 26px 0 0;
+  padding: 16px 20px;
+  background: #ffffff;
+  border: 1.5px solid #e4ded2;
+  border-radius: 18px;
+  max-width: 440px;
+}
+
+.nextSlot p {
+  margin: 0;
+  font-size: 15px;
+  color: #6e675c;
+}
+
+.nextSlot strong {
+  color: #121110;
+  font-weight: 700;
+}
+
+.nextSlotBtn {
+  border: 1.5px solid #121110;
+  background: #121110;
+  color: #f5f2ee;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 14px;
+  min-height: 44px;
+  transition: opacity 0.18s ease;
+}
+
+.nextSlotBtn:hover {
+  opacity: 0.88;
+}
+
+.nextSlotLoading {
+  color: #6e675c;
+  font-size: 14px;
+  margin: 26px 0 0;
+}
+
+.heroReviews {
+  margin: 16px 0 0;
+  font-size: 14px;
+}
+
+.heroReviews a {
+  color: #6e675c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* PASSO A PASSO dentro do card da sessão */
+.svcCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.svcCard > button {
+  width: 100%;
+  flex: 1;
+}
+
+.svcSteps {
+  background: #ffffff;
+  border: 1.5px solid #e4ded2;
+  border-radius: 18px;
+  padding: 12px 16px;
+  margin-top: 12px;
+}
+
+.svcSteps summary {
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  min-height: 24px;
+}
+
+.svcSteps ol {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #121110;
+}
+
+.svcSteps ol li {
+  margin-bottom: 6px;
+}
+
+.svcSteps ol li::marker {
+  font-weight: 700;
+}
+
+.svcObs {
+  color: #6e675c;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 12px 0 0;
+}
+
+/* RESUMO — erro do nome, 18+, política de cancelamento */
+.fieldMsg {
+  font-size: 14px;
+  min-height: 21px;
+  color: #a33a2e;
+  margin: 4px 0 0;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 16px 0 4px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex: none;
+  accent-color: #121110;
+}
+
+.cancel {
+  border: 1.5px solid #e4ded2;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 16px 0;
+  background: #f5f2ee;
+}
+
+.cancel summary {
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.cancel p {
+  font-size: 14px;
+  color: #6e675c;
+  line-height: 1.6;
+  margin: 10px 0 0;
+}
+
+.cancel p:first-of-type {
+  color: #121110;
+  font-weight: 600;
+}
+
+/* COMO FUNCIONA — 5 fases (mesma base .after/.afterGrid de agenda-simples) */
+.howGrid {
+  grid-template-columns: 1fr;
+}
+
+/* AVALIAÇÕES — as 11 reais, de lib/content.ts (nada inventado) */
+.reviews {
+  padding: 0 0 80px;
+}
+
+.reviews h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.reviewsSub {
+  color: #6e675c;
+  font-size: 17px;
+  margin: 12px 0 0;
+  max-width: 560px;
+}
+
+.reviewsScore {
+  font-size: 17px;
+  margin: 16px 0 0;
+}
+
+.reviewsScore .stars {
+  letter-spacing: 2px;
+}
+
+.reviewsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.review {
+  background: #ffffff;
+  border: 1.5px solid #e4ded2;
+  border-radius: 24px;
+  padding: 24px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reviewStars {
+  letter-spacing: 2px;
+  font-size: 15px;
+}
+
+.review blockquote {
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 12px 0 0;
+  flex: 1;
+}
+
+.review figcaption {
+  color: #6e675c;
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+.review figcaption strong {
+  color: #121110;
+}
+
+.reviewsActions {
+  margin-top: 28px;
+}
+
+/* ONDE PESA MAIS? */
+.area {
+  padding: 0 0 80px;
+}
+
+.area h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.area p {
+  color: #6e675c;
+  font-size: 17px;
+  margin: 12px 0 0;
+  max-width: 560px;
+}
+
+.areaPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.areaPill {
+  background: #ffffff;
+  border: 1.5px solid #e4ded2;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #121110;
+  min-height: 48px;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.areaPill:hover {
+  border-color: #121110;
+}
+
+.areaPill.sel {
+  background: #121110;
+  border-color: #121110;
+  color: #f5f2ee;
+}
+
+.areaResult {
+  margin-top: 24px;
+  background: #ffffff;
+  border: 1.5px solid #e4ded2;
+  border-radius: 24px;
+  padding: 28px 24px;
+}
+
+.areaResult p {
+  margin: 0;
+  color: #6e675c;
+  font-size: 15px;
+}
+
+.areaResult .areaName {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+  color: #121110;
+  margin: 8px 0 4px;
+}
+
+.areaResult .areaMeta {
+  color: #6e675c;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.areaBook {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #121110;
+  color: #f5f2ee;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  padding: 13px 24px;
+  border-radius: 999px;
+  border: none;
+  min-height: 48px;
+  transition: opacity 0.18s ease;
+}
+
+.areaBook:hover {
+  opacity: 0.88;
+}
+
+.areaAlt {
+  display: block;
+  margin-top: 16px;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: #121110;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-align: left;
+  min-height: 44px;
+}
+
+/* SOBRE — QUEM VAI TE ATENDER */
+.about {
+  padding: 0 0 80px;
+}
+
+.aboutGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+}
+
+.aboutPhoto {
+  margin: 0;
+}
+
+.aboutPhoto img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 24px;
+  display: block;
+}
+
+.about h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 8px 0 0;
+}
+
+.aboutSub {
+  color: #6e675c;
+  font-size: 17px;
+  margin: 10px 0 0;
+}
+
+.aboutText > p {
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 16px 0 0;
+}
+
+.aboutCred {
+  font-weight: 700;
+}
+
+.aboutBullets {
+  margin: 18px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.aboutBullets li {
+  margin-bottom: 6px;
+}
+
+.aboutData {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+  margin: 28px 0 0;
+  padding: 24px 0 0;
+  border-top: 1.5px solid #e4ded2;
+}
+
+.aboutData div {
+  margin: 0;
+}
+
+.aboutData dt {
+  color: #6e675c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.aboutData dd {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.aboutCta {
+  margin-top: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* DESKTOP */
+@media (min-width: 961px) {
+  .reviews {
+    padding: 0 0 112px;
+  }
+
+  .reviewsGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .area {
+    padding: 0 0 112px;
+  }
+
+  .about {
+    padding: 0 0 112px;
+  }
+
+  .aboutGrid {
+    grid-template-columns: 5fr 7fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .aboutPhoto {
+    position: sticky;
+    top: 96px;
+  }
+
+  .howGrid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 960px) {
+  .reviewsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

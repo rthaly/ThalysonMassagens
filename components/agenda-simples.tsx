@@ -4,9 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CUPONS_ATIVOS, SESSOES_CATALOGO } from '@/lib/pricing'
 import { PUBLIC_FAQ, PUBLIC_SERVICES } from '@/lib/site'
 import { addDays, freeSlots, spNow, type Busy } from '@/lib/slots'
-import { whatsapp } from '@/lib/content'
-import { HERO_IMAGE_DATA_URI } from '@/lib/hero-image'
+import { reviews as REVIEWS_V7, sessions as SESSOES_DETALHE, whatsapp } from '@/lib/content'
+import { AvaliacoesV7 } from './avaliacoes-v7'
+import { OndePesaV7 } from './onde-pesa-v7'
+import { SobreV7 } from './sobre-v7'
 import styles from './agenda-simples.module.css'
+import v7 from './secoes-v7.module.css'
 
 // ---------------------------------------------------------------------------
 // Fonte dos dados (não duplicar valores neste arquivo):
@@ -46,8 +49,12 @@ const SESSOES: SessaoExibicao[] = ORDEM_EXIBICAO.map((i) => ({
   dark: i === 0,
 }))
 
+// Passo a passo "Ver o que acontece" (v7): lib/content.ts já tem os passos
+// de cada sessão (transcritos do site antigo). O catálogo usa pkgId.
+const DETALHE_POR_SLUG = new Map(SESSOES_DETALHE.map((s) => [s.pkgId, s]))
+
 // FAQ visível ("Primeira vez?"), na ordem da prévia v5. A 5ª pergunta de
-// PUBLIC_FAQ (remarcar) já está coberta na seção "Depois de confirmar".
+// PUBLIC_FAQ (remarcar) já está coberta no rodapé do "Como funciona".
 const FAQ_ORDEM = [
   'É minha primeira vez, tudo bem?',
   'Como faço para reservar?',
@@ -57,6 +64,14 @@ const FAQ_ORDEM = [
 const FAQ_V5 = FAQ_ORDEM.map((q) => PUBLIC_FAQ.find((f) => f.q === q)).filter(
   (f): f is { q: string; a: string } => Boolean(f),
 )
+
+// 5ª pergunta visível da prévia v7 ("Quais são os horários...") — não está
+// em PUBLIC_FAQ (não entra no JSON-LD), só na lista visível da home.
+const FAQ_V7 = [
+  ...FAQ_V5.slice(0, 3),
+  { q: 'Quais são os horários de atendimento?', a: 'Das 09h às 22h, todos os dias.' },
+  ...FAQ_V5.slice(3),
+]
 
 const SINAL = 40
 const CUPOM_CODIGO = 'RELAX25'
@@ -114,6 +129,7 @@ export default function AgendaSimples() {
   const [hora, setHora] = useState('')
   const [nome, setNome] = useState('')
   const [zap, setZap] = useState('')
+  const [maior18, setMaior18] = useState(false)
   const [cupomInput, setCupomInput] = useState('')
   const [cupomAplicado, setCupomAplicado] = useState(false)
   const [cupomMsg, setCupomMsg] = useState({ texto: '', ok: false })
@@ -148,10 +164,34 @@ export default function AgendaSimples() {
   const resto = total - sinal
 
   const zapDigitos = zap.replace(/\D/g, '')
+  const nomeErro = nome.trim().length > 0 && nome.trim().length < 3
   const pronto =
-    Boolean(sessao && dia && hora) && nome.trim().length >= 2 && zapDigitos.length >= 10 && zapDigitos.length <= 11
+    Boolean(sessao && dia && hora) &&
+    nome.trim().length >= 3 &&
+    zapDigitos.length >= 10 &&
+    zapDigitos.length <= 11 &&
+    maior18
 
   const passo = hora ? 4 : dia ? 3 : sessao ? 2 : 1
+
+  // Widget "Próximo horário livre" no hero (v7): mesma fonte da agenda —
+  // /api/disponibilidade + freeSlots, duração da Relaxante (60 min, a mais
+  // procurada). Nunca dado de demonstração: sem busy, não mostra nada.
+  const nextSlot = useMemo(() => {
+    if (!busy) return null
+    for (const d of dias) {
+      const livres = freeSlots(d.iso, SESSOES_CATALOGO[0].duracao, false, busy)
+      if (livres.length > 0) {
+        const rotulo = d.hoje ? 'hoje' : d.iso === addDays(dias[0].iso, 1) ? 'amanhã' : `${d.curto} ${d.num}`
+        return { iso: d.iso, hora: livres[0], rotulo: `${rotulo}, ${livres[0]}` }
+      }
+    }
+    return null
+  }, [busy, dias])
+
+  const notaMedia = (REVIEWS_V7.reduce((acc, r) => acc + r.stars, 0) / REVIEWS_V7.length)
+    .toFixed(1)
+    .replace('.', ',')
 
   // Agenda ao vivo: mesmo padrão do /remarcar — GET /api/disponibilidade,
   // freeSlots() em cima do busy. Se live:false (ou a chamada falhar), mostra
@@ -245,6 +285,16 @@ export default function AgendaSimples() {
     setDiaIso(iso)
     setHora('')
     stepTimeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // Widget do hero: vai para o dia do próximo horário livre.
+  function irProximoHorario() {
+    if (!nextSlot) return
+    if (nextSlot.iso === diaIso) {
+      stepTimeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+    escolherDia(nextSlot.iso)
   }
 
   async function gerarPix() {
@@ -368,7 +418,7 @@ export default function AgendaSimples() {
               Relaxe com Thalyson
             </a>
             <a className={styles.btn} href="#agenda">
-              Agende em 1 minuto
+              Agendar
             </a>
           </div>
         </header>
@@ -397,13 +447,30 @@ export default function AgendaSimples() {
               </a>
             </div>
             <p className={styles.ctaNote}>09h às 22h, todos os dias</p>
+            {nextSlot ? (
+              <div className={v7.nextSlot}>
+                <p>
+                  Próximo horário livre <strong>{nextSlot.rotulo}</strong>
+                </p>
+                <button type="button" className={v7.nextSlotBtn} onClick={irProximoHorario}>
+                  Ver horários
+                </button>
+              </div>
+            ) : busy === null ? (
+              <p className={v7.nextSlotLoading}>Conferindo o próximo horário livre...</p>
+            ) : null}
+            <p className={v7.heroReviews}>
+              <a href="#avaliacoes">
+                ★★★★★ {notaMedia} · {REVIEWS_V7.length} avaliações — ver o que dizem
+              </a>
+            </p>
           </div>
           <figure className={styles.portrait}>
             <img
-              src={HERO_IMAGE_DATA_URI}
+              src="/hero-massagem.webp"
               alt="Thalyson fazendo massagem nas costas de um cliente, de camiseta preta, em sala com parede branca e maca de madeira"
-              width={1200}
-              height={800}
+              width={1920}
+              height={1280}
               fetchPriority="high"
             />
             <figcaption className={styles.caption}>Thalyson, terapeuta corporal — Bela Vista, São Paulo</figcaption>
@@ -485,6 +552,12 @@ export default function AgendaSimples() {
         </div>
       </section>
 
+      {/* AVALIAÇÕES (v7) — as 11 reais */}
+      <AvaliacoesV7 />
+
+      {/* ONDE PESA MAIS? (v7) */}
+      <OndePesaV7 onEscolherSessao={escolherSessao} />
+
       {/* AGENDA */}
       <section className={styles.agenda} id="agenda">
         <div className={styles.wrap}>
@@ -530,24 +603,39 @@ export default function AgendaSimples() {
               </span>
             </div>
             <div className={styles.svcs} role="group" aria-label="Sessões">
-              {SESSOES.map((s) => (
-                <button
-                  key={s.slug}
-                  type="button"
-                  className={`${styles.svc} ${s.dark ? styles.dark : ''} ${sessaoSlug === s.slug ? styles.sel : ''}`}
-                  aria-pressed={sessaoSlug === s.slug}
-                  onClick={() => escolherSessao(s.slug)}
-                >
-                  {s.tag && <span className={styles.svcTag}>{s.tag}</span>}
-                  <span className={styles.svcName}>{s.curto}</span>
-                  <span className={styles.svcPrice}>
-                    <span className={styles.cur}>R$</span> {s.preco}
-                  </span>
-                  <span className={styles.svcMeta}>por sessão, {s.minutos.replace(' a ', '–')} min</span>
-                  <span className={styles.svcDesc}>{s.descricao}</span>
-                  <span className={styles.svcCta}>{sessaoSlug === s.slug ? 'Escolhida ✓' : 'Agendar'}</span>
-                </button>
-              ))}
+              {SESSOES.map((s) => {
+                const detalhe = DETALHE_POR_SLUG.get(s.slug)
+                return (
+                  <div key={s.slug} className={v7.svcCard}>
+                    <button
+                      type="button"
+                      className={`${styles.svc} ${s.dark ? styles.dark : ''} ${sessaoSlug === s.slug ? styles.sel : ''}`}
+                      aria-pressed={sessaoSlug === s.slug}
+                      onClick={() => escolherSessao(s.slug)}
+                    >
+                      {s.tag && <span className={styles.svcTag}>{s.tag}</span>}
+                      <span className={styles.svcName}>{s.curto}</span>
+                      <span className={styles.svcPrice}>
+                        <span className={styles.cur}>R$</span> {s.preco}
+                      </span>
+                      <span className={styles.svcMeta}>por sessão, {s.minutos.replace(' a ', '–')} min</span>
+                      <span className={styles.svcDesc}>{s.descricao}</span>
+                      <span className={styles.svcCta}>{sessaoSlug === s.slug ? 'Escolhida ✓' : 'Agendar'}</span>
+                    </button>
+                    {detalhe && (
+                      <details className={v7.svcSteps}>
+                        <summary>Ver o que acontece</summary>
+                        <ol>
+                          {detalhe.steps.map((passo) => (
+                            <li key={passo}>{passo}</li>
+                          ))}
+                        </ol>
+                        {detalhe.note && <p className={v7.svcObs}>{detalhe.note}</p>}
+                      </details>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </div>
 
@@ -715,6 +803,9 @@ export default function AgendaSimples() {
                 onChange={(e) => setNome(e.target.value)}
                 className={styles.fieldInput}
               />
+              <p className={v7.fieldMsg} role="alert">
+                {nomeErro ? 'Digite pelo menos 3 letras.' : ''}
+              </p>
               <label className={styles.fieldLabel} htmlFor="zap">
                 Seu WhatsApp com DDD
               </label>
@@ -729,6 +820,38 @@ export default function AgendaSimples() {
                 onChange={(e) => setZap(e.target.value)}
                 className={styles.fieldInput}
               />
+              <label className={v7.check} htmlFor="maior18">
+                <input
+                  id="maior18"
+                  type="checkbox"
+                  checked={maior18}
+                  disabled={checkout !== null}
+                  onChange={(e) => setMaior18(e.target.checked)}
+                />
+                <span>Confirmo que tenho 18 anos ou mais</span>
+              </label>
+              <details className={v7.cancel}>
+                <summary>Política de cancelamento</summary>
+                <p>Avisando até 12 horas antes, devolvo o sinal no Pix ou troco o dia sem custo.</p>
+                <p>
+                  Com menos antecedência ou falta sem aviso: o sinal pode ser retido para cobrir o horário reservado,
+                  ou convertido em crédito, a critério do prestador.
+                </p>
+                <p>
+                  Se a contratação for feita à distância, você pode se arrepender em até 7 dias da contratação e
+                  receber de volta o sinal, desde que a sessão ainda não tenha sido realizada. Para sessões agendadas
+                  dentro desse prazo, o direito vale até o momento da sessão.
+                </p>
+                <p>
+                  Se não puder atender, o sinal é devolvido integralmente ou a sessão é remarcada, conforme sua
+                  escolha.
+                </p>
+                <p>
+                  Para pedir: responda a conversa do WhatsApp ou escreva para relaxecomthalyson@gmail.com. O
+                  reembolso é feito pelo mesmo meio de pagamento em até 7 dias úteis.
+                </p>
+                <p>Estas regras valem sem prejuízo dos direitos do consumidor previstos em lei.</p>
+              </details>
               <button
                 type="button"
                 className={`${styles.btn} ${styles.btnBlock}`}
@@ -869,25 +992,35 @@ export default function AgendaSimples() {
         </div>
       </section>
 
-      {/* DEPOIS DE CONFIRMAR */}
+      {/* COMO FUNCIONA (v7) — 5 fases, no lugar do "Depois de confirmar" */}
       <section className={styles.after}>
         <div className={styles.wrap}>
-          <h2>Depois de confirmar</h2>
-          <div className={styles.afterGrid}>
+          <h2>Como funciona</h2>
+          <div className={`${styles.afterGrid} ${v7.howGrid}`}>
             <div className={styles.afterStep}>
               <p className={styles.vn}>1</p>
-              <h3>Sinal confirmado</h3>
-              <p>R$ 40 no Pix, descontado do total. Teu horário fica travado pra você.</p>
+              <h3>Escolhe a sessão</h3>
+              <p>Relaxante, Sensitiva, Mix ou Aparo. Você vê o valor antes de marcar.</p>
             </div>
             <div className={styles.afterStep}>
               <p className={styles.vn}>2</p>
-              <h3>Endereço 1h antes</h3>
-              <p>No dia da sessão, após o comprovante do sinal.</p>
+              <h3>Escolhe dia e hora</h3>
+              <p>Das 09h às 22h, todos os dias. Só aparecem os horários livres.</p>
             </div>
             <div className={styles.afterStep}>
               <p className={styles.vn}>3</p>
-              <h3>Documento com foto</h3>
-              <p>Na chegada, pra confirmar tua identidade. O prédio tem recepção.</p>
+              <h3>Sinal de R$ 40 no Pix</h3>
+              <p>Descontado do total. Teu horário só fica travado depois do sinal.</p>
+            </div>
+            <div className={styles.afterStep}>
+              <p className={styles.vn}>4</p>
+              <h3>Endereço 1h antes</h3>
+              <p>No dia da sessão, após o comprovante do sinal. Traga um documento com foto.</p>
+            </div>
+            <div className={styles.afterStep}>
+              <p className={styles.vn}>5</p>
+              <h3>Desliga</h3>
+              <p>Só você no horário, no seu ritmo. O dia todo pesa. Aqui desliga.</p>
             </div>
           </div>
           <div className={styles.afterNote}>
@@ -897,11 +1030,14 @@ export default function AgendaSimples() {
         </div>
       </section>
 
+      {/* SOBRE (v7) — quem vai te atender */}
+      <SobreV7 />
+
       {/* PRIMEIRA VEZ? — FAQ visível */}
       <section className={styles.faq}>
         <div className={styles.wrap}>
           <h2>Primeira vez?</h2>
-          {FAQ_V5.map((f) => (
+          {FAQ_V7.map((f) => (
             <div key={f.q} className={styles.faqItem}>
               <h3>{f.q}</h3>
               <p>{f.a}</p>
