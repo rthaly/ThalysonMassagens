@@ -1,0 +1,807 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { CUPONS_ATIVOS, SESSOES_CATALOGO } from '@/lib/pricing'
+import { PUBLIC_SERVICES } from '@/lib/site'
+import { addDays, freeSlots, spNow, type Busy } from '@/lib/slots'
+import { whatsapp } from '@/lib/content'
+import { HERO_IMAGE_DATA_URI } from '@/lib/hero-image'
+import styles from './agenda-simples.module.css'
+
+// ---------------------------------------------------------------------------
+// Fonte dos dados (não duplicar valores neste arquivo):
+// - preço e duração p/ cálculo: SESSOES_CATALOGO (lib/pricing.ts)
+// - nome público, rótulo de duração e descrição: PUBLIC_SERVICES (lib/site.ts)
+//   O catálogo interno usa "Mix Tântrico" e "Apenas Aparo de Pelos" — esses
+//   nomes NUNCA aparecem na tela; o público vem de PUBLIC_SERVICES.
+// - SESSOES_CATALOGO[i] corresponde a PUBLIC_SERVICES[i] (mesma ordem, 4 itens).
+// ---------------------------------------------------------------------------
+
+type SessaoExibicao = {
+  slug: string
+  nome: string
+  minutos: string
+  preco: number
+  duracao: number
+  tag: string
+}
+
+const SESSOES: SessaoExibicao[] = SESSOES_CATALOGO.map((c, i) => ({
+  slug: c.slug,
+  nome: PUBLIC_SERVICES[i].name,
+  minutos: PUBLIC_SERVICES[i].minutes,
+  preco: c.valor,
+  duracao: c.duracao,
+  tag: i === 0 ? 'A mais procurada' : '',
+}))
+
+const SINAL = 40
+const CUPOM_CODIGO = 'RELAX25'
+const CUPOM_DESCONTO = 25 // R$ — única fonte: C.COUPONS.RELAX25 em components/legacy-experience.tsx
+const CUPOM_VALIDO_ATE = '2026-12-30' // último dia válido (inclusive)
+const DIAS_A_FRENTE = 14
+const POLL_INTERVAL_MS = 5000
+const POLL_MAX_TENTATIVAS = 60
+const AGEND_POLL_MAX_TENTATIVAS = 6
+
+type Dia = { iso: string; curto: string; num: number; longo: string; hoje: boolean }
+
+function proximosDias(): Dia[] {
+  const hoje = spNow().date
+  const wdCurto = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short' })
+  const wdLongo = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: 'numeric', month: 'long' })
+  const out: Dia[] = []
+  for (let i = 0; i < DIAS_A_FRENTE; i++) {
+    const iso = addDays(hoje, i)
+    const d = new Date(`${iso}T12:00:00-03:00`)
+    out.push({
+      iso,
+      curto: wdCurto.format(d).replace('.', ''),
+      num: Number(iso.slice(8, 10)),
+      longo: wdLongo.format(d),
+      hoje: i === 0,
+    })
+  }
+  return out
+}
+
+type CheckoutResp = {
+  paymentId: string
+  qrCodeBase64: string
+  copiaECola: string
+  valorSinal: number
+  total: number
+  resto: number
+}
+
+type CheckoutStatus = { status?: string; pago?: boolean; aprovado?: boolean }
+
+type AgendamentoStatus = { agendado?: boolean; atendimentoId?: string | null; gcalEventId?: string | null }
+
+function pagamentoAprovado(j: CheckoutStatus): boolean {
+  return j.status === 'approved' || j.status === 'paid' || j.pago === true || j.aprovado === true
+}
+
+const brl = (v: number) => `R$ ${v}`
+
+export default function AgendaSimples() {
+  const dias = useMemo(() => proximosDias(), [])
+  const [sessaoSlug, setSessaoSlug] = useState('')
+  const [diaIso, setDiaIso] = useState('')
+  const [hora, setHora] = useState('')
+  const [nome, setNome] = useState('')
+  const [zap, setZap] = useState('')
+  const [cupomInput, setCupomInput] = useState('')
+  const [cupomAplicado, setCupomAplicado] = useState(false)
+  const [cupomMsg, setCupomMsg] = useState({ texto: '', ok: false })
+  const [busy, setBusy] = useState<Busy[] | null>(null)
+  const [agendaLive, setAgendaLive] = useState(true)
+  const [checkout, setCheckout] = useState<CheckoutResp | null>(null)
+  const [checkoutErro, setCheckoutErro] = useState('')
+  const [gerandoPix, setGerandoPix] = useState(false)
+  const [pago, setPago] = useState(false)
+  const [agendado, setAgendado] = useState<boolean | null>(null)
+  const [pollMsg, setPollMsg] = useState('')
+  const [copiado, setCopiado] = useState('')
+
+  const stepDayRef = useRef<HTMLDivElement>(null)
+  const stepTimeRef = useRef<HTMLDivElement>(null)
+  const checkoutRef = useRef<HTMLDivElement>(null)
+  const verifyRef = useRef<HTMLDivElement>(null)
+  const tentativasRef = useRef(0)
+  const agendTentativasRef = useRef(0)
+
+  const sessao = SESSOES.find((s) => s.slug === sessaoSlug)
+  const dia = dias.find((d) => d.iso === diaIso)
+
+  const horasLivres = useMemo(() => {
+    if (!dia || !sessao) return []
+    return freeSlots(dia.iso, sessao.duracao, false, busy ?? [])
+  }, [dia, sessao, busy])
+
+  const desconto = cupomAplicado ? CUPOM_DESCONTO : 0
+  const total = sessao ? Math.max(sessao.preco - desconto, 0) : 0
+  const sinal = Math.min(SINAL, total)
+  const resto = total - sinal
+
+  const zapDigitos = zap.replace(/\D/g, '')
+  const pronto =
+    Boolean(sessao && dia && hora) && nome.trim().length >= 2 && zapDigitos.length >= 10 && zapDigitos.length <= 11
+
+  const passo = hora ? 4 : dia ? 3 : sessao ? 2 : 1
+
+  // Agenda ao vivo: mesmo padrão do /remarcar — GET /api/disponibilidade,
+  // freeSlots() em cima do busy. Se live:false (ou a chamada falhar), mostra
+  // tudo livre e avisa discretamente; nunca trava a agenda por causa disso.
+  useEffect(() => {
+    let vivo = true
+    const carregar = () => {
+      fetch('/api/disponibilidade', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j: unknown) => {
+          if (!vivo || !j || typeof j !== 'object') return
+          const o = j as { live?: unknown; busy?: unknown }
+          setAgendaLive(o.live === true)
+          setBusy(
+            Array.isArray(o.busy)
+              ? (o.busy as Busy[]).filter((b) => typeof b?.start === 'string' && typeof b?.end === 'string')
+              : [],
+          )
+        })
+        .catch(() => {
+          if (vivo) {
+            setAgendaLive(false)
+            setBusy([])
+          }
+        })
+    }
+    carregar()
+    const id = setInterval(carregar, 120000)
+    return () => {
+      vivo = false
+      clearInterval(id)
+    }
+  }, [])
+
+  // Mudou a escolha depois do Pix gerado: o Pix era do horário antigo.
+  // Descarta e gera outro — o pagamento ainda não caiu, então nada se perde.
+  const primeiroRender = useRef(true)
+  useEffect(() => {
+    if (primeiroRender.current) {
+      primeiroRender.current = false
+      return
+    }
+    if (!pago) {
+      setCheckout(null)
+      setCheckoutErro('')
+      setPollMsg('')
+    }
+  }, [sessaoSlug, diaIso, hora, cupomAplicado, pago])
+
+  const copiar = useCallback(async (texto: string, qual: string) => {
+    try {
+      await navigator.clipboard.writeText(texto)
+      setCopiado(qual)
+      setTimeout(() => setCopiado(''), 2500)
+    } catch {
+      setCopiado('')
+    }
+  }, [])
+
+  function aplicarCupom() {
+    const v = cupomInput.trim().toUpperCase()
+    if (v === '') {
+      setCupomAplicado(false)
+      setCupomMsg({ texto: '', ok: false })
+      return
+    }
+    if (!(CUPONS_ATIVOS as readonly string[]).includes(v)) {
+      setCupomAplicado(false)
+      setCupomMsg({ texto: 'Cupom inválido. Tenta RELAX25.', ok: false })
+      return
+    }
+    if (spNow().date > CUPOM_VALIDO_ATE) {
+      setCupomAplicado(false)
+      setCupomMsg({ texto: 'Esse cupom venceu em 30/12/2026.', ok: false })
+      return
+    }
+    setCupomAplicado(true)
+    setCupomMsg({ texto: 'Cupom aplicado: R$ 25 off.', ok: true })
+  }
+
+  function escolherSessao(slug: string) {
+    if (slug === sessaoSlug) return
+    setSessaoSlug(slug)
+    setDiaIso('')
+    setHora('')
+    stepDayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  function escolherDia(iso: string) {
+    if (iso === diaIso) return
+    setDiaIso(iso)
+    setHora('')
+    stepTimeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  async function gerarPix() {
+    if (!sessao || !dia || !hora || !pronto) return
+    setGerandoPix(true)
+    setCheckoutErro('')
+    try {
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessao: sessao.slug,
+          data: dia.iso,
+          hora,
+          nome: nome.trim(),
+          whatsapp: zapDigitos,
+          ...(cupomAplicado ? { cupom: CUPOM_CODIGO } : {}),
+        }),
+      })
+      const j = (await r.json()) as CheckoutResp & { erro?: string }
+      if (!r.ok) {
+        setCheckoutErro(j.erro ?? 'não consegui gerar o Pix agora.')
+        return
+      }
+      setCheckout(j)
+      tentativasRef.current = 0
+      setPollMsg('')
+      checkoutRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } catch {
+      setCheckoutErro('não consegui gerar o Pix agora. tenta de novo ou me chama no WhatsApp.')
+    } finally {
+      setGerandoPix(false)
+    }
+  }
+
+  const checarPagamento = useCallback(async () => {
+    if (!checkout || pago) return
+    tentativasRef.current += 1
+    if (tentativasRef.current > POLL_MAX_TENTATIVAS) {
+      setPollMsg('ainda não confirmei o pagamento — se já pagou, me chama no WhatsApp que eu confirmo teu horário.')
+      return
+    }
+    try {
+      const r = await fetch(`/api/checkout/${encodeURIComponent(checkout.paymentId)}`, { cache: 'no-store' })
+      if (!r.ok) return
+      const j = (await r.json()) as CheckoutStatus
+      if (pagamentoAprovado(j)) setPago(true)
+    } catch {
+      // tenta de novo no próximo ciclo
+    }
+  }, [checkout, pago])
+
+  useEffect(() => {
+    if (!checkout || pago) return
+    const id = setInterval(() => {
+      void checarPagamento()
+    }, POLL_INTERVAL_MS)
+    return () => clearInterval(id)
+  }, [checkout, pago, checarPagamento])
+
+  // Depois do Pix aprovado, o atendimento ainda não existe: quem cria é
+  // o webhook, de forma assíncrona. A página só afirma "horário é teu"
+  // quando esta rota confirma que o atendimento já foi criado — até lá,
+  // agendado === null (confirmando) e a mensagem de WhatsApp fica
+  // indisponível. Se em ~30 s nada aparecer, agendado === false e o
+  // cliente recebe o caminho do WhatsApp em vez de ficar sem resposta.
+  const checarAgendamento = useCallback(async () => {
+    if (!checkout || agendado !== null) return
+    agendTentativasRef.current += 1
+    const esgotou = agendTentativasRef.current >= AGEND_POLL_MAX_TENTATIVAS
+    try {
+      const r = await fetch(`/api/checkout/${encodeURIComponent(checkout.paymentId)}/agendamento`, {
+        cache: 'no-store',
+      })
+      if (!r.ok) {
+        if (esgotou) setAgendado(false)
+        return
+      }
+      const j = (await r.json()) as AgendamentoStatus
+      if (j.agendado === true) {
+        setAgendado(true)
+        return
+      }
+      if (esgotou) setAgendado(false)
+    } catch {
+      if (esgotou) setAgendado(false)
+    }
+  }, [checkout, agendado])
+
+  useEffect(() => {
+    if (!pago || !checkout || agendado !== null) return
+    agendTentativasRef.current = 0
+    void checarAgendamento()
+    const id = setInterval(() => {
+      void checarAgendamento()
+    }, POLL_INTERVAL_MS)
+    return () => clearInterval(id)
+  }, [pago, checkout, agendado, checarAgendamento])
+
+  useEffect(() => {
+    if (pago) verifyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [pago])
+
+  const qrSrc =
+    checkout && (checkout.qrCodeBase64.startsWith('data:') ? checkout.qrCodeBase64 : `data:image/png;base64,${checkout.qrCodeBase64}`)
+
+  const mensagemWa =
+    pago && sessao && dia && checkout
+      ? `Oi, Thalyson! Sou ${nome.trim()} e confirmei meu agendamento:\n• Sessão: ${sessao.nome} (${sessao.minutos} min)\n• Quando: ${dia.longo} às ${hora}\n• Total: ${brl(checkout.total)} (sinal de ${brl(checkout.valorSinal)} no Pix — pago)\n${cupomAplicado ? '• Cupom RELAX25 aplicado.\n' : ''}Me confirma o horário?`
+      : ''
+  const waHref = `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensagemWa)}`
+  const waAjudaHref = `https://wa.me/${whatsapp}?text=${encodeURIComponent('Oi, Thalyson! Tentei agendar pelo site e não consegui gerar o Pix.')}`
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.siteHeader}>
+        <div className={styles.headerWrap}>
+          <a className={styles.brand} href="#">
+            Relaxe com Thalyson
+          </a>
+          <a className={styles.btn} href="#agenda">
+            Agende em 1 minuto
+          </a>
+        </div>
+      </header>
+
+      {/* HERO — faixa escura, assimétrico 42/58, foto 52–58% */}
+      <section className={styles.hero}>
+        <div className={styles.heroWrap}>
+          <div>
+            <p className={styles.eyebrow}>Terapeuta corporal</p>
+            <h1>Tire o peso do corpo. Desligue a cabeça.</h1>
+            <p className={styles.heroSub}>
+              Atendo com hora marcada, só uma pessoa por horário, na Bela Vista, perto do Metrô Anhangabaú — ou no seu
+              endereço em SP.
+            </p>
+            <div className={styles.ctaRow}>
+              <a className={`${styles.btn} ${styles.btnLight}`} href="#agenda">
+                Agende em 1 minuto
+              </a>
+              <span className={styles.ctaNote}>Você vê os valores antes de marcar</span>
+            </div>
+          </div>
+          <figure className={styles.heroFigure}>
+            <img
+              src={HERO_IMAGE_DATA_URI}
+              alt="Thalyson fazendo massagem, de camiseta preta, em maca de madeira"
+              width={1200}
+              height={800}
+              fetchPriority="high"
+            />
+          </figure>
+        </div>
+      </section>
+
+      {/* LINHA DA DOR */}
+      <section className={styles.pain}>
+        <div className={styles.wrap}>
+          <p className={styles.label}>O peso do dia</p>
+          <h2>
+            O dia todo pesa. <em>Aqui desliga.</em>
+          </h2>
+        </div>
+      </section>
+
+      {/* AGENDA */}
+      <section className={styles.agenda} id="agenda">
+        <div className={styles.wrap}>
+          <div className={styles.agendaHead}>
+            <p className={styles.label}>Agendamento</p>
+            <h2>Marca o teu horário</h2>
+            <p>
+              A mais procurada para tirar a tensão de costas, pescoço e ombros é a Massagem Terapêutica Relaxante, por
+              R$ 180.
+            </p>
+          </div>
+
+          <div className={styles.progress} aria-label="Progresso do agendamento">
+            {(['Sessão', 'Dia', 'Horário', 'Confirmar'] as const).map((rotulo, i) => {
+              const n = i + 1
+              return (
+                <div key={rotulo} className={`${styles.pstep} ${passo === n ? styles.active : ''} ${passo > n ? styles.done : ''}`}>
+                  <span className={styles.dot}>{passo > n ? '✓' : n}</span>
+                  <span className={styles.lbl}>{rotulo}</span>
+                  {n < 4 && <span className={styles.bar} />}
+                </div>
+              )
+            })}
+          </div>
+
+          <div className={styles.booking}>
+            <div>
+              {/* Passo 1: sessão */}
+              <div className={styles.stepBlock}>
+                <div className={styles.stepHead}>
+                  <span className={styles.num}>01</span>
+                  <h3>Escolhe a sessão</h3>
+                  <span className={styles.picked}>
+                    {sessao && (
+                      <>
+                        {sessao.nome}{' '}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSessaoSlug('')
+                            setDiaIso('')
+                            setHora('')
+                          }}
+                        >
+                          Trocar
+                        </button>
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div className={styles.svcs} role="group" aria-label="Sessões">
+                  {SESSOES.map((s) => (
+                    <button
+                      key={s.slug}
+                      type="button"
+                      className={`${styles.svc} ${sessaoSlug === s.slug ? styles.sel : ''}`}
+                      aria-pressed={sessaoSlug === s.slug}
+                      onClick={() => escolherSessao(s.slug)}
+                    >
+                      {s.tag && <span className={styles.svcTag}>{s.tag}</span>}
+                      <span className={styles.svcName}>{s.nome}</span>
+                      <span className={styles.svcDur}>{s.minutos} min</span>
+                      <span className={styles.svcPrice}>{brl(s.preco)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Passo 2: dia */}
+              <div ref={stepDayRef} className={`${styles.stepBlock} ${!sessao ? styles.locked : ''}`}>
+                <div className={styles.stepHead}>
+                  <span className={styles.num}>02</span>
+                  <h3>Escolhe o dia</h3>
+                  <span className={styles.picked}>
+                    {dia && (
+                      <>
+                        {dia.longo}{' '}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDiaIso('')
+                            setHora('')
+                          }}
+                        >
+                          Trocar
+                        </button>
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div className={styles.days} role="group" aria-label="Dias disponíveis">
+                  {dias.map((d) => (
+                    <button
+                      key={d.iso}
+                      type="button"
+                      className={`${styles.day} ${diaIso === d.iso ? styles.sel : ''}`}
+                      aria-pressed={diaIso === d.iso}
+                      onClick={() => escolherDia(d.iso)}
+                    >
+                      <span className={styles.dayWd}>{d.curto}</span>
+                      <span className={styles.dayNum}>{d.num}</span>
+                      <span className={styles.dayToday}>{d.hoje ? 'Hoje' : ''}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Passo 3: horário */}
+              <div ref={stepTimeRef} className={`${styles.stepBlock} ${!dia ? styles.locked : ''}`}>
+                <div className={styles.stepHead}>
+                  <span className={styles.num}>03</span>
+                  <h3>Escolhe o horário</h3>
+                  <span className={styles.picked}>
+                    {hora && (
+                      <>
+                        {hora}{' '}
+                        <button type="button" onClick={() => setHora('')}>
+                          Trocar
+                        </button>
+                      </>
+                    )}
+                  </span>
+                </div>
+                {busy === null ? (
+                  <p className={styles.slotsNote}>carregando horários...</p>
+                ) : horasLivres.length === 0 ? (
+                  <p className={styles.slotsNote}>nenhum horário livre nesse dia. escolhe outro dia.</p>
+                ) : (
+                  <div className={styles.slots} role="group" aria-label="Horários livres">
+                    {horasLivres.map((h) => (
+                      <button
+                        key={h}
+                        type="button"
+                        className={`${styles.slot} ${hora === h ? styles.sel : ''}`}
+                        aria-pressed={hora === h}
+                        onClick={() => setHora(h)}
+                      >
+                        {h}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <p className={styles.slotsNote}>Atendimento das 09h às 22h, todos os dias.</p>
+                {!agendaLive && busy !== null && (
+                  <p className={styles.liveNote}>
+                    A agenda ao vivo não respondeu agora — os horários acima podem já estar ocupados. Confirmo tudo com
+                    você no WhatsApp.
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Resumo */}
+            <aside className={styles.summary} aria-label="Resumo do agendamento">
+              <h3>Teu agendamento</h3>
+              {!sessao ? (
+                <p className={styles.sumEmpty}>Escolhe a sessão, o dia e o horário que o resumo aparece aqui.</p>
+              ) : (
+                <>
+                  <div className={styles.sumRow}>
+                    <span className={styles.k}>Sessão</span>
+                    <span className={styles.v}>{sessao.nome}</span>
+                  </div>
+                  <div className={styles.sumRow}>
+                    <span className={styles.k}>Duração</span>
+                    <span className={styles.v}>{sessao.minutos} min</span>
+                  </div>
+                  {dia && (
+                    <div className={styles.sumRow}>
+                      <span className={styles.k}>Dia</span>
+                      <span className={styles.v}>{dia.longo}</span>
+                    </div>
+                  )}
+                  {hora && (
+                    <div className={styles.sumRow}>
+                      <span className={styles.k}>Horário</span>
+                      <span className={styles.v}>{hora}</span>
+                    </div>
+                  )}
+                  <div className={styles.sumRow}>
+                    <span className={styles.k}>Sinal no Pix</span>
+                    <span className={styles.v}>{brl(sinal)}</span>
+                  </div>
+                  <div className={styles.sumRow}>
+                    <span className={styles.k}>Restante no dia</span>
+                    <span className={styles.v}>{brl(resto)}</span>
+                  </div>
+                  <div className={`${styles.sumRow} ${styles.total}`}>
+                    <span className={styles.k}>Total</span>
+                    <span className={styles.v}>
+                      {cupomAplicado && <span className={styles.strike}>{brl(sessao.preco)}</span>}
+                      {brl(total)}
+                    </span>
+                  </div>
+                </>
+              )}
+              <div className={styles.coupon}>
+                <input
+                  id="cupom"
+                  type="text"
+                  placeholder="Cupom (ex.: RELAX25)"
+                  aria-label="Cupom de desconto"
+                  autoComplete="off"
+                  value={cupomInput}
+                  disabled={checkout !== null}
+                  onChange={(e) => setCupomInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') aplicarCupom()
+                  }}
+                />
+                <button type="button" onClick={aplicarCupom} disabled={checkout !== null}>
+                  Aplicar
+                </button>
+              </div>
+              <p className={`${styles.couponMsg} ${cupomMsg.texto ? (cupomMsg.ok ? styles.ok : styles.err) : ''}`}>
+                {cupomMsg.texto}
+              </p>
+              <label className={styles.fieldLabel} htmlFor="nome">
+                Seu nome
+              </label>
+              <input
+                id="nome"
+                type="text"
+                autoComplete="name"
+                placeholder="Como te chamo?"
+                value={nome}
+                disabled={checkout !== null}
+                onChange={(e) => setNome(e.target.value)}
+                className={styles.fieldInput}
+              />
+              <label className={styles.fieldLabel} htmlFor="zap">
+                Seu WhatsApp com DDD
+              </label>
+              <input
+                id="zap"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="(11) 99999-9999"
+                value={zap}
+                disabled={checkout !== null}
+                onChange={(e) => setZap(e.target.value)}
+                className={styles.fieldInput}
+              />
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnBlock}`}
+                disabled={!pronto || gerandoPix || checkout !== null}
+                onClick={() => void gerarPix()}
+              >
+                {gerandoPix ? 'Gerando o Pix...' : checkout ? 'Pix gerado abaixo' : 'Confirmar agendamento'}
+              </button>
+              <p className={styles.sumNote}>
+                Você paga o sinal de {brl(SINAL)} no Pix, descontado do total. O restante é no dia, depois da sessão.
+              </p>
+              {checkoutErro && (
+                <p className={styles.errorBox} role="alert">
+                  {checkoutErro}{' '}
+                  <a href={waAjudaHref} target="_blank" rel="noreferrer">
+                    Chamar no WhatsApp
+                  </a>
+                </p>
+              )}
+            </aside>
+          </div>
+
+          {/* Checkout — QR Pix do sinal */}
+          {checkout && !pago && (
+            <div className={styles.checkout} ref={checkoutRef} role="status">
+              <h3>Paga o sinal no Pix</h3>
+              <p className={styles.checkoutSub}>
+                Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — não
+                precisa sair da página.
+              </p>
+              {qrSrc && (
+                <div className={styles.qrBox}>
+                  <img src={qrSrc} alt={`QR Code Pix do sinal de ${brl(checkout.valorSinal)}`} width={240} height={240} />
+                </div>
+              )}
+              <div className={styles.pixBox}>
+                <p className={styles.pixLabel}>Pix copia e cola</p>
+                <p className={styles.pixCode}>{checkout.copiaECola}</p>
+                <button type="button" className={styles.copyBtn} onClick={() => void copiar(checkout.copiaECola, 'pix')}>
+                  {copiado === 'pix' ? 'Copiado!' : 'Copiar código Pix'}
+                </button>
+              </div>
+              <div className={styles.sumRow}>
+                <span className={styles.k}>Sinal no Pix</span>
+                <span className={styles.v}>{brl(checkout.valorSinal)}</span>
+              </div>
+              <div className={styles.sumRow}>
+                <span className={styles.k}>Total</span>
+                <span className={styles.v}>{brl(checkout.total)}</span>
+              </div>
+              <div className={styles.sumRow}>
+                <span className={styles.k}>Restante no dia</span>
+                <span className={styles.v}>{brl(checkout.resto)}</span>
+              </div>
+              <p className={styles.statusLine}>
+                {pollMsg || 'Aguardando o pagamento...'}
+              </p>
+              <button type="button" className={styles.btn} onClick={() => void checarPagamento()}>
+                Já paguei — verificar agora
+              </button>
+            </div>
+          )}
+
+          {/* Verificação — o horário só é "teu" quando o atendimento
+              existe (agendado === true). Pagamento aprovado sozinho não
+              trava nada: o webhook cria o atendimento de forma assíncrona. */}
+          {pago && checkout && sessao && dia && agendado === null && (
+            <div className={styles.verify} ref={verifyRef}>
+              <h3>Sinal confirmado — tô travando teu horário...</h3>
+              <p className={styles.vsub}>
+                O pagamento caiu. Só um instante que eu tô confirmando teu horário na agenda — a mensagem pro
+                WhatsApp aparece aqui assim que travar.
+              </p>
+            </div>
+          )}
+
+          {pago && checkout && sessao && dia && agendado === true && (
+            <div className={styles.verify} ref={verifyRef}>
+              <h3>Sinal confirmado. Horário é teu.</h3>
+              <p className={styles.vsub}>Copia a mensagem e me manda no WhatsApp pra eu travar teu horário.</p>
+              <div className={styles.waBox}>
+                <p className={styles.waLabel}>Mensagem pro WhatsApp</p>
+                <p className={styles.waText}>{mensagemWa}</p>
+                <div className={styles.waActions}>
+                  <button type="button" className={styles.copyBtn} onClick={() => void copiar(mensagemWa, 'wa')}>
+                    {copiado === 'wa' ? 'Copiada!' : 'Copiar mensagem'}
+                  </button>
+                  <a className={styles.waOpen} href={waHref} target="_blank" rel="noreferrer">
+                    Abrir no WhatsApp
+                  </a>
+                </div>
+              </div>
+              <div className={styles.vsteps}>
+                <div className={styles.vstep}>
+                  <p className={styles.vn}>1</p>
+                  <h4>Sinal confirmado</h4>
+                  <p>
+                    {brl(checkout.valorSinal)} no Pix, descontado do total. Teu horário fica travado pra você.
+                  </p>
+                </div>
+                <div className={styles.vstep}>
+                  <p className={styles.vn}>2</p>
+                  <h4>Endereço 1h antes</h4>
+                  <p>No dia da sessão, após o comprovante do sinal.</p>
+                </div>
+                <div className={styles.vstep}>
+                  <p className={styles.vn}>3</p>
+                  <h4>Documento com foto</h4>
+                  <p>Na chegada, pra confirmar tua identidade. O prédio tem recepção.</p>
+                </div>
+              </div>
+              <span className={styles.age}>18+</span>
+              <p className={styles.remarca}>Avisando até 12 horas antes, devolvo o sinal no Pix ou troco o dia sem custo.</p>
+            </div>
+          )}
+
+          {pago && checkout && sessao && dia && agendado === false && (
+            <div className={styles.verify} ref={verifyRef}>
+              <h3>Pagamento confirmado. Tô travando teu horário e te confirmo no WhatsApp em instantes.</h3>
+              <p className={styles.vsub}>
+                O sinal caiu, mas a confirmação do horário demorou mais que o normal. Me manda a mensagem abaixo que
+                eu confirmo pra você.
+              </p>
+              <div className={styles.waBox}>
+                <p className={styles.waLabel}>Mensagem pro WhatsApp</p>
+                <p className={styles.waText}>{mensagemWa}</p>
+                <div className={styles.waActions}>
+                  <button type="button" className={styles.copyBtn} onClick={() => void copiar(mensagemWa, 'wa')}>
+                    {copiado === 'wa' ? 'Copiada!' : 'Copiar mensagem'}
+                  </button>
+                  <a className={styles.waOpen} href={waHref} target="_blank" rel="noreferrer">
+                    Abrir no WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CONFIANÇA */}
+      <section className={styles.trust}>
+        <div className={styles.trustWrap}>
+          <div className={styles.trustItem}>
+            <h3>Só você no horário</h3>
+            <p>Atendimento individual, uma experiência sensorial no seu ritmo, sem mais ninguém no espaço.</p>
+          </div>
+          <div className={styles.trustItem}>
+            <h3>A gente alinha antes</h3>
+            <p>Antes de começar, a gente alinha pressão, música e o que você prefere.</p>
+          </div>
+          <div className={styles.trustItem}>
+            <h3>O que trazer</h3>
+            <p>Venha de banho tomado e traga um documento com foto: o prédio tem recepção.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer className={styles.siteFooter}>
+        <div className={styles.footerWrap}>
+          <div>
+            <h2>Relaxe com Thalyson</h2>
+            <p>Terapeuta corporal · Bela Vista, perto do Metrô Anhangabaú</p>
+            <p>Também atendo no seu endereço em SP.</p>
+          </div>
+          <div className={styles.fRight}>
+            <p>09h às 22h, todos os dias</p>
+            <p>Atendimento exclusivo para maiores de 18 anos</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
