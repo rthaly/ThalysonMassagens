@@ -22,6 +22,7 @@ export const PUBLIC_SERVICES = [
 export const PUBLIC_FAQ = [
   { q: 'Onde fica o atendimento?', a: 'Na Bela Vista, em São Paulo, perto do Metrô Anhangabaú. O endereço exato vai pelo WhatsApp depois da reserva. Também atendo no seu endereço em SP.' },
   { q: 'Como faço para reservar?', a: 'Escolha a sessão e o horário no site, gere o Pix do sinal de R$ 40 e confirme no WhatsApp. O sinal é descontado do valor total.' },
+  { q: 'Como funcionam os planos?', a: 'O Plano Mensal dá 1 sessão por mês com 10% off (Relaxante R$ 162, Sensitiva R$ 225, Mix R$ 351). Os pacotes dão 2, 4 ou 6 sessões com 10%, 15% e 20% off. Tudo é pago no site via Pix, com o total de uma vez — o mensal é pago mês a mês, sem cobrança automática. Depois do pagamento, você confirma no WhatsApp.' },
   { q: 'E se eu precisar remarcar?', a: 'Avisando até 12 horas antes, devolvo o sinal no Pix ou troco o dia sem custo.' },
   { q: 'É minha primeira vez, tudo bem?', a: 'Sim. Antes de começar a gente alinha pressão, música e o que você prefere. Tudo acontece no seu ritmo.' },
   { q: 'Preciso levar alguma coisa?', a: 'Venha de banho tomado e traga um documento com foto: o prédio tem recepção.' },

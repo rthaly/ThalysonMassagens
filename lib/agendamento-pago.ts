@@ -27,7 +27,7 @@
 import 'server-only'
 
 import { createClient } from '@/lib/supabase/server'
-import { SESSOES_CATALOGO } from '@/lib/pricing'
+import { PLANOS, SESSOES_CATALOGO, isPlanoId, type PlanoId } from '@/lib/pricing'
 import { digits } from '@/lib/gestao-inteligente'
 import { createOwnerCalendarEvent } from '@/lib/calendar'
 
@@ -42,8 +42,14 @@ export type CriarAgendamentoPagoInput = {
   whatsapp: string
   cupom: string | null
   total: number
-  sinal: number
+  sinal: number // avulsa: R$ 40; plano: total (pagamento integral)
   paymentId: string // id do pagamento no Mercado Pago (ex.: '12345678901')
+  // Plano (só quando a compra foi um plano): a 1ª sessão é agendada agora;
+  // as demais sessões do pacote são geridas pelo dono no painel (não há
+  // carteira de créditos automática — ver relatório da v11).
+  plano?: PlanoId | null
+  planoNome?: string
+  sessoesPlano?: number
 }
 
 export type CriarAgendamentoPagoResult = {
@@ -87,6 +93,8 @@ function validar(input: CriarAgendamentoPagoInput): {
   nome: string
   zap: string
   cupom: string
+  plano: PlanoId | null
+  planoNome: string
 } {
   const item = SESSOES_CATALOGO.find((s) => s.slug === input.sessao)
   if (!item) throw new Error('Sessão inválida.')
@@ -116,6 +124,25 @@ function validar(input: CriarAgendamentoPagoInput): {
   }
   if (!PAYMENT_ID_RE.test(input.paymentId)) throw new Error('Payment id inválido.')
 
+  // Plano: id válido, sem cupom, pago integral (sinal = total). O nome do
+  // plano vai para o campo pagamento do atendimento e para o título do
+  // evento no Google — sem mudar o SQL (nenhuma coluna nova): a sessão
+  // continua com o nome limpo do catálogo para o painel não quebrar
+  // (duracaoDaSessao e os agrupamentos por sessão dependem dele).
+  let plano: PlanoId | null = null
+  let planoNome = ''
+  if (input.plano) {
+    if (!isPlanoId(input.plano)) throw new Error('Plano inválido.')
+    if (item.slug === 'aparo_solo') throw new Error('O aparo não tem plano.')
+    if (input.cupom) throw new Error('Cupom não vale para planos.')
+    if (input.sinal !== input.total) throw new Error('Plano paga integral.')
+    plano = input.plano
+    planoNome = (input.planoNome ?? '').trim() || PLANOS[plano].nome
+    if (!Number.isInteger(input.sessoesPlano) || (input.sessoesPlano as number) < 1 || (input.sessoesPlano as number) > 6) {
+      throw new Error('Sessões do plano inválidas.')
+    }
+  }
+
   return {
     item,
     inicio,
@@ -123,14 +150,21 @@ function validar(input: CriarAgendamentoPagoInput): {
     nome,
     zap,
     cupom: input.cupom === null ? '' : input.cupom.trim().toUpperCase().slice(0, 40),
+    plano,
+    planoNome,
   }
 }
 
 export async function criarAgendamentoPago(
   input: CriarAgendamentoPagoInput,
 ): Promise<CriarAgendamentoPagoResult> {
-  const { item, inicio, fim, nome, zap, cupom } = validar(input)
+  const { item, inicio, fim, nome, zap, cupom, plano, planoNome } = validar(input)
   const supabase = await createClient()
+  // O plano vai no campo pagamento ('Mercado Pago Pix — Plano Mensal'):
+  // o painel mostra o texto como está (fallback do PAGAMENTO_LABEL) e a
+  // sessão continua limpa. O evento no Google leva o plano no título.
+  const pagamentoLabel = plano ? `Mercado Pago Pix — ${planoNome}` : 'Mercado Pago Pix'
+  const sessaoEvento = plano ? `${item.nome} — ${planoNome}` : item.nome
 
   // 1. Insert idempotente por [mp:<paymentId>] — a checagem e o insert são
   //    atômicos dentro da função SECURITY DEFINER. Se o pagamento já criou
@@ -143,7 +177,7 @@ export async function criarAgendamentoPago(
     p_whatsapp: zap,
     p_valor: input.total,
     p_sinal: input.sinal,
-    p_pagamento: 'Mercado Pago Pix',
+    p_pagamento: pagamentoLabel,
     p_cupom: cupom,
     p_payment_id: input.paymentId,
   })
@@ -169,7 +203,7 @@ export async function criarAgendamentoPago(
     gcalEventId = await createOwnerCalendarEvent({
       nome,
       telefone: zap,
-      sessao: item.nome,
+      sessao: sessaoEvento,
       inicio,
       fim,
       total: input.total,

@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { track } from '@vercel/analytics';
 import { sessions, reviews as REVIEWS_PT } from '@/lib/content';
+import { PLANOS, PRECO_MENSAL, PRECO_PACOTE, SESSOES_CATALOGO, precoPlano, type PlanoId } from '@/lib/pricing';
 import { AssistantChat, type ChatBooking } from '@/components/assistant-chat';
 import { LiquidLens } from '@/components/liquid-lens';
 
@@ -45,13 +46,17 @@ const C = {
   LEAD_H: 60,
   DAYS: 14,
 };
-// Plano mensal por sessão (−10% sobre a avulsa). Pacotes: P2 −10% / P4 −15% / P6 −20% (ver seção Planos).
-const MONTHLY_PRICE: Record<string, number> = { classica: 162, sensitiva: 225, completa: 351 };
+// Preços dos planos vêm de lib/pricing.ts (fonte única; o servidor cobra os
+// mesmos valores). Mensal −10% (não acumula); pacotes P2 −10% / P4 −15% /
+// P6 −20%. A compra fecha no checkout Pix do site — nunca no WhatsApp.
+// O mensal é pago mês a mês, sem cobrança automática (o MP do projeto só
+// tem Pix avulso — não é assinatura recorrente).
+const MONTHLY_PRICE = PRECO_MENSAL;
 
 type Lang = 'pt' | 'en' | 'es';
 type Theme = 'dark' | 'light';
 type Phase = 'loading' | 'welcome' | 'site';
-type Offer = 'single' | 'monthly';
+type Offer = 'single' | 'monthly' | 'pack2' | 'pack4' | 'pack6';
 type DocId = 'privacy' | 'terms' | 'refund' | 'cookies';
 type PkgTheme = 'sage' | 'amber' | 'crimson' | 'midnight' | 'slate';
 type PkgText = { title: string; subtitle: string; desc: string; flow: string[] };
@@ -68,9 +73,9 @@ const T: Record<Lang, Record<string, string>> = {
     slide4: 'Uma hora só sua.',
     slide5: 'Calor, calma e cuidado.',
     slidesAlt: 'Homens relaxando durante a massagem',
-    bookS: 'Leva um minuto. O pedido vai pronto para o meu WhatsApp e eu confirmo por lá.',
+    bookS: 'Leva um minuto. Você paga no Pix aqui no site e confirma no WhatsApp depois.',
     bookH: 'Agende seu horário',
-    ar4D: 'Sinal de R$ 40 no Pix para segurar o horário. O resto você paga depois da sessão, no Pix, cartão ou dinheiro.',
+    ar4D: 'Avulsa: sinal de R$ 40 no Pix para segurar o horário; o resto depois da sessão. Plano: total no Pix aqui no site.',
     ar4T: 'Pagamento',
     ar3D: 'Venha de banho tomado. Incenso e música você escolhe na reserva.',
     ar3T: 'Banho tomado',
@@ -120,18 +125,18 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Escolha a sessão', s2: 'Como você quer fazer', s3: 'Dia, horário e seu nome', s4: 'Revise e confirme',
-    gerarPix: 'Gerar Pix do sinal', fecharWa: 'Fechar plano no WhatsApp', confirmWa: 'Confirmar no WhatsApp',
-    pixH: 'Paga o sinal no Pix', pixP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — não precisa sair da página.', pixCheck: 'Já paguei — verificar agora', pixWait: 'Aguardando o pagamento...', pixCopy: 'Copiar código Pix', pixCopied2: 'Código Pix copiado!', pixErr: 'Não consegui gerar o Pix agora. Tenta de novo ou me chama no WhatsApp.',
-    donePixH: 'Sinal confirmado', donePixP: 'Teu horário fica travado pra você. Confirma no WhatsApp que eu já deixo tudo certo.', donePlanH: 'Pedido do plano pronto', donePlanP: 'Abre o WhatsApp com a mensagem pronta que eu confirmo teu plano por lá.',
+    gerarPix: 'Gerar Pix do sinal', pagarPix: 'Pagar {v} no Pix', confirmWa: 'Confirmar no WhatsApp',
+    pixH: 'Paga o sinal no Pix', pixP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — não precisa sair da página.', pixPlanH: 'Paga o plano no Pix', pixPlanP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — e a primeira sessão já fica marcada.', pixCheck: 'Já paguei — verificar agora', pixWait: 'Aguardando o pagamento...', pixCopy: 'Copiar código Pix', pixCopied2: 'Código Pix copiado!', pixErr: 'Não consegui gerar o Pix agora. Tenta de novo ou me chama no WhatsApp.', paidPix: 'pago no Pix',
+    donePixH: 'Sinal confirmado', donePixP: 'Teu horário fica travado pra você. Confirma no WhatsApp que eu já deixo tudo certo.', donePlanH: 'Plano confirmado', donePlanP: 'Tua primeira sessão do plano já tá marcada. Confirma no WhatsApp que eu já deixo tudo certo.',
     waZap: 'Seu WhatsApp com DDD', waZapPh: '(11) 99999-9999', waZapErr: 'Coloca um WhatsApp válido com DDD.',
-    plH: 'Planos e pacotes', plS: 'Vem sempre? Sai mais barato. Plano mensal por sessão e pacotes de 2, 4 ou 6 sessões — tudo fecha no WhatsApp, sem checkout no site.', plMensal: 'Plano mensal', plPerMonth: '/mês', plOnePerMonth: '1 sessão por mês', plNoAcc: 'Não acumula', plWantMonthly: 'Quero o Mensal', plPack: 'Pacote {n}', plValid: 'Vale por {m} meses', plWantPack: 'Quero o Pacote {n}', plNote: 'Mensal não acumula. Pacotes valem 2, 4 ou 6 meses. Avulsa: Relaxante R$ 180, Sensitiva R$ 250, Mix R$ 390.', plGift: 'Vale-presente', plGiftD: 'A partir de R$ 130, para qualquer sessão. Combinado no WhatsApp.',
+    plH: 'Planos e pacotes', plS: 'Vem sempre? Sai mais barato. Plano mensal por sessão e pacotes de 2, 4 ou 6 sessões — tudo pago no site via Pix.', plMensal: 'Plano mensal', plPerMonth: '/mês', plOnePerMonth: '1 sessão por mês', plNoAcc: 'Não acumula', plWantMonthly: 'Quero o Mensal', plPack: 'Pacote {n}', plValid: 'Vale por {m} meses', plWantPack: 'Quero o Pacote {n}', plNote: 'Mensal não acumula e é pago mês a mês no site, sem cobrança automática. Pacotes valem 2, 4 ou 6 meses a partir do pagamento. Avulsa: Relaxante R$ 180, Sensitiva R$ 250, Mix R$ 390.', plGift: 'Vale-presente', plGiftD: 'A partir de R$ 130, para qualquer sessão. Combinado no WhatsApp.',
     min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'com cupom', pixHint: 'no Pix',
     oSingle: 'Só esta sessão', oSingleD: 'Paga uma vez, sem compromisso. Aceita o cupom RELAX25.',
-    oMonthly: 'Plano mensal', oMonthlyD: '1 sessão por mês, 10% off. Você marca a 1ª agora e renova todo mês.',
+    oMonthly: 'Plano mensal', oMonthlyD: '1 sessão por mês, 10% off. Você marca a 1ª agora e paga mês a mês no site.',
     save: 'Economia de', was: 'De', listen: 'Ouvir descrição', pause: 'Pausar', resume: 'Continuar', stopA: 'Parar',
     noTts: 'Seu navegador não tem suporte para áudio.',
     skip: 'Ir para o conteúdo', legalNav: 'Documentos legais',
-    packNote: 'O plano mensal fecha no WhatsApp e não soma com cupom. Você marca a 1ª sessão agora e as próximas combinamos por lá.',
+    packNote: 'O plano é pago no Pix aqui no site e não soma com cupom. Você marca a 1ª sessão agora; as próximas sessões do pacote você agenda depois, pelo site.',
     recSlotH: 'Horário recomendado livre agora', recSlotBtn: 'Usar este horário',
     name: 'Como você quer ser chamado?', namePh: 'Seu nome ou apelido', nameErr: 'Digite pelo menos 3 letras.',
     place: 'Onde vai ser?', studio: 'Na minha suíte (Bela Vista)', home: 'No seu endereço (SP)',
@@ -141,7 +146,7 @@ const T: Record<Lang, Record<string, string>> = {
     date: 'Dia', time: 'Horário de início', session: 'Duração:', peak: 'Trânsito', noSlots: 'Agenda cheia neste dia. Escolha outra data acima.',
     demo: 'Horários sujeitos a confirmação rápida no WhatsApp.', dateErr: 'Escolha um dia.', timeErr: 'Escolha um horário.', from: 'Das', to: 'às', unavailable: 'ocupado',
     cont: 'Ver resumo', fill: 'Preencha os campos destacados acima', change: 'Alterar dados', sPack: 'Sessão', sWhen: 'Quando', sLoc: 'Local', sLocStudio: 'Suíte Bela Vista (próximo ao Metrô Anhangabaú)',
-    lPack: 'Sessão escolhida', lMonthly: 'Plano mensal (1x por mês)', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano mensal', lCoupon: 'Cupom aplicado',
+    lPack: 'Sessão escolhida', lMonthly: 'Plano mensal (1x por mês)', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano', lCoupon: 'Cupom aplicado',
     saved: 'Total economizado', total: 'Total', signal: 'Sinal da reserva (Pix agora)', rest: 'Restante após a sessão',
     prefsH: 'Clima da sessão (opcional)', prefIncenseS: 'Incenso aceso', prefMusicS: 'Música ambiente', seeReviews: 'Ver avaliações', aboutN: 'Thalyson, na Bela Vista (SP)',
     prefIncense: 'Gosto de incenso aceso',
@@ -204,9 +209,9 @@ const T: Record<Lang, Record<string, string>> = {
     slide4: 'An hour just for you.',
     slide5: 'Warmth, calm and care.',
     slidesAlt: 'Men relaxing during a massage',
-    bookS: 'Takes a minute. The request goes ready to my WhatsApp and I confirm there.',
+    bookS: 'Takes a minute. You pay by Pix on the site and confirm on WhatsApp after.',
     bookH: 'Book your time',
-    ar4D: 'R$ 40 Pix deposit to hold your time. The rest is paid after the session, by Pix, card or cash.',
+    ar4D: 'Single: R$ 40 Pix deposit to hold your time; the rest after the session. Plan: full total by Pix on the site.',
     ar4T: 'Payment',
     ar3D: 'Arrive freshly showered. You choose incense and music when booking.',
     ar3T: 'Showered',
@@ -258,11 +263,11 @@ const T: Record<Lang, Record<string, string>> = {
     s1: 'Choose your session', s2: 'How you want it', s3: 'Day, time and your name', s4: 'Review and confirm',
     min: 'min', flowH: 'What happens', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'with coupon', pixHint: 'on Pix',
     oSingle: 'Just this session', oSingleD: 'Pay once, no commitment. The RELAX25 coupon works.',
-    oMonthly: 'Monthly plan', oMonthlyD: '1 session a month, 10% off. Book the 1st now and renew every month.',
+    oMonthly: 'Monthly plan', oMonthlyD: '1 session a month, 10% off. Book the 1st now and pay month by month on the site.',
     save: 'You save', was: 'Was', listen: 'Listen to description', pause: 'Pause', resume: 'Resume', stopA: 'Stop',
     voiceLow: 'Adapted voice mode for this device', noTts: 'Your browser does not support audio narration.',
     skip: 'Skip to content', legalNav: 'Legal documents',
-    packNote: 'The monthly plan closes on WhatsApp and does not stack with coupons. Book the 1st session now and we set the next ones there.',
+    packNote: 'The plan is paid by Pix on the site and does not stack with coupons. Book the 1st session now; the remaining pack sessions you schedule later, on the site.',
     recSlotH: 'Next open recommended slot', recSlotBtn: 'Use this time',
     name: 'What should I call you?', namePh: 'Your first name or nickname', nameErr: 'Enter at least 3 letters.',
     place: 'Where will it be?', studio: 'At my suite (Bela Vista)', home: 'At your address (SP)',
@@ -272,7 +277,7 @@ const T: Record<Lang, Record<string, string>> = {
     date: 'Day', time: 'Start time', session: 'Duration:', peak: 'Traffic', noSlots: 'Fully booked on this day. Pick another date above.',
     demo: 'Times subject to quick confirmation on WhatsApp.', dateErr: 'Choose a day.', timeErr: 'Choose a time.', from: 'From', to: 'to', unavailable: 'booked',
     cont: 'See summary', fill: 'Fill in the highlighted fields above', change: 'Edit details', sPack: 'Session', sWhen: 'Date & time', sLoc: 'Location', sLocStudio: 'Bela Vista Suite (near Anhangabaú Metro)',
-    lPack: 'Chosen session', lMonthly: 'Monthly plan (1x a month)', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Monthly plan discount', lCoupon: 'Coupon applied',
+    lPack: 'Chosen session', lMonthly: 'Monthly plan (1x a month)', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Plan discount', lCoupon: 'Coupon applied',
     saved: 'Total saved', total: 'Final total', signal: 'Booking deposit (Pix now)', rest: 'Balance after session',
     prefsH: 'Session atmosphere (optional)', prefIncenseS: 'Incense on', prefMusicS: 'Background music', seeReviews: 'See reviews', aboutN: 'Thalyson, in Bela Vista (SP)',
     prefIncense: 'I like incense burning',
@@ -335,9 +340,9 @@ const T: Record<Lang, Record<string, string>> = {
     slide4: 'Una hora solo tuya.',
     slide5: 'Calor, calma y cuidado.',
     slidesAlt: 'Hombres relajándose durante el masaje',
-    bookS: 'Toma un minuto. El pedido va listo a mi WhatsApp y confirmo por ahí.',
+    bookS: 'Toma un minuto. Pagas por Pix en el sitio y confirmas por WhatsApp después.',
     bookH: 'Reserva tu horario',
-    ar4D: 'Seña de R$ 40 por Pix para reservar la hora. El resto lo pagas después de la sesión, por Pix, tarjeta o efectivo.',
+    ar4D: 'Individual: seña de R$ 40 por Pix para reservar la hora; el resto después de la sesión. Plan: total por Pix en el sitio.',
     ar4T: 'Pago',
     ar3D: 'Ven recién duchado. Incienso y música los eliges al reservar.',
     ar3T: 'Duchado',
@@ -389,11 +394,11 @@ const T: Record<Lang, Record<string, string>> = {
     s1: 'Elige la sesión', s2: 'Cómo lo quieres', s3: 'Día, hora y tu nombre', s4: 'Revisa y confirma',
     min: 'min', flowH: 'Qué pasa', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'con cupón', pixHint: 'en Pix',
     oSingle: 'Solo esta sesión', oSingleD: 'Pagas una vez, sin compromiso. Acepta el cupón RELAX25.',
-    oMonthly: 'Plan mensual', oMonthlyD: '1 sesión por mes, 10% dto. Reservas la 1ª ahora y renuevas cada mes.',
+    oMonthly: 'Plan mensual', oMonthlyD: '1 sesión por mes, 10% dto. Reservas la 1ª ahora y pagas mes a mes en el sitio.',
     save: 'Ahorro de', was: 'Antes', listen: 'Oír descripción', pause: 'Pausar', resume: 'Continuar', stopA: 'Detener',
     voiceLow: 'Audio adaptado para este dispositivo', noTts: 'Tu navegador no soporta narración en audio.',
     skip: 'Ir al contenido', legalNav: 'Documentos legales',
-    packNote: 'El plan mensual se cierra por WhatsApp y no se suma al cupón. Reservas la 1ª sesión ahora y acordamos las próximas por ahí.',
+    packNote: 'El plan se paga por Pix en el sitio y no se suma al cupón. Reservas la 1ª sesión ahora; las demás sesiones del paquete las agendas después, en el sitio.',
     recSlotH: 'Horario recomendado libre ahora', recSlotBtn: 'Usar este horario',
     name: '¿Cómo quieres que te llame?', namePh: 'Tu nombre o apodo', nameErr: 'Escribe al menos 3 letras.',
     place: '¿Dónde será?', studio: 'En mi suite (Bela Vista)', home: 'En tu dirección (SP)',
@@ -403,7 +408,7 @@ const T: Record<Lang, Record<string, string>> = {
     date: 'Día', time: 'Hora de inicio', session: 'Duración:', peak: 'Tráfico', noSlots: 'Agenda llena este día. Elige otra fecha arriba.',
     demo: 'Horarios sujetos a confirmación rápida en WhatsApp.', dateErr: 'Elige un día.', timeErr: 'Elige un horario.', from: 'De', to: 'a', unavailable: 'ocupado',
     cont: 'Ver resumen', fill: 'Completa los campos marcados arriba', change: 'Cambiar datos', sPack: 'Sesión', sWhen: 'Fecha y horario', sLoc: 'Lugar', sLocStudio: 'Suite Bela Vista (cerca del Metro Anhangabaú)',
-    lPack: 'Sesión elegida', lMonthly: 'Plan mensual (1x al mes)', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento plan mensual', lCoupon: 'Cupón aplicado',
+    lPack: 'Sesión elegida', lMonthly: 'Plan mensual (1x al mes)', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento del plan', lCoupon: 'Cupón aplicado',
     saved: 'Total ahorrado', total: 'Total', signal: 'Señal de reserva (Pix ahora)', rest: 'Restante después de la sesión',
     prefsH: 'Ambiente de la sesión (opcional)', prefIncenseS: 'Incienso encendido', prefMusicS: 'Música ambiente', seeReviews: 'Ver reseñas', aboutN: 'Thalyson, en Bela Vista (SP)',
     prefIncense: 'Me gusta con incienso encendido',
@@ -572,17 +577,13 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = HOME_REVIEWS;
 const dr = (p: { min: number; max: number }, l?: Lang) => (p.max > p.min ? `${p.min} ${l === 'en' ? 'to' : 'a'} ${p.max}` : `${p.min}`);
 const MASSAGES = PACKAGES.filter((p) => p.combo > 0);
 // Planos RASSAMA por sessão (decisão do dono, 2026-12-09): mensal −10% (não acumula),
-// pacotes P2 −10% / P4 −15% / P6 −20%, válidos 2/4/6 meses. Fecham no WhatsApp.
-const PLANOS_MENSAIS = [
-  { id: 'classica', mensal: 162, avulsa: 180 },
-  { id: 'sensitiva', mensal: 225, avulsa: 250 },
-  { id: 'completa', mensal: 351, avulsa: 390 },
-];
-const PACOTES: { n: number; desc: number; meses: number; precos: Record<string, number> }[] = [
-  { n: 2, desc: 0.1, meses: 2, precos: { classica: 324, sensitiva: 450, completa: 702 } },
-  { n: 4, desc: 0.15, meses: 4, precos: { classica: 612, sensitiva: 850, completa: 1326 } },
-  { n: 6, desc: 0.2, meses: 6, precos: { classica: 864, sensitiva: 1200, completa: 1872 } },
-];
+// pacotes P2 −10% / P4 −15% / P6 −20%, válidos 2/4/6 meses. Pagos no site via Pix.
+const PLANOS_MENSAIS = (['classica', 'sensitiva', 'completa'] as const).map((id) => ({
+  id, mensal: PRECO_MENSAL[id], avulsa: SESSOES_CATALOGO.find((x) => x.slug === id)?.valor ?? 0,
+}));
+const PACOTES: { n: number; desc: number; meses: number; precos: Record<string, number> }[] = (['pack2', 'pack4', 'pack6'] as const).map((pid) => ({
+  n: PLANOS[pid].sessoes, desc: PLANOS[pid].desconto / 100, meses: PLANOS[pid].meses, precos: PRECO_PACOTE[pid],
+}));
 const PAY_PT: Record<string, string> = { pix: 'PIX', card: 'CARTÃO', cash: 'DINHEIRO' };
 const THEME_RGB: Record<PkgTheme, { dark: string; light: string }> = {
   sage: { dark: '94, 184, 140', light: '30, 83, 63' },
@@ -610,15 +611,15 @@ const DOCS: Record<DocId, { title: string; body: ReactNode }> = {
     <P>Última atualização: {LEGAL.ATUALIZADO}. Ao usar este site você declara que leu e concorda com estes termos.</P>
     <H>1. Prestador</H><P>{LEGAL.RAZAO}, CNPJ {LEGAL.CNPJ}, {LEGAL.ENDERECO}, {LEGAL.EMAIL}.</P>
     <H>2. Serviço</H><P>Massagem e serviços de estética masculina, exclusivos para maiores de 18 anos, conforme o pacote escolhido. As descrições são informativas; massagem não substitui tratamento médico e não promete resultado de saúde.</P>
-    <H>3. Solicitação e confirmação</H><P>O site apenas registra uma solicitação. O horário só está garantido após a confirmação pelo WhatsApp e o pagamento do sinal. A disponibilidade mostrada pode ser demonstrativa.</P>
-    <H>4. Preços e planos</H><P>Os valores são exibidos em reais. O sinal confirma a reserva e é abatido do total; o restante é pago após a sessão. O plano mensal (1 sessão por mês, 10% de desconto) e os pacotes de 2, 4 ou 6 sessões (10%, 15% e 20% de desconto, validade de 2, 4 e 6 meses) não acumulam com cupom; fecham no WhatsApp e as sessões seguintes são agendadas pelo WhatsApp conforme disponibilidade. O deslocamento para atendimento no seu endereço é calculado depois e confirmado no WhatsApp antes de fechar. Parcelamento no cartão pode ter taxas, informadas antes do pagamento.</P>
+    <H>3. Solicitação e confirmação</H><P>O horário só está garantido após o pagamento aprovado no site (sinal de R$ 40 na avulsa, ou o total do plano). A disponibilidade mostrada é a agenda real. Depois do pagamento aprovado, a confirmação final é no WhatsApp, com todos os detalhes da reserva.</P>
+    <H>4. Preços e planos</H><P>Os valores são exibidos em reais. O sinal confirma a reserva e é abatido do total; o restante é pago após a sessão. O plano mensal (1 sessão por mês, 10% de desconto) e os pacotes de 2, 4 ou 6 sessões (10%, 15% e 20% de desconto, validade de 2, 4 e 6 meses) não acumulam com cupom; são pagos no site via Pix, com o total de uma vez. O mensal é pago mês a mês, sem cobrança automática. As sessões seguintes do pacote são agendadas pelo site conforme disponibilidade. O deslocamento para atendimento no seu endereço é calculado depois e confirmado no WhatsApp antes de fechar. Parcelamento no cartão pode ter taxas, informadas antes do pagamento.</P>
     <H>5. Conduta e higiene</H><P>Exige-se respeito mútuo e higiene pessoal (estar já de banho tomado no horário combinado, tanto na suíte quanto em domicílio). O terapeuta pode encerrar a sessão, sem devolução do valor dos serviços já prestados, em caso de desrespeito, assédio, sintomas infecciosos/gripais evidentes, uso de drogas, embriaguez ou risco à segurança. Informe previamente condições de saúde e alergias.</P>
     <H>6. Lei aplicável</H><P>Lei brasileira, incluindo o Código de Defesa do Consumidor. Foro do domicílio do consumidor.</P></>) },
   refund: { title: 'Política de Cancelamento e Reembolso', body: (<>
     <P>Última atualização: {LEGAL.ATUALIZADO}. Estas regras valem sem prejuízo dos direitos do consumidor previstos em lei.</P>
-    <H>1. Cancelamento pelo cliente</H><P>Com pelo menos {LEGAL.CANCEL_FREE_HOURS} horas de antecedência: devolução integral do sinal via Pix ou remarcação sem custo. Com menos antecedência ou falta sem aviso: o sinal pode ser retido para cobrir o horário reservado, ou convertido em crédito, a critério do prestador.</P>
-    <H>2. Arrependimento (art. 49 do CDC)</H><P>Se a contratação for feita à distância, você pode se arrepender em até 7 dias da contratação e receber de volta o sinal, desde que a sessão ainda não tenha sido realizada. Para sessões agendadas dentro desse prazo, o direito vale até o momento da sessão.</P>
-    <H>3. Cancelamento pelo prestador</H><P>Se não puder atender, o sinal é devolvido integralmente ou a sessão é remarcada, conforme sua escolha.</P>
+    <H>1. Cancelamento pelo cliente</H><P>Com pelo menos {LEGAL.CANCEL_FREE_HOURS} horas de antecedência: devolução integral do sinal via Pix ou remarcação sem custo. No plano, vale o mesmo prazo para a sessão agendada, sobre o valor total pago no Pix. Com menos antecedência ou falta sem aviso: o sinal pode ser retido para cobrir o horário reservado, ou convertido em crédito, a critério do prestador.</P>
+    <H>2. Arrependimento (art. 49 do CDC)</H><P>Se a contratação for feita à distância, você pode se arrepender em até 7 dias da contratação e receber de volta o valor pago, desde que a sessão ainda não tenha sido realizada. Para sessões agendadas dentro desse prazo, o direito vale até o momento da sessão.</P>
+    <H>3. Cancelamento pelo prestador</H><P>Se não puder atender, o valor pago é devolvido integralmente ou a sessão é remarcada, conforme sua escolha.</P>
     <H>4. Como pedir</H><P>Responda a conversa do WhatsApp ou escreva para {LEGAL.EMAIL}. O reembolso é feito pelo mesmo meio de pagamento em até 7 dias úteis.</P>
     <H>5. Pedido específico</H><P>Se o pedido for considerado inviável, a taxa correspondente não é cobrada.</P></>) },
   cookies: { title: 'Cookies e armazenamento local', body: (<>
@@ -1492,9 +1493,12 @@ export default function App() {
   const isSolo = pkg.id === 'aparo_solo';
   const offerEff: Offer = isSolo ? 'single' : offer;
   const isMonthly = offerEff === 'monthly';
-  const hasPlan = isMonthly;
-  const monthlyPrice = MONTHLY_PRICE[pkg.id] ?? pkg.price;
-  const offerLabel = isMonthly ? t('oMonthly') : t('oSingle');
+  const isPack = offerEff === 'pack2' || offerEff === 'pack4' || offerEff === 'pack6';
+  const hasPlan = isMonthly || isPack;
+  const planId: PlanoId | null = hasPlan ? (offerEff as PlanoId) : null;
+  const planSessions = planId ? PLANOS[planId].sessoes : 0;
+  const planPrice = planId ? (precoPlano(planId, pkg.id) ?? pkg.price) : pkg.price;
+  const offerLabel = hasPlan ? (isMonthly ? t('oMonthly') : t('plPack').replace('{n}', String(planSessions))) : t('oSingle');
   // Passos: sessão, formato (não existe para o aparo avulso), dia e nome, revisão
   const stepTotal = isSolo ? 3 : 4;
   const stepNow = view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view;
@@ -1512,16 +1516,17 @@ export default function App() {
 
   const invoice = useMemo(() => {
     const dur = pkg.min;
-    // Avulsa: preço da sessão menos cupom (só RELAX25). Mensal: preço fixo do plano, sem cupom.
-    const fullUnitsPrice = isMonthly ? monthlyPrice : pkg.price;
-    const planDiscount = isMonthly ? pkg.price - monthlyPrice : 0;
+    // Avulsa: preço da sessão menos cupom (só RELAX25). Plano: preço fixo do
+    // plano, sem cupom — pago integral no Pix (sinal = total, resto 0).
+    const fullUnitsPrice = hasPlan ? planPrice : pkg.price;
+    const planDiscount = hasPlan ? planSessions * pkg.price - planPrice : 0;
     let discount = 0;
     if (!hasPlan && !isSolo && coupon.applied) {
       discount = coupon.value < 1 ? Math.floor(pkg.price * coupon.value) : coupon.value;
     }
     discount = Math.min(discount, pkg.price);
     const total = fullUnitsPrice - discount;
-    const sinal = isMonthly ? 0 : Math.min(C.SIGNAL, total);
+    const sinal = hasPlan ? total : Math.min(C.SIGNAL, total);
     const rest = total - sinal;
     const saved = planDiscount + discount;
     return {
@@ -1536,7 +1541,7 @@ export default function App() {
       durMax: dur + (pkg.max - pkg.min),
       saved,
     };
-  }, [pkg, isMonthly, monthlyPrice, hasPlan, isSolo, coupon.applied, coupon.value]);
+  }, [pkg, isMonthly, planPrice, planSessions, hasPlan, isSolo, coupon.applied, coupon.value]);
 
   const todayKey = dateKey(now);
   const days = useMemo(() => {
@@ -1635,6 +1640,17 @@ export default function App() {
     set({ packageId: id });
   };
   const chooseFromShow = (id: string) => { if (id === 'aparo_solo') { openAparoWa(); return; } pickPkg(id); safeTrack('vitrine_escolha', { sessao: id }); setView(2); goBook(); };
+  const packIdForN = (n: number): PlanoId => (n === 4 ? 'pack4' : n === 6 ? 'pack6' : 'pack2');
+  const openPlan = (pkgId: string | null, plan: PlanoId) => {
+    // Plano abre o wizard (nunca o WhatsApp): com sessão, vai direto ao
+    // passo 2 com o plano já escolhido; sem sessão, começa no passo 1 e o
+    // plano fica pré-selecionado para a sessão que a pessoa escolher.
+    // pickPkg não zera o offer, então a pré-seleção sobrevive à escolha.
+    if (pkgId) { pickPkg(pkgId); setOffer(plan); setView(2); }
+    else { setOffer(plan); setView(1); }
+    safeTrack('plano_abrir', { sessao: pkgId ?? '', plano: plan });
+    goBook();
+  };
   const pickOffer = (o: Offer) => { vibrate(20); setOffer(o); goBook(); };
 
   const mapsLink = () => {
@@ -1643,10 +1659,13 @@ export default function App() {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   };
 
-  // Aparo só fecha no WhatsApp (não entra no wizard nem no checkout Pix).
+  // Aparo só é agendado no WhatsApp (não entra no wizard nem no checkout Pix).
   const aparoWa = () => waLink('Oi, Thalyson! Quero agendar o Aparo Masculino na Máquina (R$ 130, 40 a 60 min).');
   const openAparoWa = () => { const w = window.open(aparoWa(), '_blank'); if (!w) window.location.href = aparoWa(); };
 
+  // WhatsApp SÓ depois do pagamento aprovado: confirmação final com tudo
+  // descrito (sessão, plano ou avulsa, dia, horário, local com endereço,
+  // nome, total e valor pago). Nunca é o canal de fechar a compra.
   const whatsappLink = () => {
     const dStr = data.date ? data.date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
     const pk = pkg.L.pt;
@@ -1655,22 +1674,17 @@ export default function App() {
     if (pixPago && pix) {
       let m = `Oi, Thalyson! Sou ${clean(data.name)} e confirmei meu agendamento:\n\n`;
       m += `• Sessão: ${pk.title} (${invoice.dur} min)\n`;
+      if (hasPlan) m += `• Plano: ${offerLabel} — ${money(pix.total)} pago no Pix${isMonthly ? ' (1 sessão por mês)' : ` (${planSessions} sessões, esta é a 1ª)`}\n`;
+      else m += `• Formato: Avulsa\n`;
       m += `• Quando: ${dStr} às ${data.time}\n`;
       m += `• Onde: ${locTxt}\n`;
       if (isHome) m += `• Mapa: ${mapsLink()}\n`;
-      m += `• Total: ${money(pix.total)} (sinal de ${money(pix.sinal)} no Pix — pago)\n`;
+      m += `• Nome: ${clean(data.name)}\n`;
+      m += `• Total: ${money(pix.total)}\n`;
+      m += `• Pago no Pix: ${money(pix.sinal)}\n`;
+      if (!hasPlan && invoice.rest > 0) m += `• Restante após a sessão: ${money(invoice.rest)}\n`;
       if (coupon.applied) m += `• Cupom ${coupon.applied} aplicado.\n`;
       m += `Me confirma o horário?`;
-      return waLink(m);
-    }
-    if (isMonthly) {
-      let m = `Oi, Thalyson! Quero o Plano Mensal da ${pk.title} (${money(monthlyPrice)}/mês, −10%).\n\n`;
-      m += `• Primeira sessão: ${dStr} às ${data.time}\n`;
-      m += `• Onde: ${locTxt}\n`;
-      if (isHome) m += `• Mapa: ${mapsLink()}\n`;
-      m += `• Nome: ${clean(data.name)}\n`;
-      m += `• WhatsApp: ${zapDigitos}\n`;
-      m += `Me confirma?`;
       return waLink(m);
     }
     return waLink(t('chatMsg'));
@@ -1688,7 +1702,7 @@ export default function App() {
     const endDateTime = `${endDay}T${fromMin(endMinTotal % 1440).replace(':', '')}00`;
     const text = encodeURIComponent(`Massagem: ${pkg.L.pt.title} - Thalyson`);
     const hygieneNote = isHome ? 'Estar já de banho tomado quando o massagista chegar.' : 'Ir já de banho tomado.';
-    const details = encodeURIComponent(`Total: ${money(invoice.total)}. Sinal: ${money(invoice.sinal)} via Pix (${C.PIX_KEY}). Restante após a sessão: ${money(invoice.rest)}. ${hygieneNote}`);
+    const details = encodeURIComponent(hasPlan ? `${offerLabel}: ${money(invoice.total)} pago no Pix. ${hygieneNote}` : `Total: ${money(invoice.total)}. Sinal: ${money(invoice.sinal)} via Pix (${C.PIX_KEY}). Restante após a sessão: ${money(invoice.rest)}. ${hygieneNote}`);
     const location = encodeURIComponent(isHome ? `${data.street}, ${data.number} - ${data.bairro}, São Paulo` : 'Bela Vista, São Paulo - SP');
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${startDateTime}/${endDateTime}&details=${details}&location=${location}&ctz=America/Sao_Paulo`;
   };
@@ -1716,13 +1730,14 @@ export default function App() {
           hora: data.time,
           nome: data.name.trim(),
           whatsapp: zapDigitos,
-          ...(coupon.applied ? { cupom: coupon.applied } : {}),
+          ...(hasPlan ? { plano: planId } : {}),
+          ...(!hasPlan && coupon.applied ? { cupom: coupon.applied } : {}),
         }),
       });
       const j = (await r.json()) as { paymentId?: string; qrCodeBase64?: string; copiaECola?: string; total?: number; valorSinal?: number; expiraEm?: string; erro?: string };
       if (!r.ok || !j.paymentId || !j.qrCodeBase64 || !j.copiaECola) { setPixErr(j.erro ?? t('pixErr')); return; }
       setPix({ paymentId: j.paymentId, qr: j.qrCodeBase64, copia: j.copiaECola, total: j.total ?? invoice.total, sinal: j.valorSinal ?? invoice.sinal, expira: j.expiraEm ?? '' });
-      safeTrack('pix_gerado', { sessao: pkg.id, valor: j.valorSinal ?? invoice.sinal });
+      safeTrack('pix_gerado', { sessao: pkg.id, plano: planId ?? 'avulsa', valor: j.valorSinal ?? invoice.sinal });
     } catch {
       setPixErr(t('pixErr'));
     } finally {
@@ -1754,25 +1769,6 @@ export default function App() {
     if (!pix) return;
     const ok = await copyText(pix.copia);
     showToast(ok ? t('pixCopied2') : pix.copia);
-  };
-
-  const fecharPlano = () => {
-    if (!step3Valid) { setTouched(true); showToast(t('fill')); setView(3); return; }
-    if (!healthOk) { vibrate(50); setSendErr(t('needHealth')); document.getElementById('health-ok')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (!ageOk) { vibrate(50); setSendErr(t('needAge')); return; }
-    setSendErr('');
-    if (!data.date || !data.time) return;
-    const link = whatsappLink();
-    store.set('thaly_returning_final', 'yes');
-    store.del(DRAFT_KEY);
-    safeTrack('plano_whatsapp', { sessao: pkg.id, plano: 'mensal', valor: invoice.total });
-    setSentLink(link);
-    vibrate([30, 50]);
-    const w = window.open(link, '_blank');
-    if (!w) window.location.href = link;
-    else { try { w.opener = null; } catch { /* */ } }
-    setDone(true);
-    scrollToRef(bookRef, 60);
   };
 
   // Mudou a escolha depois do Pix gerado: o Pix era do horário antigo, descarta e gera outro.
@@ -2110,7 +2106,7 @@ export default function App() {
                       <li className="flex items-center gap-2"><Icon name="check" size={15} /> {t('plOnePerMonth')}</li>
                       <li className="flex items-center gap-2"><Icon name="check" size={15} /> {t('plNoAcc')}</li>
                     </ul>
-                    <Button asChild className="btn-ui btn-p w-full"><a href={waLink(`Oi, Thalyson! Quero o Plano Mensal da ${pkgName} (${money(pl.mensal)}/mês, −10%).`)} target="_blank" rel="noopener noreferrer">{t('plWantMonthly')}</a></Button>
+                    <Button onClick={() => openPlan(pl.id, 'monthly')} className="btn-ui btn-p w-full">{t('plWantMonthly')}</Button>
                   </article>
                 );
               })}
@@ -2128,7 +2124,7 @@ export default function App() {
                       return <li key={pl.id} className="flex items-center justify-between gap-2"><span>{pkgName}</span><strong className="num c-ink">{money(pc.precos[pl.id])}</strong></li>;
                     })}
                   </ul>
-                  <Button asChild className="btn-ui btn-g w-full"><a href={waLink(`Oi, Thalyson! Quero o Pacote ${pc.n} do Relaxe.`)} target="_blank" rel="noopener noreferrer">{t('plWantPack').replace('{n}', String(pc.n))}</a></Button>
+                  <Button onClick={() => openPlan(null, packIdForN(pc.n))} className="btn-ui btn-g w-full">{t('plWantPack').replace('{n}', String(pc.n))}</Button>
                 </article>
               ))}
             </div>
@@ -2220,9 +2216,9 @@ export default function App() {
               <Reveal>
                 <Card className="card-flat p-6 sm:p-8">
                   <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 c-ok" style={{ background: 'color-mix(in srgb,var(--ok) 18%,transparent)' }}><Icon name="check" size={32} /></div>
-                  <h2 className="serif text-4xl font-light mb-4">{t(pixPago ? 'donePixH' : 'donePlanH')}</h2>
-                  <p className="leading-relaxed mb-4 c-mute">{t(pixPago ? 'donePixP' : 'donePlanP')}</p>
-                  {pixPago && pix && <p className="font-bold mb-8 numw">{pt.title} · {money(pix.total)} ({t('signal')}: {money(pix.sinal)} — pago)</p>}
+                  <h2 className="serif text-4xl font-light mb-4">{t(hasPlan ? 'donePlanH' : 'donePixH')}</h2>
+                  <p className="leading-relaxed mb-4 c-mute">{t(hasPlan ? 'donePlanP' : 'donePixP')}</p>
+                  {pixPago && pix && <p className="font-bold mb-8 numw">{hasPlan ? `${offerLabel} · ${pt.title} · ${money(pix.total)} (${t('paidPix')})` : `${pt.title} · ${money(pix.total)} (${t('signal')}: ${money(pix.sinal)} — pago)`}</p>}
                   <div className="btn-col max-w-sm">
                     <Button asChild className="btn-ui btn-p w-full">
                       <a href={sentLink || whatsappLink()} target="_blank" rel="noopener noreferrer">{t('confirmWa')}</a>
@@ -2380,9 +2376,15 @@ export default function App() {
                         {(() => {
                           const vs = getVisualPrice(pkg.price);
                           const monthly = MONTHLY_PRICE[pkg.id] ?? pkg.price;
+                          const packOpts = (['pack2', 'pack4', 'pack6'] as const).map((pid) => {
+                            const pc = PLANOS[pid];
+                            const price = PRECO_PACOTE[pid][pkg.id] ?? pkg.price * pc.sessoes;
+                            return { o: pid as Offer, a: t('plPack').replace('{n}', String(pc.sessoes)), b: `${pc.sessoes} ${lang === 'en' ? 'sessions' : lang === 'es' ? 'sesiones' : 'sessões'} · ${t('plValid').replace('{m}', String(pc.meses))} · −${pc.desconto}%`, price, was: pkg.price * pc.sessoes, per: price / pc.sessoes, foot: '' };
+                          });
                           const opts: { o: Offer; a: string; b: string; price: number; was: number; per: number; foot: string }[] = [
                             { o: 'single', a: t('oSingle'), b: t('oSingleD'), price: vs.finalPrice, was: vs.disc > 0 ? pkg.price : 0, per: 0, foot: vs.disc > 0 ? '' : t('withCoupon').replace('{v}', money(pkg.price - C.COUPONS.RELAX25)) },
                             { o: 'monthly', a: t('oMonthly'), b: t('oMonthlyD'), price: monthly, was: pkg.price, per: monthly, foot: '' },
+                            ...packOpts,
                           ];
                           return opts.map(({ o, a, b, price, was, per, foot }) => (
                             <Label key={o} className={cn('opt-ui flex flex-col justify-between', offerEff === o && 'on')}>
@@ -2542,7 +2544,7 @@ export default function App() {
 
                         <Card className="p-6">
                           <div className="space-y-3 mb-5">
-                            <Row label={isMonthly ? t('lMonthly') : t('lPack')} value={money(invoice.fullUnitsPrice)} />
+                            <Row label={hasPlan ? offerLabel : t('lPack')} value={money(invoice.fullUnitsPrice)} />
                             {invoice.planDiscount > 0 && <Row tone="ok" label={t('lPlanDisc')} value={`-${money(invoice.planDiscount)}`} />}
                             {invoice.discount > 0 && <Row tone="ok" label={`${t('lCoupon')} ${coupon.applied}`} value={`-${money(invoice.discount)}`} />}
                           </div>
@@ -2559,9 +2561,9 @@ export default function App() {
                           {invoice.saved > 0 && <p className="mt-4 text-[15px] font-extrabold px-4 py-2.5 rounded-2xl c-ok numw" style={{ background: 'color-mix(in srgb,var(--ok) 15%,transparent)' }}>{t('saved')}: -{money(invoice.saved)}</p>}
                         </Card>
 
-                        {isMonthly && (
+                        {hasPlan && (
                           <div className="pay-step glass-ui" role="group">
-                            <p className="pay-h numw">{t('plMensal')}: {money(monthlyPrice)}{t('plPerMonth')}</p>
+                            <p className="pay-h numw">{offerLabel}: {money(planPrice)}{isMonthly ? t('plPerMonth') : ''}</p>
                             <p className="text-sm c-mute">{t('packNote')}</p>
                           </div>
                         )}
@@ -2581,20 +2583,18 @@ export default function App() {
                         </div>
 
                         <div className="btn-col">
-                          {isMonthly
-                            ? <Button onClick={fecharPlano} className="btn-ui btn-p btn-xl">{t('fecharWa')}</Button>
-                            : <Button onClick={gerarPix} disabled={pixGerando} className="btn-ui btn-p btn-xl">{pixGerando ? t('pixWait') : t('gerarPix')}</Button>}
+                          <Button onClick={gerarPix} disabled={pixGerando} className="btn-ui btn-p btn-xl">{pixGerando ? t('pixWait') : hasPlan ? t('pagarPix').replace('{v}', money(invoice.total)) : t('gerarPix')}</Button>
                           {sendErr && <p className="err" role="alert">{sendErr}</p>}
                           {pixErr && <p className="err" role="alert">{pixErr}</p>}
                           <Button onClick={() => setView(3)} className="btn-ui btn-g btn-md">{t('wizBack')}</Button>
                         </div>
                         {pix && !pixPago && (
                           <Card className="p-6 text-center">
-                            <p className="pay-h numw">{t('pixH')}</p>
-                            <p className="text-sm mb-4 c-mute">{t('pixP')}</p>
+                            <p className="pay-h numw">{hasPlan ? t('pixPlanH') : t('pixH')}</p>
+                            <p className="text-sm mb-4 c-mute">{hasPlan ? t('pixPlanP') : t('pixP')}</p>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={`data:image/png;base64,${pix.qr}`} alt="QR Code Pix" width={240} height={240} className="mx-auto rounded-2xl" />
-                            <p className="mt-4 text-sm font-bold numw">{t('signal')}: {money(pix.sinal)} · Total: {money(pix.total)}</p>
+                            <p className="mt-4 text-sm font-bold numw">{hasPlan ? `${t('total')}: ${money(pix.total)} · ${t('paidPix')}` : `${t('signal')}: ${money(pix.sinal)} · Total: ${money(pix.total)}`}</p>
                             <div className="btn-col mt-4">
                               <Button onClick={copyPixCode} className="btn-ui btn-g btn-md w-full"><Icon name="copy" size={16} /> {t('pixCopy')}</Button>
                               <Button onClick={checarPix} disabled={pixVerificando} className="btn-ui btn-p btn-md w-full">{t('pixCheck')}</Button>
@@ -2626,8 +2626,8 @@ export default function App() {
                       <strong className="serif text-3xl num">{money(invoice.total)}</strong>
                     </div>
                     <p className="text-xs c-mute numw">
-                      {isMonthly
-                        ? `${t('plMensal')} · ${money(monthlyPrice)}${t('plPerMonth')} · ${lang === 'en' ? 'closes on WhatsApp' : 'fecha no WhatsApp'}`
+                      {hasPlan
+                        ? `${offerLabel} · ${money(planPrice)}${isMonthly ? t('plPerMonth') : ''} · ${t('paidPix')}`
                         : lang === 'en'
                           ? `Deposit: ${money(invoice.sinal)} via Pix · Rest after: ${money(invoice.rest)}`
                           : `Sinal: ${money(invoice.sinal)} via Pix · Restante após: ${money(invoice.rest)}`}

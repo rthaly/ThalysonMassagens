@@ -80,6 +80,26 @@ for (const rel of COPY_FILES) {
   }
 }
 
+// 5. Planos NUNCA fecham no WhatsApp: a compra é no checkout Pix do site.
+//    (O vale-presente e o aparo continuam no WhatsApp — não são planos.)
+//    A frase 'antes de fechar' no domicílio é sobre o deslocamento, não a
+//    compra, e fica fora desta lista.
+const NO_PLAN_WHATSAPP = [/fecha no WhatsApp/i, /fecham no WhatsApp/i, /Fechar plano no WhatsApp/i, /closes on WhatsApp/i, /plano_whatsapp/i];
+// Inclui o assistente (lib/faq-engine.ts): ele responde sobre planos e
+// também não pode dizer que plano fecha no WhatsApp. (O scan de palavras
+// banidas exclui o faq-engine porque ele casa a palavra digitada pelo
+// usuário — aqui não há esse problema.)
+const PLAN_FILES = [...COPY_FILES, 'lib/faq-engine.ts'];
+for (const rel of PLAN_FILES) {
+  const p = join(ROOT, rel);
+  if (!existsSync(p)) continue;
+  const src = readFileSync(p, 'utf8');
+  for (const pat of NO_PLAN_WHATSAPP) {
+    const m = src.match(pat);
+    if (m) fail(`${rel} diz que plano fecha no WhatsApp: ${m[0]} (${pat})`);
+  }
+}
+
 if (failed) {
   console.error('check-assets: build BLOQUEADO — corrija os itens acima.');
   process.exit(1);

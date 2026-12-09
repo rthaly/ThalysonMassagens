@@ -1,22 +1,31 @@
 // app/api/checkout/route.ts
 //
-// POST /api/checkout — cria o pagamento Pix do SINAL de um agendamento.
+// POST /api/checkout — cria o pagamento Pix de um agendamento.
 //
-// O servidor calcula TUDO: sessão, total, desconto, sinal e resto. Nenhum
-// valor vindo do cliente é confiável. O slot é revalidado na agenda real
-// (readPublicBusy + freeSlots) antes de criar o pagamento — se ocupado,
-// 409 e nenhum Pix é gerado.
+// Dois tipos de compra, mesmo mecanismo (Pix avulso do Mercado Pago):
+//   - avulsa: Pix SÓ do sinal (R$ 40); resto depois da sessão.
+//   - plano (monthly/pack2/pack4/pack6): Pix do TOTAL do plano, pago de
+//     uma vez. O mensal NÃO é assinatura recorrente — o Mercado Pago do
+//     projeto só tem Pix avulso, então o mensal é pago mês a mês, uma
+//     compra por mês, sem cobrança automática. Cartão não existe aqui.
+//
+// O servidor calcula TUDO: sessão, plano, total, sinal e resto. Nenhum
+// valor vindo do cliente é confiável. O slot da 1ª sessão é revalidado na
+// agenda real (readPublicBusy + freeSlots) antes de criar o pagamento —
+// se ocupado, 409 e nenhum Pix é gerado.
 //
 // Regras (não mudam):
 //   - sessões: classica R$ 180 (60 min), sensitiva R$ 250 (80 min),
 //     completa R$ 390 (80 min), aparo_solo R$ 130 (45 min)
-//   - cupom RELAX25 = −R$ 25 nas 4 sessões, válido até 30/12/2026
-//   - sinal = min(40, total com desconto); resto = total − sinal
+//   - cupom RELAX25 = −R$ 25 nas 4 sessões, válido até 30/12/2026 —
+//     NÃO vale para planos (já têm desconto)
+//   - avulsa: sinal = min(40, total com desconto); resto = total − sinal
+//   - plano: sinal = total (pagamento integral); resto = 0
 //   - horários 09h–22h, de hora em hora; agenda com até 14 dias de
 //     antecedência (mesma janela de lib/slots.ts)
 
 import { NextResponse } from 'next/server'
-import { CUPONS_ATIVOS, SESSOES_CATALOGO, SITE_URL_PUBLIC } from '@/lib/pricing'
+import { CUPONS_ATIVOS, PLANOS, SESSOES_CATALOGO, SITE_URL_PUBLIC, isPlanoId, precoPlano, type PlanoId } from '@/lib/pricing'
 import { addDays, freeSlots, isValidDate, spNow } from '@/lib/slots'
 import { readPublicBusy } from '@/lib/calendar'
 import { digits } from '@/lib/gestao-inteligente'
@@ -98,9 +107,21 @@ export async function POST(request: Request): Promise<NextResponse> {
   const zap = typeof b.whatsapp === 'string' ? normZap(b.whatsapp) : ''
   if (zap.length < 10 || zap.length > 11) return erro('informe um whatsapp válido com DDD', 400)
 
-  // 5. Cupom — opcional; inválido ou fora da validade é erro, não silêncio
+  // 5. Plano — opcional; só para as 3 sessões de massagem (nunca aparo)
+  //    e nunca junto com cupom (planos já têm desconto).
+  const planoBruto = typeof b.plano === 'string' ? b.plano.trim() : ''
+  let plano: PlanoId | null = null
+  if (planoBruto !== '') {
+    if (!isPlanoId(planoBruto)) return erro('plano inválido', 400)
+    if (sessao === 'aparo_solo') return erro('o aparo não tem plano', 400)
+    plano = planoBruto
+  }
+
+  // 6. Cupom — opcional; inválido ou fora da validade é erro, não silêncio
   //    (o cliente digitou esperando desconto — não dá para ignorar).
+  //    Não vale para planos.
   const cupomBruto = typeof b.cupom === 'string' ? b.cupom.trim().toUpperCase() : ''
+  if (plano && cupomBruto !== '') return erro('o cupom não vale para planos', 400)
   let cupom = ''
   let desconto = 0
   if (cupomBruto !== '') {
@@ -111,17 +132,21 @@ export async function POST(request: Request): Promise<NextResponse> {
     desconto = CUPOM_DESCONTO
   }
 
-  // 6. Valores — calculados no servidor, nunca lidos do cliente.
-  const total = item.valor - desconto
-  const sinal = Math.min(SINAL_MAXIMO, total)
+  // 7. Valores — calculados no servidor, nunca lidos do cliente.
+  //    Avulsa: total com desconto, sinal de R$ 40, resto depois da sessão.
+  //    Plano: total do plano, pago integral no Pix (sinal = total, resto 0).
+  const precoDoPlano = plano ? precoPlano(plano, item.slug) : null
+  if (plano && precoDoPlano === null) return erro('plano inválido para esta sessão', 400)
+  const total = plano ? (precoDoPlano as number) : item.valor - desconto
+  const sinal = plano ? total : Math.min(SINAL_MAXIMO, total)
   const resto = total - sinal
 
-  // 7. Sem token, checkout indisponível — antes de tocar na agenda.
+  // 8. Sem token, checkout indisponível — antes de tocar na agenda.
   if (!mercadoPagoConfigurado()) {
     return erro('checkout indisponível no momento, tenta de novo em instantes', 503)
   }
 
-  // 8. Revalida o slot na agenda real. Se o Google não responder, não dá
+  // 9. Revalida o slot na agenda real. Se o Google não responder, não dá
   //    para garantir que o horário está livre — 503 em vez de cobrar um
   //    sinal por um horário que pode estar ocupado.
   const inicioDia = new Date(`${data}T00:00:00-03:00`)
@@ -135,12 +160,18 @@ export async function POST(request: Request): Promise<NextResponse> {
     return erro('esse horário não está mais livre', 409)
   }
 
-  // 9. Cria o pagamento Pix do SINAL. Os dados da reserva vão no metadata
-  //    (tudo string) e no external_reference — é daí que o webhook lê
-  //    quando o pagamento for aprovado; nada fica só no navegador.
+  // 10. Cria o pagamento Pix. Os dados da reserva vão no metadata
+  //     (tudo string) e no external_reference — é daí que o webhook lê
+  //     quando o pagamento for aprovado; nada fica só no navegador.
+  //     Plano: o metadata carrega o plano (id, nome, nº de sessões) para
+  //     o webhook registrar a compra como plano no atendimento.
   const dataBR = `${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}`
-  const descricao = `Sinal — ${item.nome} — ${dataBR} ${hora}`
-  const externalReference = `relaxarhoje-${item.slug}-${data.replace(/-/g, '')}-${hora.replace(':', '')}`
+  const descricao = plano
+    ? `${PLANOS[plano].nome} — ${item.nome} — ${dataBR} ${hora}`
+    : `Sinal — ${item.nome} — ${dataBR} ${hora}`
+  const externalReference = plano
+    ? `relaxarhoje-plano-${plano}-${item.slug}-${data.replace(/-/g, '')}-${hora.replace(':', '')}`
+    : `relaxarhoje-${item.slug}-${data.replace(/-/g, '')}-${hora.replace(':', '')}`
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_URL_PUBLIC).replace(/\/$/, '')
   const notificationUrl =
     process.env.MP_NOTIFICATION_URL?.trim() || `${baseUrl}/api/webhook/mercadopago`
@@ -161,6 +192,9 @@ export async function POST(request: Request): Promise<NextResponse> {
         total: String(total),
         sinal: String(sinal),
         duracaoMin: String(item.duracao),
+        plano: plano ?? '',
+        planoNome: plano ? PLANOS[plano].nome : '',
+        sessoesPlano: plano ? String(PLANOS[plano].sessoes) : '',
       },
       notificationUrl,
       payerEmail: emailSinteticoPix(zap),
@@ -175,6 +209,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       valorSinal: sinal,
       total,
       resto,
+      plano: plano ?? '',
       expiraEm: pagamento.expiraEm ?? expiraEm.toISOString(),
     })
   } catch (err) {

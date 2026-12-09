@@ -104,11 +104,13 @@ async function lerJsonResposta(response: Response): Promise<unknown> {
 }
 
 // ---------------------------------------------------------------------------
-// Criação do pagamento Pix (só o SINAL — nunca o total)
+// Criação do pagamento Pix (valor a cobrar: o SINAL na avulsa, o TOTAL
+// no plano — o campo se chama valorSinal por história, mas é o valor da
+// cobrança; plano paga integral, sem resto).
 // ---------------------------------------------------------------------------
 
 export type CriarPagamentoPixInput = {
-  valorSinal: number // em reais, ex.: 40
+  valorSinal: number // em reais: 40 no sinal da avulsa; total integral no plano
   descricao: string // ex.: 'Sinal — Sensitiva — 12/12/2026 14:00'
   externalReference: string // ex.: 'relaxarhoje-sensitiva-20261212-1400'
   metadata: Record<string, string> // dados da reserva (tudo string)
