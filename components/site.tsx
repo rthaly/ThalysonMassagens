@@ -38,7 +38,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return <div className="site-shell">
     <a className="skip-link" href="#conteudo">{t.skip}</a>
     <header className="topbar"><div className="topbar-inner">
-      <Link href="/" className="brand" aria-label="Relaxar hoje com Thalyson"><img className="brand-photo" src="/thalyson.jpg" alt="" width={40} height={40} /><span><strong>Relaxar hoje</strong><small>com Thalyson · Bela Vista, SP</small></span></Link>
+      <Link href="/" className="brand" aria-label="Relaxar hoje com Thalyson"><img className="brand-photo" src="/thalyson-retrato.webp" alt="" width={40} height={40} /><span><strong>Relaxar hoje</strong><small>com Thalyson · Bela Vista, SP</small></span></Link>
       <nav className={menuOpen ? 'nav open' : 'nav'} aria-label="Principal">
         <Link href="/#sessoes" onClick={close}>{t.sessions}</Link>
         <Link href="/avaliacoes" onClick={close}>{t.reviews}</Link>
@@ -53,7 +53,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </div>
     </div></header>
     {children}
-    <footer className="footer"><div className="footer-top"><Link className="brand" href="/"><img className="brand-photo" src="/thalyson.jpg" alt="" width={40} height={40} /><span><strong>Relaxar hoje</strong><small>com Thalyson · Bela Vista, SP</small></span></Link><a href={link} target="_blank" rel="noreferrer" className="text-link">{t.wa} <ArrowUpRight size={15}/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Thalyson Rodrigo dos Santos</span><span>{t.foot}</span></div></footer>
+    <footer className="footer"><div className="footer-top"><Link className="brand" href="/"><img className="brand-photo" src="/thalyson-retrato.webp" alt="" width={40} height={40} /><span><strong>Relaxar hoje</strong><small>com Thalyson · Bela Vista, SP</small></span></Link><a href={link} target="_blank" rel="noreferrer" className="text-link">{t.wa} <ArrowUpRight size={15}/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Thalyson Rodrigo dos Santos</span><span>{t.foot}</span></div></footer>
     <a className="whatsapp-float" href={link} target="_blank" rel="noreferrer" aria-label="WhatsApp"><span className="wa-dot"/>WhatsApp</a>
   </div>
 }
@@ -68,7 +68,7 @@ export function SessionDetail({ slug }: { slug: string }) {
   return <main id="conteudo" className="section-wrap detail-page">
     <Link href="/#sessoes" className="back-link">← Todas as sessões</Link>
     <article className={`detail-card ${session.accent}`}>
-      <div className="detail-who"><img src="/thalyson.jpg" alt="Thalyson" width={56} height={56} /><div><strong>Com Thalyson</strong><span><MapPin size={14}/> Bela Vista, perto do Metrô Anhangabaú</span></div></div>
+      <div className="detail-who"><img src="/thalyson-retrato.webp" alt="Thalyson" width={56} height={56} /><div><strong>Com Thalyson</strong><span><MapPin size={14}/> Bela Vista, perto do Metrô Anhangabaú</span></div></div>
       <span className="session-time"><Clock3 size={15}/>{session.durationLabel} min</span>
       <h1>{pub.name}</h1>
       <p className="detail-description">{pub.description}</p>

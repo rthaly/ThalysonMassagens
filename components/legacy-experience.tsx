@@ -29,7 +29,7 @@ const C = {
   INSTAGRAM: 'https://www.instagram.com/relaxecomthalyson',
   PORTFOLIO: 'https://thalysondesigner.vercel.app/',
   REVIEW_LINK: 'https://g.page/r/Cd1aEwEt0R1QEAE/review',
-  AVATAR: '/thalyson.jpg',
+  AVATAR: '/thalyson-retrato.webp',
   // Um único cupom ativo: R$ 25 de desconto fixo (valor >= 1 = reais), para os preços ficarem redondos
   COUPONS: { RELAX25: 25 } as Record<string, number>,
   PUBLIC_COUPONS: [
@@ -37,16 +37,7 @@ const C = {
   ],
   SIGNAL: 40,
   FIRST: 0,
-  REQ_FEE: 140,
-  PEAK_FEE: 18,
   PIX_DISC: 0, // sem desconto por forma de pagamento: preço único e redondo
-  TIME_ADD: 75,
-  APARO_FULL: 130,
-  BIWEEKLY_DISC: 0.10,
-  BIWEEKLY_DAYS: 30,
-  PACK_PAY: 4,
-  PACK_TOTAL: 5,
-  PACK_DAYS: 60,
   OPEN: 9 * 60,
   LAST_END: 22 * 60,
   STEP: 60,
@@ -54,12 +45,13 @@ const C = {
   LEAD_H: 60,
   DAYS: 14,
 };
-const PEAK_HOURS = ['12:00', '13:00', '17:00', '18:00', '19:00'];
+// Plano mensal por sessão (−10% sobre a avulsa). Pacotes: P2 −10% / P4 −15% / P6 −20% (ver seção Planos).
+const MONTHLY_PRICE: Record<string, number> = { classica: 162, sensitiva: 225, completa: 351 };
 
 type Lang = 'pt' | 'en' | 'es';
 type Theme = 'dark' | 'light';
 type Phase = 'loading' | 'welcome' | 'site';
-type Offer = 'single' | 'combo' | 'biweekly' | 'pack';
+type Offer = 'single' | 'monthly';
 type DocId = 'privacy' | 'terms' | 'refund' | 'cookies';
 type PkgTheme = 'sage' | 'amber' | 'crimson' | 'midnight' | 'slate';
 type PkgText = { title: string; subtitle: string; desc: string; flow: string[] };
@@ -127,26 +119,29 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    s1: 'Escolha a sessão', s2: 'Como você quer fazer', s3: 'Dia, horário e seu nome', s4: 'Revise e envie',
+    s1: 'Escolha a sessão', s2: 'Como você quer fazer', s3: 'Dia, horário e seu nome', s4: 'Revise e confirme',
+    gerarPix: 'Gerar Pix do sinal', fecharWa: 'Fechar plano no WhatsApp', confirmWa: 'Confirmar no WhatsApp',
+    pixH: 'Paga o sinal no Pix', pixP: 'Escaneia o QR ou copia o código. Assim que o pagamento cair, a confirmação aparece aqui mesmo — não precisa sair da página.', pixCheck: 'Já paguei — verificar agora', pixWait: 'Aguardando o pagamento...', pixCopy: 'Copiar código Pix', pixCopied2: 'Código Pix copiado!', pixErr: 'Não consegui gerar o Pix agora. Tenta de novo ou me chama no WhatsApp.',
+    donePixH: 'Sinal confirmado', donePixP: 'Teu horário fica travado pra você. Confirma no WhatsApp que eu já deixo tudo certo.', donePlanH: 'Pedido do plano pronto', donePlanP: 'Abre o WhatsApp com a mensagem pronta que eu confirmo teu plano por lá.',
+    waZap: 'Seu WhatsApp com DDD', waZapPh: '(11) 99999-9999', waZapErr: 'Coloca um WhatsApp válido com DDD.',
+    plH: 'Planos e pacotes', plS: 'Vem sempre? Sai mais barato. Plano mensal por sessão e pacotes de 2, 4 ou 6 sessões — tudo fecha no WhatsApp, sem checkout no site.', plMensal: 'Plano mensal', plPerMonth: '/mês', plOnePerMonth: '1 sessão por mês', plNoAcc: 'Não acumula', plWantMonthly: 'Quero o Mensal', plPack: 'Pacote {n}', plValid: 'Vale por {m} meses', plWantPack: 'Quero o Pacote {n}', plNote: 'Mensal não acumula. Pacotes valem 2, 4 ou 6 meses. Avulsa: Relaxante R$ 180, Sensitiva R$ 250, Mix R$ 390.', plGift: 'Vale-presente', plGiftD: 'A partir de R$ 130, para qualquer sessão. Combinado no WhatsApp.',
     min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'com cupom', pixHint: 'no Pix',
     oSingle: 'Só esta sessão', oSingleD: 'Paga uma vez, sem compromisso. Aceita o cupom RELAX25.',
-    oCombo: 'Sessão + aparo de pelos', oComboD: 'Aparo na máquina em até 3 regiões, no mesmo horário. Sai mais barato que o aparo avulso.',
-    oBiweekly: '2 sessões no mês', oBiweeklyD: '10% a menos nas duas. Você marca a 1ª agora e a 2ª em até {n} dias.',
-    oPack: 'Pacote de 5 sessões', oPackD: 'Paga 4 e a 5ª sai grátis. Use em até {n} dias.',
+    oMonthly: 'Plano mensal', oMonthlyD: '1 sessão por mês, 10% off. Você marca a 1ª agora e renova todo mês.',
     save: 'Economia de', was: 'De', listen: 'Ouvir descrição', pause: 'Pausar', resume: 'Continuar', stopA: 'Parar',
     noTts: 'Seu navegador não tem suporte para áudio.',
     skip: 'Ir para o conteúdo', legalNav: 'Documentos legais',
-    packNote: 'Planos já vêm com desconto e não somam com cupom. O plano é pago na 1ª sessão; as próximas datas você combina comigo no WhatsApp.',
+    packNote: 'O plano mensal fecha no WhatsApp e não soma com cupom. Você marca a 1ª sessão agora e as próximas combinamos por lá.',
     recSlotH: 'Horário recomendado livre agora', recSlotBtn: 'Usar este horário',
     name: 'Como você quer ser chamado?', namePh: 'Seu nome ou apelido', nameErr: 'Digite pelo menos 3 letras.',
     place: 'Onde vai ser?', studio: 'Na minha suíte (Bela Vista)', home: 'No seu endereço (SP)',
-    homeInfo: 'Vou até o seu endereço levando os cremes. Esteja de banho tomado na hora combinada. Nos horários de trânsito pesado há taxa de deslocamento de R$ 18.',
+    homeInfo: 'Vou até o seu endereço levando os cremes. Esteja de banho tomado na hora combinada. O deslocamento é calculado depois e confirmado no WhatsApp antes de fechar.',
     studioInfo: 'Suíte simples e reservada na Bela Vista, perto do Metrô Anhangabaú. Venha de banho tomado. O prédio tem recepção: traga um documento com foto. Mando a localização exata quando confirmar.',
     cep: 'CEP', street: 'Rua ou Avenida', number: 'Nº', comp: 'Apto / Bloco', bairro: 'Bairro', addrErr: 'Preencha rua, número e bairro.', cepFail: 'CEP não encontrado. Preencha manualmente.',
     date: 'Dia', time: 'Horário de início', session: 'Duração:', peak: 'Trânsito', noSlots: 'Agenda cheia neste dia. Escolha outra data acima.',
     demo: 'Horários sujeitos a confirmação rápida no WhatsApp.', dateErr: 'Escolha um dia.', timeErr: 'Escolha um horário.', from: 'Das', to: 'às', unavailable: 'ocupado',
     cont: 'Ver resumo', fill: 'Preencha os campos destacados acima', change: 'Alterar dados', sPack: 'Sessão', sWhen: 'Quando', sLoc: 'Local', sLocStudio: 'Suíte Bela Vista (próximo ao Metrô Anhangabaú)',
-    lPack: 'Sessão escolhida', lPack2: '2 sessões', lPack5: '5 sessões', lCombo: 'Aparo de pelos (combo)', lTime: '+30 minutos extras', lReq: 'Pedido específico', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano/pacote', lFirst: 'Desconto 1ª sessão', lCoupon: 'Cupom aplicado', lPeak: 'Deslocamento / trânsito', lPix: 'Desconto Pix (3%)',
+    lPack: 'Sessão escolhida', lMonthly: 'Plano mensal (1x por mês)', lSubtotal: 'Subtotal sem descontos', lPlanDisc: 'Desconto do plano mensal', lCoupon: 'Cupom aplicado',
     saved: 'Total economizado', total: 'Total', signal: 'Sinal da reserva (Pix agora)', rest: 'Restante após a sessão',
     prefsH: 'Clima da sessão (opcional)', prefIncenseS: 'Incenso aceso', prefMusicS: 'Música ambiente', seeReviews: 'Ver avaliações', aboutN: 'Thalyson, na Bela Vista (SP)',
     prefIncense: 'Gosto de incenso aceso',
@@ -196,7 +191,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'Com 2 sessões no mês você economiza {v}.', quizFirst: 'Use o cupom RELAX25 e pague R$ 25 a menos.',
+    quizPlan: 'No plano mensal você paga {v} por mês.', quizFirst: 'Use o cupom RELAX25 e pague R$ 25 a menos.',
     draftH: 'Continuar sua reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Começar do zero',
     nudgeH: 'Ficou alguma dúvida?', nudgeP: 'Me chama no WhatsApp que eu respondo rápido. Sua sessão já vai escrita na mensagem.', nudgeBtn: 'Tirar dúvida no WhatsApp', nudgeClose: 'Agora não',
     nudgeMsg: 'Oi Thalyson! Estava vendo a sessão {s} no site e fiquei com uma dúvida:',
@@ -260,26 +255,24 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    s1: 'Choose your session', s2: 'How you want it', s3: 'Day, time and your name', s4: 'Review and send',
+    s1: 'Choose your session', s2: 'How you want it', s3: 'Day, time and your name', s4: 'Review and confirm',
     min: 'min', flowH: 'What happens', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'with coupon', pixHint: 'on Pix',
     oSingle: 'Just this session', oSingleD: 'Pay once, no commitment. The RELAX25 coupon works.',
-    oCombo: 'Session + hair trim', oComboD: 'Machine trim on up to 3 areas, same appointment. Cheaper than the trim on its own.',
-    oBiweekly: '2 sessions a month', oBiweeklyD: '10% off both. Book the 1st now and the 2nd within {n} days.',
-    oPack: '5-session pack', oPackD: 'Pay for 4, the 5th is free. Use within {n} days.',
+    oMonthly: 'Monthly plan', oMonthlyD: '1 session a month, 10% off. Book the 1st now and renew every month.',
     save: 'You save', was: 'Was', listen: 'Listen to description', pause: 'Pause', resume: 'Resume', stopA: 'Stop',
     voiceLow: 'Adapted voice mode for this device', noTts: 'Your browser does not support audio narration.',
     skip: 'Skip to content', legalNav: 'Legal documents',
-    packNote: 'Plans are already discounted and do not stack with coupons. The plan is paid at the 1st session; we set the next dates on WhatsApp.',
+    packNote: 'The monthly plan closes on WhatsApp and does not stack with coupons. Book the 1st session now and we set the next ones there.',
     recSlotH: 'Next open recommended slot', recSlotBtn: 'Use this time',
     name: 'What should I call you?', namePh: 'Your first name or nickname', nameErr: 'Enter at least 3 letters.',
     place: 'Where will it be?', studio: 'At my suite (Bela Vista)', home: 'At your address (SP)',
-    homeInfo: 'I come to your address bringing the creams. Be freshly showered by the scheduled time. Heavy traffic hours carry an R$ 18 travel fee.',
+    homeInfo: 'I come to your address bringing the creams. Be freshly showered by the scheduled time. The travel cost is calculated later and confirmed on WhatsApp before closing.',
     studioInfo: 'A simple, private suite in Bela Vista, near Anhangabaú Metro. Arrive freshly showered. The building has a front desk: bring a photo ID. I send the exact location once confirmed.',
     cep: 'ZIP code', street: 'Street or Avenue', number: 'No.', comp: 'Apt / Unit', bairro: 'Neighborhood', addrErr: 'Fill in street, number and neighborhood.', cepFail: 'ZIP code not found. Fill in manually.',
     date: 'Day', time: 'Start time', session: 'Duration:', peak: 'Traffic', noSlots: 'Fully booked on this day. Pick another date above.',
     demo: 'Times subject to quick confirmation on WhatsApp.', dateErr: 'Choose a day.', timeErr: 'Choose a time.', from: 'From', to: 'to', unavailable: 'booked',
     cont: 'See summary', fill: 'Fill in the highlighted fields above', change: 'Edit details', sPack: 'Session', sWhen: 'Date & time', sLoc: 'Location', sLocStudio: 'Bela Vista Suite (near Anhangabaú Metro)',
-    lPack: 'Chosen session', lPack2: '2 sessions', lPack5: '5 sessions', lCombo: 'Body trimming (combo)', lTime: '+30 extra minutes', lReq: 'Specific request', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Plan/pack discount', lFirst: '1st session discount', lCoupon: 'Coupon applied', lPeak: 'Travel / traffic', lPix: 'Pix discount (3%)',
+    lPack: 'Chosen session', lMonthly: 'Monthly plan (1x a month)', lSubtotal: 'Subtotal before discounts', lPlanDisc: 'Monthly plan discount', lCoupon: 'Coupon applied',
     saved: 'Total saved', total: 'Final total', signal: 'Booking deposit (Pix now)', rest: 'Balance after session',
     prefsH: 'Session atmosphere (optional)', prefIncenseS: 'Incense on', prefMusicS: 'Background music', seeReviews: 'See reviews', aboutN: 'Thalyson, in Bela Vista (SP)',
     prefIncense: 'I like incense burning',
@@ -329,7 +322,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'With 2 sessions a month you save {v}.', quizFirst: 'Use the RELAX25 coupon and pay R$ 25 less.',
+    quizPlan: 'On the monthly plan you pay {v} a month.', quizFirst: 'Use the RELAX25 coupon and pay R$ 25 less.',
     draftH: 'Continue your booking?', draftP: '{s} • {d}', draftBtn: 'Continue', draftNo: 'Start fresh',
     nudgeH: 'Any questions?', nudgeP: 'Message me on WhatsApp and I’ll reply fast. Your session is already in the message.', nudgeBtn: 'Ask on WhatsApp', nudgeClose: 'Not now',
     nudgeMsg: 'Hi Thalyson! I was looking at the {s} session on your site and have a question:',
@@ -393,26 +386,24 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    s1: 'Elige la sesión', s2: 'Cómo lo quieres', s3: 'Día, hora y tu nombre', s4: 'Revisa y envía',
+    s1: 'Elige la sesión', s2: 'Cómo lo quieres', s3: 'Día, hora y tu nombre', s4: 'Revisa y confirma',
     min: 'min', flowH: 'Qué pasa', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'con cupón', pixHint: 'en Pix',
     oSingle: 'Solo esta sesión', oSingleD: 'Pagas una vez, sin compromiso. Acepta el cupón RELAX25.',
-    oCombo: 'Sesión + recorte de vello', oComboD: 'Recorte con máquina en hasta 3 zonas, en la misma cita. Sale más barato que el recorte solo.',
-    oBiweekly: '2 sesiones al mes', oBiweeklyD: '10% menos en las dos. Reservas la 1ª ahora y la 2ª en hasta {n} días.',
-    oPack: 'Paquete de 5 sesiones', oPackD: 'Pagas 4 y la 5ª es gratis. Úsalo en hasta {n} días.',
+    oMonthly: 'Plan mensual', oMonthlyD: '1 sesión por mes, 10% dto. Reservas la 1ª ahora y renuevas cada mes.',
     save: 'Ahorro de', was: 'Antes', listen: 'Oír descripción', pause: 'Pausar', resume: 'Continuar', stopA: 'Detener',
     voiceLow: 'Audio adaptado para este dispositivo', noTts: 'Tu navegador no soporta narración en audio.',
     skip: 'Ir al contenido', legalNav: 'Documentos legales',
-    packNote: 'Los planes ya tienen descuento y no se suman al cupón. El plan se paga en la 1ª sesión; las próximas fechas las acordamos por WhatsApp.',
+    packNote: 'El plan mensual se cierra por WhatsApp y no se suma al cupón. Reservas la 1ª sesión ahora y acordamos las próximas por ahí.',
     recSlotH: 'Horario recomendado libre ahora', recSlotBtn: 'Usar este horario',
     name: '¿Cómo quieres que te llame?', namePh: 'Tu nombre o apodo', nameErr: 'Escribe al menos 3 letras.',
     place: '¿Dónde será?', studio: 'En mi suite (Bela Vista)', home: 'En tu dirección (SP)',
-    homeInfo: 'Voy hasta tu dirección llevando las cremas. Ten la ducha hecha a la hora acordada. En horarios de tráfico intenso hay tasa de traslado de R$ 18.',
+    homeInfo: 'Voy hasta tu dirección llevando las cremas. Ten la ducha hecha a la hora acordada. El traslado se calcula después y se confirma por WhatsApp antes de cerrar.',
     studioInfo: 'Suite simple y reservada en Bela Vista, cerca del Metro Anhangabaú. Ven recién duchado. El edificio tiene recepción: trae un documento con foto. Envío la ubicación exacta al confirmar.',
     cep: 'CEP', street: 'Calle o Avenida', number: 'Nº', comp: 'Depto / Bloque', bairro: 'Barrio', addrErr: 'Completa calle, número y barrio.', cepFail: 'CEP no encontrado. Completa manualmente.',
     date: 'Día', time: 'Hora de inicio', session: 'Duración:', peak: 'Tráfico', noSlots: 'Agenda llena este día. Elige otra fecha arriba.',
     demo: 'Horarios sujetos a confirmación rápida en WhatsApp.', dateErr: 'Elige un día.', timeErr: 'Elige un horario.', from: 'De', to: 'a', unavailable: 'ocupado',
     cont: 'Ver resumen', fill: 'Completa los campos marcados arriba', change: 'Cambiar datos', sPack: 'Sesión', sWhen: 'Fecha y horario', sLoc: 'Lugar', sLocStudio: 'Suite Bela Vista (cerca del Metro Anhangabaú)',
-    lPack: 'Sesión elegida', lPack2: '2 sesiones', lPack5: '5 sesiones', lCombo: 'Recorte de vello (combo)', lTime: '+30 minutos extra', lReq: 'Pedido específico', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento plan/paquete', lFirst: 'Descuento 1ª sesión', lCoupon: 'Cupón aplicado', lPeak: 'Traslado / tráfico', lPix: 'Descuento Pix (3%)',
+    lPack: 'Sesión elegida', lMonthly: 'Plan mensual (1x al mes)', lSubtotal: 'Subtotal sin descuentos', lPlanDisc: 'Descuento plan mensual', lCoupon: 'Cupón aplicado',
     saved: 'Total ahorrado', total: 'Total', signal: 'Señal de reserva (Pix ahora)', rest: 'Restante después de la sesión',
     prefsH: 'Ambiente de la sesión (opcional)', prefIncenseS: 'Incienso encendido', prefMusicS: 'Música ambiente', seeReviews: 'Ver reseñas', aboutN: 'Thalyson, en Bela Vista (SP)',
     prefIncense: 'Me gusta con incienso encendido',
@@ -462,7 +453,7 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     
-    quizPlan: 'Con 2 sesiones al mes ahorras {v}.', quizFirst: 'Usa el cupón RELAX25 y paga R$ 25 menos.',
+    quizPlan: 'Con el plan mensual pagas {v} al mes.', quizFirst: 'Usa el cupón RELAX25 y paga R$ 25 menos.',
     draftH: '¿Continuar tu reserva?', draftP: '{s} • {d}', draftBtn: 'Continuar', draftNo: 'Empezar de cero',
     nudgeH: '¿Te quedó alguna duda?', nudgeP: 'Escríbeme por WhatsApp y respondo rápido. Tu sesión ya va en el mensaje.', nudgeBtn: 'Preguntar por WhatsApp', nudgeClose: 'Ahora no',
     nudgeMsg: '¡Hola Thalyson! Estaba viendo la sesión {s} en tu sitio y tengo una duda:',
@@ -580,6 +571,18 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = HOME_REVIEWS;
 
 const dr = (p: { min: number; max: number }, l?: Lang) => (p.max > p.min ? `${p.min} ${l === 'en' ? 'to' : 'a'} ${p.max}` : `${p.min}`);
 const MASSAGES = PACKAGES.filter((p) => p.combo > 0);
+// Planos RASSAMA por sessão (decisão do dono, 2026-12-09): mensal −10% (não acumula),
+// pacotes P2 −10% / P4 −15% / P6 −20%, válidos 2/4/6 meses. Fecham no WhatsApp.
+const PLANOS_MENSAIS = [
+  { id: 'classica', mensal: 162, avulsa: 180 },
+  { id: 'sensitiva', mensal: 225, avulsa: 250 },
+  { id: 'completa', mensal: 351, avulsa: 390 },
+];
+const PACOTES: { n: number; desc: number; meses: number; precos: Record<string, number> }[] = [
+  { n: 2, desc: 0.1, meses: 2, precos: { classica: 324, sensitiva: 450, completa: 702 } },
+  { n: 4, desc: 0.15, meses: 4, precos: { classica: 612, sensitiva: 850, completa: 1326 } },
+  { n: 6, desc: 0.2, meses: 6, precos: { classica: 864, sensitiva: 1200, completa: 1872 } },
+];
 const PAY_PT: Record<string, string> = { pix: 'PIX', card: 'CARTÃO', cash: 'DINHEIRO' };
 const THEME_RGB: Record<PkgTheme, { dark: string; light: string }> = {
   sage: { dark: '94, 184, 140', light: '30, 83, 63' },
@@ -595,8 +598,8 @@ const DOCS: Record<DocId, { title: string; body: ReactNode }> = {
   privacy: { title: 'Política de Privacidade', body: (<>
     <P>Última atualização: {LEGAL.ATUALIZADO}. Esta política segue a Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).</P>
     <H>1. Controlador</H><P>{LEGAL.RAZAO}, CNPJ {LEGAL.CNPJ}, {LEGAL.ENDERECO}. Contato: {LEGAL.EMAIL}. Encarregado (DPO): {LEGAL.ENCARREGADO}, {LEGAL.EMAIL}.</P>
-    <H>2. Dados que coletamos e por quê</H><P>Nome (como quer ser chamado), data, horário, pacote e forma de pagamento: para preparar e executar o agendamento (art. 7º, V, execução de contrato). Endereço (rua, número, complemento, bairro e CEP): somente se escolher atendimento no seu endereço, para o deslocamento. Não pedimos CPF, e-mail, telefone nem data de nascimento no formulário; seu número aparece apenas na conversa de WhatsApp que você mesmo inicia.</P>
-    <H>3. Dado sensível (vida sexual)</H><P>O campo opcional de pedido específico pode revelar dado sobre vida sexual, considerado sensível (art. 5º, II). Só tratamos se você marcar o consentimento específico ao lado do campo, apenas para avaliar o pedido, e ele não é salvo neste aparelho nem registrado em banco de dados. Você pode retirar o consentimento a qualquer momento pedindo a exclusão da conversa.</P>
+    <H>2. Dados que coletamos e por quê</H><P>Nome (como quer ser chamado), WhatsApp com DDD, data, horário e pacote: para preparar e executar o agendamento (art. 7º, V, execução de contrato). Endereço (rua, número, complemento, bairro e CEP): somente se escolher atendimento no seu endereço, para o deslocamento. Não pedimos CPF, e-mail nem data de nascimento no formulário.</P>
+    <H>3. Dado sensível (vida sexual)</H><P>Um pedido específico enviado pelo WhatsApp pode revelar dado sobre vida sexual, considerado sensível (art. 5º, II). Só tratamos para avaliar o pedido, e ele não é salvo neste site nem registrado em banco de dados. Você pode pedir a exclusão da conversa a qualquer momento.</P>
     <H>4. Com quem os dados são compartilhados</H><P>WhatsApp (Meta Platforms), para onde sua solicitação é enviada por você. O assistente de dúvidas do site funciona com regras do próprio site e consulta só os horários livres da agenda (nunca nomes de clientes). O que você digita nele não é enviado a nenhuma empresa de IA e não fica salvo. Mesmo assim, não escreva telefone, endereço nem dados de saúde no chat. ViaCEP, que recebe o CEP digitado para preencher o endereço. Google Fonts, que entrega as fontes do site. Não vendemos dados.</P>
     <H>5. Armazenamento no seu aparelho</H><P>Veja a seção Cookies e armazenamento local.</P>
     <H>6. Retenção</H><P>Conversas de WhatsApp e registros de agendamento são mantidos pelo tempo necessário para a sessão, para o acerto financeiro e para cumprir obrigações legais, e depois eliminados. Dados fiscais seguem os prazos da lei.</P>
@@ -608,7 +611,7 @@ const DOCS: Record<DocId, { title: string; body: ReactNode }> = {
     <H>1. Prestador</H><P>{LEGAL.RAZAO}, CNPJ {LEGAL.CNPJ}, {LEGAL.ENDERECO}, {LEGAL.EMAIL}.</P>
     <H>2. Serviço</H><P>Massagem e serviços de estética masculina, exclusivos para maiores de 18 anos, conforme o pacote escolhido. As descrições são informativas; massagem não substitui tratamento médico e não promete resultado de saúde.</P>
     <H>3. Solicitação e confirmação</H><P>O site apenas registra uma solicitação. O horário só está garantido após a confirmação pelo WhatsApp e o pagamento do sinal. A disponibilidade mostrada pode ser demonstrativa.</P>
-    <H>4. Preços, combos e planos</H><P>Os valores são exibidos em reais. O sinal confirma a reserva e é abatido do total; o restante é pago após a sessão. O combo massagem + depilação tem preço promocional sobre o aparo avulso. O plano 2x no mês (10% de desconto, validade de {C.BIWEEKLY_DAYS} dias) e o pacote de 5 sessões (pague 4, a 5ª é grátis, validade de {C.PACK_DAYS} dias) não acumulam com cupom nem com o desconto de 1ª sessão, e as sessões seguintes são agendadas pelo WhatsApp conforme disponibilidade. Extras, taxa de horário de pico (atendimento no endereço do cliente) e pedido específico aparecem no resumo antes do envio. Parcelamento no cartão pode ter taxas, informadas antes do pagamento.</P>
+    <H>4. Preços e planos</H><P>Os valores são exibidos em reais. O sinal confirma a reserva e é abatido do total; o restante é pago após a sessão. O plano mensal (1 sessão por mês, 10% de desconto) e os pacotes de 2, 4 ou 6 sessões (10%, 15% e 20% de desconto, validade de 2, 4 e 6 meses) não acumulam com cupom; fecham no WhatsApp e as sessões seguintes são agendadas pelo WhatsApp conforme disponibilidade. O deslocamento para atendimento no seu endereço é calculado depois e confirmado no WhatsApp antes de fechar. Parcelamento no cartão pode ter taxas, informadas antes do pagamento.</P>
     <H>5. Conduta e higiene</H><P>Exige-se respeito mútuo e higiene pessoal (estar já de banho tomado no horário combinado, tanto na suíte quanto em domicílio). O terapeuta pode encerrar a sessão, sem devolução do valor dos serviços já prestados, em caso de desrespeito, assédio, sintomas infecciosos/gripais evidentes, uso de drogas, embriaguez ou risco à segurança. Informe previamente condições de saúde e alergias.</P>
     <H>6. Lei aplicável</H><P>Lei brasileira, incluindo o Código de Defesa do Consumidor. Foro do domicílio do consumidor.</P></>) },
   refund: { title: 'Política de Cancelamento e Reembolso', body: (<>
@@ -620,7 +623,7 @@ const DOCS: Record<DocId, { title: string; body: ReactNode }> = {
     <H>5. Pedido específico</H><P>Se o pedido for considerado inviável, a taxa correspondente não é cobrada.</P></>) },
   cookies: { title: 'Cookies e armazenamento local', body: (<>
     <P>Este site não usa cookies de publicidade nem rastreadores de marketing (como Google Analytics ou Meta Pixel). Usamos o Vercel Web Analytics, que conta visitas e etapas da reserva de forma anônima e agregada, sem cookies e sem identificar você.</P>
-    <H>Estritamente necessário</H><P>Guardamos no navegador (localStorage) apenas suas preferências de tema e idioma, a confirmação de maioridade, a lembrança de que você já agendou antes (para não repetir o desconto de primeira sessão) e, por até 3 dias, a sessão, o dia e o horário que você estava escolhendo, para poder continuar depois. Não identificam você. Nome e endereço não são guardados. Você pode apagar tudo em “Apagar meus dados deste aparelho”, no perfil.</P>
+    <H>Estritamente necessário</H><P>Guardamos no navegador (localStorage) apenas suas preferências de tema e idioma, a confirmação de maioridade, a lembrança de que você já agendou antes e, por até 3 dias, a sessão, o dia e o horário que você estava escolhendo, para poder continuar depois. Não identificam você. Nome e endereço não são guardados. Você pode apagar tudo em “Apagar meus dados deste aparelho”, no perfil.</P>
     <P>Se no futuro ativarmos qualquer ferramenta de análise ou marketing, ela só carregará depois do seu consentimento.</P></>) },
 };
 
@@ -668,7 +671,7 @@ function buildSlots(date: Date, dur: number, isHome: boolean, now: Date, busy: B
 }
 
 const SLUG_TO_PKG: Record<string, string> = {
-  'massagem-classica': 'classica', 'massagem-sensitiva': 'sensitiva', 'sessao-sensacoes': 'sensitiva', 'sessao-completa': 'completa', 'massagem-mix': 'completa', 'mix': 'completa', 'aparo-masculino': 'aparo_solo', 'sensitiva-lingam': 'sensitiva', 'sensacoes-barba-lingam': 'sensitiva', 'corpo-a-corpo-lingam': 'completa', 'apenas-aparo': 'aparo_solo',
+  'massagem-classica': 'classica', 'massagem-sensitiva': 'sensitiva', 'sessao-sensacoes': 'sensitiva', 'sessao-completa': 'completa', 'massagem-mix': 'completa', 'mix': 'completa', 'aparo-masculino': 'aparo_solo', 'apenas-aparo': 'aparo_solo',
   classica: 'classica', sensitiva: 'sensitiva', fusion: 'sensitiva', completa: 'completa', aparo: 'aparo_solo', aparo_solo: 'aparo_solo',
 };
 type Draft = { packageId: string; offer: Offer; date: string; time: string; locType: 'studio' | 'home'; at: number };
@@ -866,8 +869,8 @@ const Icon = memo(({ name, size = 20, className = '' }: { name: IconName; size?:
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true"><path d={ICONS[name]} /></svg>
 ));
 
-// Fotos de bem-estar do topo (Unsplash, licença livre). Trocam a cada 5 s com esmaecer; com "reduzir animação" fica só a primeira.
-const SLIDES = [1, 2, 3, 4, 5].map((n) => `/bem-estar/${n}.jpg`);
+// Fotos reais do Thalyson e do espaço. Trocam a cada 5 s com esmaecer; com "reduzir animação" fica só a primeira.
+const SLIDES = ['/hero-massagem.webp', '/thalyson-retrato.webp', '/espaco-sala.webp', '/espaco-maca.webp'];
 function HeroSlides({ alt, caps }: { alt: string; caps: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -1032,7 +1035,7 @@ const SocialButtons = ({ reviewsLabel, grid = false }: { reviewsLabel: string; g
 );
 
 const CSS = `
-.app{--bg:#F9F8F6;--surf:#FFFFFF;--surf2:#EFECE6;--ink:#161412;--mute:#57524A;--line:rgba(22,20,18,.15);--acc:#161412;--onacc:#FFFFFF;--rg:rgba(22,20,18,.24);--ok:#145A3E;--warn:#8A4B08;--err:#B81D3A}
+.app{--bg:#F5F2EE;--surf:#FFFFFF;--surf2:#EFECE6;--ink:#161412;--mute:#57524A;--line:rgba(22,20,18,.15);--acc:#161412;--onacc:#FFFFFF;--rg:rgba(22,20,18,.24);--ok:#145A3E;--warn:#8A4B08;--err:#B81D3A}
 .app[data-theme=dark]{--bg:#121110;--surf:#1C1A19;--surf2:#282523;--ink:#F5F2EE;--mute:#B0A99E;--line:rgba(245,242,238,.15);--acc:#F5F2EE;--onacc:#121110;--rg:rgba(245,242,238,.3);--ok:#5EC49B;--warn:#F0AA5E;--err:#FF8A9B}
 .app{background:var(--bg);color:var(--ink);font-family:var(--f-sans),'Poppins',system-ui,sans-serif;font-size:16px;line-height:1.6;min-height:100vh;min-height:100dvh;overflow-x:clip;transition:background .3s,color .3s;overflow-wrap:break-word;word-break:normal;hyphens:manual;text-wrap:pretty;-webkit-text-size-adjust:100%}
 .app h1,.app h2,.app h3{text-wrap:balance;word-break:normal;hyphens:manual}
@@ -1061,7 +1064,7 @@ const CSS = `
 .glass-ui{position:relative;isolation:isolate;background:linear-gradient(165deg,color-mix(in srgb,var(--surf) 62%,transparent),color-mix(in srgb,var(--surf) 40%,transparent));backdrop-filter:blur(18px) saturate(170%) brightness(1.05);-webkit-backdrop-filter:blur(18px) saturate(170%) brightness(1.05);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:22px;box-shadow:inset 0 1px 0 var(--gl-hi),inset 0 -1px 0 var(--gl-lo),0 1px 2px var(--gl-lo),0 20px 40px -20px var(--gl-sh)}
 .glass-ui::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(110% 80% at 8% 0%,rgba(255,255,255,.16),transparent 55%)}
 .glass-photo{background:rgba(18,17,16,.6);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.2);border-radius:18px;color:#F5F2EE;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 24px -12px rgba(0,0,0,.6)}
-.hero-photo{position:absolute;left:-8px;right:-8px;top:-24px;height:460px;background:url(/thalyson.jpg) 50% 25%/cover no-repeat;filter:blur(34px) saturate(1.5);opacity:.2;pointer-events:none;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+.hero-photo{position:absolute;left:-8px;right:-8px;top:-24px;height:460px;background:url(/hero-massagem.webp) 50% 25%/cover no-repeat;filter:blur(34px) saturate(1.5);opacity:.2;pointer-events:none;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 .app[data-theme=dark] .hero-photo{opacity:.28}
 .glass-glow{position:absolute;inset:40px -4px -8px;z-index:-1;pointer-events:none;filter:blur(26px);background:radial-gradient(55% 45% at 15% 25%,color-mix(in srgb,var(--warn) 30%,transparent),transparent 70%),radial-gradient(50% 45% at 88% 78%,color-mix(in srgb,var(--ok) 26%,transparent),transparent 70%)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass-ui{background:var(--surf)}.glass-photo{background:rgba(18,17,16,.85)}}
@@ -1321,8 +1324,8 @@ const CSS = `
 `;
 
 interface Booking {
-  name: string; locType: 'studio' | 'home'; cep: string; street: string; number: string; comp: string; bairro: string;
-  date: Date | null; time: string; req: string; payment: string; packageId: string; addTime: boolean;
+  name: string; whatsapp: string; locType: 'studio' | 'home'; cep: string; street: string; number: string; comp: string; bairro: string;
+  date: Date | null; time: string; packageId: string;
   incense: boolean; music: boolean;
 }
 
@@ -1346,7 +1349,6 @@ export default function App() {
 
   const [phase, setPhase] = useState<Phase>('loading');
   const [profileOpen, setProfileOpen] = useState(false);
-  const [extrasOpen, setExtrasOpen] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [ask, setAsk] = useState<{ q: string; k: number } | null>(null);
   // Liquid Glass: o brilho do vidro acompanha o dedo ou o mouse (sem movimento se a pessoa pediu menos animação)
@@ -1383,8 +1385,12 @@ export default function App() {
   const [ageOk, setAgeOk] = useState(false);
   const [healthOk, setHealthOk] = useState(false);
   const [sendErr, setSendErr] = useState('');
+  const [pix, setPix] = useState<{ paymentId: string; qr: string; copia: string; total: number; sinal: number; expira: string } | null>(null);
+  const [pixErr, setPixErr] = useState('');
+  const [pixGerando, setPixGerando] = useState(false);
+  const [pixPago, setPixPago] = useState(false);
+  const [pixVerificando, setPixVerificando] = useState(false);
   const [gateErr, setGateErr] = useState('');
-  const [reqOk, setReqOk] = useState(false);
   const [optIn, setOptIn] = useState(false);
   const [hp, setHp] = useState('');
   const [busy, setBusy] = useState<Busy>([]);
@@ -1394,8 +1400,8 @@ export default function App() {
   const [nudge, setNudge] = useState(false);
   const deepLink = useRef<{ pkg: string; coupon: string; book: boolean } | null>(null);
   const [data, setData] = useState<Booking>({
-    name: '', locType: 'studio', cep: '', street: '', number: '', comp: '', bairro: '',
-    date: null, time: '', req: '', payment: '', packageId: '', addTime: false,
+    name: '', whatsapp: '', locType: 'studio', cep: '', street: '', number: '', comp: '', bairro: '',
+    date: null, time: '', packageId: '',
     incense: true, music: true,
   });
   const set = (patch: Partial<Booking>) => setData((p) => ({ ...p, ...patch }));
@@ -1485,12 +1491,10 @@ export default function App() {
   const isHome = data.locType === 'home';
   const isSolo = pkg.id === 'aparo_solo';
   const offerEff: Offer = isSolo ? 'single' : offer;
-  const aparoOn = offerEff === 'combo';
-  const isBiweekly = offerEff === 'biweekly';
-  const isPack = offerEff === 'pack';
-  const hasPlan = isBiweekly || isPack;
-  const hasReq = reqOk && data.req.trim().length > 3;
-  const offerLabel = offerEff === 'combo' ? t('oCombo') : offerEff === 'biweekly' ? t('oBiweekly') : offerEff === 'pack' ? t('oPack') : t('oSingle');
+  const isMonthly = offerEff === 'monthly';
+  const hasPlan = isMonthly;
+  const monthlyPrice = MONTHLY_PRICE[pkg.id] ?? pkg.price;
+  const offerLabel = isMonthly ? t('oMonthly') : t('oSingle');
   // Passos: sessão, formato (não existe para o aparo avulso), dia e nome, revisão
   const stepTotal = isSolo ? 3 : 4;
   const stepNow = view === 1 ? 1 : view === 2 ? 2 : isSolo ? view - 1 : view;
@@ -1507,60 +1511,32 @@ export default function App() {
   }, [coupon.applied, coupon.value, isReturning]);
 
   const invoice = useMemo(() => {
-    let dur = pkg.min;
-    const timeAdd = data.addTime ? C.TIME_ADD : 0;
-    if (data.addTime) dur += 30;
-    const aparoAdd = aparoOn ? pkg.combo : 0;
-    const comboSave = aparoOn ? C.APARO_FULL - pkg.combo : 0;
-
-    const fullUnitsPrice = isPack ? pkg.price * C.PACK_TOTAL : isBiweekly ? pkg.price * 2 : pkg.price;
-    const biweeklyPrice = Math.round(pkg.price * 2 * (1 - C.BIWEEKLY_DISC));
-    const biweeklySave = isBiweekly ? (pkg.price * 2) - biweeklyPrice : 0;
-    const packSave = isPack ? pkg.price * (C.PACK_TOTAL - C.PACK_PAY) : 0;
-    const planDiscount = biweeklySave + packSave;
-
-    const sessionPrice = isPack ? pkg.price * C.PACK_PAY : isBiweekly ? biweeklyPrice : pkg.price;
-    const reqFee = hasReq ? C.REQ_FEE : 0;
-    const peakFee = isHome && PEAK_HOURS.includes(data.time) ? C.PEAK_FEE : 0;
-
-    const grossSubtotal = fullUnitsPrice + (aparoOn ? C.APARO_FULL : 0) + timeAdd + reqFee + peakFee;
-    const base = sessionPrice + aparoAdd + timeAdd + reqFee;
-
+    const dur = pkg.min;
+    // Avulsa: preço da sessão menos cupom (só RELAX25). Mensal: preço fixo do plano, sem cupom.
+    const fullUnitsPrice = isMonthly ? monthlyPrice : pkg.price;
+    const planDiscount = isMonthly ? pkg.price - monthlyPrice : 0;
     let discount = 0;
-    if (!hasPlan && !isSolo) {
-      if (coupon.applied) discount = coupon.value < 1 ? Math.floor(base * coupon.value) : coupon.value;
-      else if (!isReturning) discount = C.FIRST;
+    if (!hasPlan && !isSolo && coupon.applied) {
+      discount = coupon.value < 1 ? Math.floor(pkg.price * coupon.value) : coupon.value;
     }
-    discount = Math.min(discount, base);
-    const after = base - discount;
-    const pixDiscount = data.payment === 'pix' && !isSolo ? Math.ceil(after * C.PIX_DISC) : 0;
-    const total = after - pixDiscount + peakFee;
-    const sinal = Math.min(C.SIGNAL, total);
-    const rest = Math.max(0, total - sinal);
-    const saved = comboSave + planDiscount + discount + pixDiscount;
-
+    discount = Math.min(discount, pkg.price);
+    const total = fullUnitsPrice - discount;
+    const sinal = isMonthly ? 0 : Math.min(C.SIGNAL, total);
+    const rest = total - sinal;
+    const saved = planDiscount + discount;
     return {
       fullUnitsPrice,
-      sessionPrice,
-      aparoAdd,
-      timeAdd,
-      reqFee,
-      peakFee,
-      grossSubtotal,
+      sessionPrice: fullUnitsPrice,
       planDiscount,
       discount,
-      pixDiscount,
       total,
       sinal,
       rest,
       dur,
       durMax: dur + (pkg.max - pkg.min),
-      comboSave,
-      packSave,
-      biweeklySave,
       saved,
     };
-  }, [data, pkg, isHome, isSolo, isPack, isBiweekly, hasPlan, aparoOn, isReturning, coupon.applied, coupon.value, hasReq]);
+  }, [pkg, isMonthly, monthlyPrice, hasPlan, isSolo, coupon.applied, coupon.value]);
 
   const todayKey = dateKey(now);
   const days = useMemo(() => {
@@ -1593,13 +1569,15 @@ export default function App() {
     return null;
   }, [now, pkg.max, isHome, busy]);
 
+  const zapDigitos = data.whatsapp.replace(/\D/g, '');
   const errors = {
     name: data.name.trim().length < 3 ? t('nameErr') : '',
+    whatsapp: zapDigitos.length < 10 || zapDigitos.length > 11 ? t('waZapErr') : '',
     date: !data.date ? t('dateErr') : '',
     time: data.date && !data.time ? t('timeErr') : '',
     address: isHome && !(data.street && data.number && data.bairro) ? t('addrErr') : '',
   };
-  const step3Valid = !errors.name && !!data.date && !!data.time && !errors.address;
+  const step3Valid = !errors.name && !errors.whatsapp && !!data.date && !!data.time && !errors.address;
 
   const selectCouponCode = (rawCode: string) => {
     const code = rawCode.trim().toUpperCase().slice(0, 30);
@@ -1637,6 +1615,7 @@ export default function App() {
   };
 
   const pickPkg = (id: string) => {
+    if (id === 'aparo_solo') { openAparoWa(); return; }
     vibrate(15);
     if (id !== data.packageId) safeTrack('sessao_escolhida', { sessao: id });
     const chosenPkg = PACKAGES.find((p) => p.id === id) || PACKAGES[1];
@@ -1649,15 +1628,13 @@ export default function App() {
         const s = buildSlots(d, chosenPkg.max, isHome, now, busy).find((x) => x.ok);
         if (s) {
           set({ packageId: id, date: d, time: s.t });
-          if (id === 'aparo_solo') setOffer('single');
           return;
         }
       }
     }
     set({ packageId: id });
-    if (id === 'aparo_solo') setOffer('single');
   };
-  const chooseFromShow = (id: string) => { pickPkg(id); safeTrack('vitrine_escolha', { sessao: id }); setView(id === 'aparo_solo' ? 3 : 2); goBook(); };
+  const chooseFromShow = (id: string) => { if (id === 'aparo_solo') { openAparoWa(); return; } pickPkg(id); safeTrack('vitrine_escolha', { sessao: id }); setView(2); goBook(); };
   const pickOffer = (o: Offer) => { vibrate(20); setOffer(o); goBook(); };
 
   const mapsLink = () => {
@@ -1666,56 +1643,37 @@ export default function App() {
     return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   };
 
+  // Aparo só fecha no WhatsApp (não entra no wizard nem no checkout Pix).
+  const aparoWa = () => waLink('Oi, Thalyson! Quero agendar o Aparo Masculino na Máquina (R$ 130, 40 a 60 min).');
+  const openAparoWa = () => { const w = window.open(aparoWa(), '_blank'); if (!w) window.location.href = aparoWa(); };
+
   const whatsappLink = () => {
     const dStr = data.date ? data.date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) : '';
     const pk = pkg.L.pt;
-    const extras: string[] = [];
-    if (aparoOn) extras.push('com aparo de pelos');
-    if (data.addTime) extras.push('+30 min');
-    if (isBiweekly) extras.push('2 sessões no mês (10% off)');
-    if (isPack) extras.push('pacote de 5 sessões (paga 4)');
-    const extraTxt = extras.length ? ` (${extras.join(', ')})` : '';
-
     const fullAddr = `${clean(data.street)}, ${clean(data.number)}${data.comp ? ' - ' + clean(data.comp) : ''} - ${clean(data.bairro)}${data.cep ? ` (CEP ${data.cep})` : ''}`;
     const locTxt = isHome ? `No meu endereço: ${fullAddr}` : 'Na sua suíte (Bela Vista)';
-    const vibeTxt = `Incenso: ${data.incense ? 'Sim' : 'Não'} • Música: ${data.music ? 'Sim' : 'Não'}`;
-    const hygieneTxt = isHome
-      ? 'Saúde em dia e já estarei de banho tomado quando você chegar.'
-      : 'Saúde em dia, irei já de banho tomado e levo documento com foto para a recepção.';
-
-    const discLines: string[] = [];
-    if (invoice.comboSave > 0) discLines.push(`  - Desconto combo aparo: -${money(invoice.comboSave)}`);
-    if (invoice.biweeklySave > 0) discLines.push(`  - Desconto 2 sessões no mês (10%): -${money(invoice.biweeklySave)}`);
-    if (invoice.packSave > 0) discLines.push(`  - Desconto pacote de 5 (5ª grátis): -${money(invoice.packSave)}`);
-    if (invoice.discount > 0) {
-      discLines.push(
-        coupon.applied
-          ? `  - Cupom ${coupon.applied}: -${money(invoice.discount)}`
-          : `  - Desconto 1ª sessão: -${money(invoice.discount)}`,
-      );
+    if (pixPago && pix) {
+      let m = `Oi, Thalyson! Sou ${clean(data.name)} e confirmei meu agendamento:\n\n`;
+      m += `• Sessão: ${pk.title} (${invoice.dur} min)\n`;
+      m += `• Quando: ${dStr} às ${data.time}\n`;
+      m += `• Onde: ${locTxt}\n`;
+      if (isHome) m += `• Mapa: ${mapsLink()}\n`;
+      m += `• Total: ${money(pix.total)} (sinal de ${money(pix.sinal)} no Pix — pago)\n`;
+      if (coupon.applied) m += `• Cupom ${coupon.applied} aplicado.\n`;
+      m += `Me confirma o horário?`;
+      return waLink(m);
     }
-    if (invoice.pixDiscount > 0) discLines.push(`  - Desconto Pix (3%): -${money(invoice.pixDiscount)}`);
-
-    let m = `Oi Thalyson! Sou o *${clean(data.name)}* e quero agendar:\n\n`;
-    m += `• *Sessão:* ${pk.title}${extraTxt}\n`;
-    m += `• *Quando:* ${dStr}, das ${data.time} às ${endTime}${ranged ? ` (pode ir até ${endMax}; ${invoice.dur} a ${invoice.durMax} min)` : ` (${invoice.dur} min)`}\n`;
-    m += `• *Onde:* ${locTxt}\n`;
-    if (isHome) m += `• *Mapa:* ${mapsLink()}\n`;
-    m += `• *Clima:* ${vibeTxt}\n`;
-    if (hasReq) m += `• *Pedido específico:* ${clean(data.req)}\n`;
-    m += `• *Higiene:* ${hygieneTxt}\n\n`;
-
-    m += `*RESUMO DOS VALORES*\n`;
-    m += `• Subtotal: ${money(invoice.grossSubtotal)}\n`;
-    if (discLines.length > 0) {
-      m += `• Descontos aplicados:\n${discLines.join('\n')}\n`;
-      m += `• Economia total: *-${money(invoice.saved)}*\n`;
+    if (isMonthly) {
+      let m = `Oi, Thalyson! Quero o Plano Mensal da ${pk.title} (${money(monthlyPrice)}/mês, −10%).\n\n`;
+      m += `• Primeira sessão: ${dStr} às ${data.time}\n`;
+      m += `• Onde: ${locTxt}\n`;
+      if (isHome) m += `• Mapa: ${mapsLink()}\n`;
+      m += `• Nome: ${clean(data.name)}\n`;
+      m += `• WhatsApp: ${zapDigitos}\n`;
+      m += `Me confirma?`;
+      return waLink(m);
     }
-    m += `• *Valor Total:* *${money(invoice.total)}*\n`;
-    m += `• Sinal da reserva (Pix agora): *-${money(invoice.sinal)}*\n`;
-    m += `• *${hasPlan ? 'Restante na 1ª sessão' : 'Restante após a sessão'}:* *${money(invoice.rest)}*\n\n`;
-    m += `Já vou fazer o Pix do sinal de *${money(invoice.sinal)}* na chave *${C.PIX_KEY}* e te mando o comprovante aqui.`;
-    return waLink(m);
+    return waLink(t('chatMsg'));
   };
 
   const googleCalendarLink = () => {
@@ -1742,18 +1700,74 @@ export default function App() {
     safeTrack('revisar_valores', { sessao: pkg.id, plano: offerEff, local: data.locType });
   };
 
-  const finish = () => {
+  const gerarPix = async () => {
+    if (!step3Valid) { setTouched(true); showToast(t('fill')); setView(3); return; }
+    if (!healthOk) { vibrate(50); setSendErr(t('needHealth')); document.getElementById('health-ok')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!ageOk) { vibrate(50); setSendErr(t('needAge')); return; }
+    if (!data.date || !data.time) return;
+    setSendErr(''); setPixErr(''); setPixGerando(true);
+    try {
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sessao: pkg.id,
+          data: dateKey(data.date),
+          hora: data.time,
+          nome: data.name.trim(),
+          whatsapp: zapDigitos,
+          ...(coupon.applied ? { cupom: coupon.applied } : {}),
+        }),
+      });
+      const j = (await r.json()) as { paymentId?: string; qrCodeBase64?: string; copiaECola?: string; total?: number; valorSinal?: number; expiraEm?: string; erro?: string };
+      if (!r.ok || !j.paymentId || !j.qrCodeBase64 || !j.copiaECola) { setPixErr(j.erro ?? t('pixErr')); return; }
+      setPix({ paymentId: j.paymentId, qr: j.qrCodeBase64, copia: j.copiaECola, total: j.total ?? invoice.total, sinal: j.valorSinal ?? invoice.sinal, expira: j.expiraEm ?? '' });
+      safeTrack('pix_gerado', { sessao: pkg.id, valor: j.valorSinal ?? invoice.sinal });
+    } catch {
+      setPixErr(t('pixErr'));
+    } finally {
+      setPixGerando(false);
+    }
+  };
+
+  const checarPix = useCallback(async () => {
+    if (!pix || pixPago) return;
+    setPixVerificando(true);
+    try {
+      const r = await fetch(`/api/checkout/${encodeURIComponent(pix.paymentId)}`, { cache: 'no-store' });
+      if (!r.ok) return;
+      const j = (await r.json()) as { status?: string };
+      if (j.status === 'approved') {
+        setPixPago(true);
+        setDone(true);
+        store.set('thaly_returning_final', 'yes');
+        store.del(DRAFT_KEY);
+        safeTrack('pix_aprovado', { sessao: pkg.id });
+        scrollToRef(bookRef, 60);
+      }
+    } catch { /* tenta de novo no próximo ciclo */ } finally {
+      setPixVerificando(false);
+    }
+  }, [pix, pixPago, pkg.id]);
+
+  const copyPixCode = async () => {
+    if (!pix) return;
+    const ok = await copyText(pix.copia);
+    showToast(ok ? t('pixCopied2') : pix.copia);
+  };
+
+  const fecharPlano = () => {
     if (!step3Valid) { setTouched(true); showToast(t('fill')); setView(3); return; }
     if (!healthOk) { vibrate(50); setSendErr(t('needHealth')); document.getElementById('health-ok')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     if (!ageOk) { vibrate(50); setSendErr(t('needAge')); return; }
     setSendErr('');
     if (!data.date || !data.time) return;
-    if (hp) { setDone(true); setSentLink('#'); return; }
     const link = whatsappLink();
     store.set('thaly_returning_final', 'yes');
     store.del(DRAFT_KEY);
-    safeTrack('pedido_whatsapp', { sessao: pkg.id, plano: offerEff, local: data.locType, valor: invoice.total, pagamento: data.payment, cupom: coupon.applied || 'nenhum' });
-    setSentLink(link); vibrate([30, 50]);
+    safeTrack('plano_whatsapp', { sessao: pkg.id, plano: 'mensal', valor: invoice.total });
+    setSentLink(link);
+    vibrate([30, 50]);
     const w = window.open(link, '_blank');
     if (!w) window.location.href = link;
     else { try { w.opener = null; } catch { /* */ } }
@@ -1761,9 +1775,25 @@ export default function App() {
     scrollToRef(bookRef, 60);
   };
 
+  // Mudou a escolha depois do Pix gerado: o Pix era do horário antigo, descarta e gera outro.
+  const pixFirst = useRef(true);
+  useEffect(() => {
+    if (pixFirst.current) { pixFirst.current = false; return; }
+    if (!pixPago) { setPix(null); setPixErr(''); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.packageId, offer, data.date, data.time, coupon.applied]);
+
+  // Poll do Pix a cada 5 s até aprovar (o webhook cria o atendimento; a tela só afirma quando o status vira approved).
+  useEffect(() => {
+    if (!pix || pixPago) return undefined;
+    const id = setInterval(() => { void checarPix(); }, 5000);
+    return () => clearInterval(id);
+  }, [pix, pixPago, checarPix]);
+
   const resetBooking = () => {
-    setTouched(false); setReqOk(false); setHealthOk(false); setDone(false); setReviewed(false); setExtrasOpen(false); setOffer('single'); setView(1);
-    setData((p) => ({ ...p, locType: 'studio', cep: '', street: '', number: '', comp: '', bairro: '', date: null, time: '', req: '', payment: '', packageId: '', addTime: false, incense: true, music: true }));
+    setTouched(false); setHealthOk(false); setDone(false); setReviewed(false); setOffer('single'); setView(1);
+    setPix(null); setPixPago(false); setPixErr(''); setSendErr('');
+    setData((p) => ({ ...p, whatsapp: '', locType: 'studio', cep: '', street: '', number: '', comp: '', bairro: '', date: null, time: '', packageId: '', incense: true, music: true }));
   };
   const restart = () => {
     vibrate(15);
@@ -1776,7 +1806,7 @@ export default function App() {
     setDraft(null);
     narr.stop();
     setIsReturning(false); setAgeOk(false); setHealthOk(false); setCoupon({ input: '', applied: '', value: 0, error: '' });
-    resetBooking(); setData((p) => ({ ...p, name: '' }));
+    resetBooking(); setData((p) => ({ ...p, name: '', whatsapp: '' }));
     setProfileOpen(false); setPhase('welcome'); showToast(t('forgot'));
   };
 
@@ -1803,7 +1833,7 @@ export default function App() {
   useEffect(() => {
     if (phase !== 'site' || !deepLink.current) return;
     const dl = deepLink.current; deepLink.current = null;
-    if (dl.pkg) { pickPkg(dl.pkg); setView(dl.pkg === 'aparo_solo' ? 3 : 2); }
+    if (dl.pkg && dl.pkg !== 'aparo_solo') { pickPkg(dl.pkg); setView(2); }
     if (dl.coupon && C.COUPONS[dl.coupon]) setCoupon({ input: '', applied: dl.coupon, value: C.COUPONS[dl.coupon], error: '' });
     safeTrack('link_direto', { sessao: dl.pkg || 'nenhuma', cupom: dl.coupon || 'nenhum' });
     if (dl.book) scrollToRef(bookRef, 400);
@@ -1830,7 +1860,8 @@ export default function App() {
   const resumeDraft = () => {
     if (!draft) return;
     const day = draft.date ? days.find((x) => dateKey(x.d) === draft.date)?.d ?? null : null;
-    setOffer(draft.offer);
+    if (draft.packageId === 'aparo_solo') { openAparoWa(); setDraft(null); return; }
+    setOffer(draft.offer === 'monthly' ? 'monthly' : 'single');
     set({ packageId: draft.packageId, date: day, time: day ? draft.time : '', locType: draft.locType });
     setDraft(null); safeTrack('rascunho_retomado', { sessao: draft.packageId }); setView(3);
   };
@@ -1840,7 +1871,8 @@ export default function App() {
     const day = days.find((x) => dateKey(x.d) === b.date)?.d ?? null;
     if (!PACKAGES.some((x) => x.id === b.packageId) || !day) { showToast(t('fill')); return; }
     setDraft(null);
-    setOffer(b.packageId === 'aparo_solo' ? 'single' : (['single', 'combo', 'biweekly', 'pack'].includes(b.offer) ? (b.offer as Offer) : 'single'));
+    if (b.packageId === 'aparo_solo') { openAparoWa(); return; }
+    setOffer(b.offer === 'monthly' ? 'monthly' : 'single');
     set({ packageId: b.packageId, date: day, time: b.time, locType: b.locType });
     setView(3);
   };
@@ -1851,9 +1883,9 @@ export default function App() {
     const first = quiz.first === 'yes';
     const id = quiz.need === 'muscle' ? 'classica' : quiz.need === 'relax' ? 'sensitiva' : quiz.need === 'intense' ? 'completa' : 'aparo_solo';
     const p = PACKAGES.find((x) => x.id === id) || PACKAGES[1];
-    const plan: Offer = quiz.freq === 'routine' && id !== 'aparo_solo' ? 'biweekly' : 'single';
-    const planSave = plan === 'biweekly' ? p.price * 2 - Math.round(p.price * 2 * (1 - C.BIWEEKLY_DISC)) : 0;
-    return { p, plan, planSave };
+    const plan: Offer = quiz.freq === 'routine' && id !== 'aparo_solo' ? 'monthly' : 'single';
+    const monthly = MONTHLY_PRICE[id] ?? p.price;
+    return { p, plan, monthly };
   }, [quiz]);
   const answerQuiz = (patch: Partial<typeof quiz>) => {
     vibrate(12);
@@ -1866,6 +1898,7 @@ export default function App() {
   };
   const applyQuiz = () => {
     if (!quizResult) return;
+    if (quizResult.p.id === 'aparo_solo') { openAparoWa(); return; }
     safeTrack('quiz_concluido', { sessao: quizResult.p.id, plano: quizResult.plan });
     pickPkg(quizResult.p.id); setOffer(quizResult.plan); setView(3);
   };
@@ -2032,7 +2065,7 @@ export default function App() {
                   <Reveal key={p.id} delay={i * 80} className="h-full">
                     <article className="show-card glass-ui" style={{ ['--c' as string]: `rgb(${THEME_RGB[p.theme][theme]})` } as CSSProperties}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="show-img" src={`/bem-estar/card-${p.id === 'classica' ? 1 : p.id === 'sensitiva' ? 2 : 3}.jpg`} alt="" aria-hidden="true" loading="lazy" width={720} height={480} />
+                      <img className="show-img" src={p.id === 'classica' ? '/hero-massagem.webp' : p.id === 'sensitiva' ? '/espaco-maca.webp' : '/espaco-sala.webp'} alt="" aria-hidden="true" loading="lazy" width={720} height={480} />
                       <div className="show-top">
                         <span className="show-ico" aria-hidden="true"><Icon name={ico} size={20} /></span>
                         <span className="show-tag">{t(`ssTag_${p.id}`)}</span>
@@ -2053,7 +2086,53 @@ export default function App() {
                 );
               })}
             </div>
-            <p className="text-sm mt-6 c-mute">{t('ssAparo')} <button type="button" className="lnk-ui" style={{ minHeight: 44 }} onClick={() => chooseFromShow('aparo_solo')}>{t('ssAparoBtn')}</button></p>
+            <p className="text-sm mt-6 c-mute">{t('ssAparo')} <a href={aparoWa()} target="_blank" rel="noopener noreferrer" className="lnk-ui" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{t('ssAparoBtn')}</a></p>
+          </section>
+
+          <section id="planos" className="mb-24 scroll-mt-20" aria-labelledby="pl-h">
+            <Title id="pl-h" className="text-[30px] md:text-[40px] mb-2">{t('plH')}</Title>
+            <Reveal delay={100}><p className="mb-8 c-mute max-w-xl">{t('plS')}</p></Reveal>
+            <div className="show-grid">
+              {PLANOS_MENSAIS.map((pl) => {
+                const pkgName = (PACKAGES.find((p) => p.id === pl.id) || PACKAGES[1]).L[lang].title;
+                return (
+                  <article key={pl.id} className="show-card glass-ui">
+                    <div>
+                      <h3 className="serif text-[26px] leading-tight">{t('plMensal')}</h3>
+                      <p className="text-sm c-mute">{pkgName}</p>
+                    </div>
+                    <div className="show-price">
+                      <span className="serif text-[30px] leading-none num">{money(pl.mensal)}<span className="text-[16px]"> {t('plPerMonth')}</span></span>
+                      <span className="text-xs c-mute num"><s>{money(pl.avulsa)}</s></span>
+                      <span className="text-xs c-ok font-bold num">−10%</span>
+                    </div>
+                    <ul className="text-sm space-y-1 c-mute">
+                      <li className="flex items-center gap-2"><Icon name="check" size={15} /> {t('plOnePerMonth')}</li>
+                      <li className="flex items-center gap-2"><Icon name="check" size={15} /> {t('plNoAcc')}</li>
+                    </ul>
+                    <Button asChild className="btn-ui btn-p w-full"><a href={waLink(`Oi, Thalyson! Quero o Plano Mensal da ${pkgName} (${money(pl.mensal)}/mês, −10%).`)} target="_blank" rel="noopener noreferrer">{t('plWantMonthly')}</a></Button>
+                  </article>
+                );
+              })}
+            </div>
+            <div className="show-grid mt-6">
+              {PACOTES.map((pc) => (
+                <article key={pc.n} className="show-card glass-ui">
+                  <div>
+                    <h3 className="serif text-[26px] leading-tight">{t('plPack').replace('{n}', String(pc.n))}</h3>
+                    <p className="text-sm c-mute">{t('plValid').replace('{m}', String(pc.meses))} · −{Math.round(pc.desc * 100)}%</p>
+                  </div>
+                  <ul className="text-sm space-y-1 c-mute">
+                    {PLANOS_MENSAIS.map((pl) => {
+                      const pkgName = (PACKAGES.find((p) => p.id === pl.id) || PACKAGES[1]).L[lang].title;
+                      return <li key={pl.id} className="flex items-center justify-between gap-2"><span>{pkgName}</span><strong className="num c-ink">{money(pc.precos[pl.id])}</strong></li>;
+                    })}
+                  </ul>
+                  <Button asChild className="btn-ui btn-g w-full"><a href={waLink(`Oi, Thalyson! Quero o Pacote ${pc.n} do Relaxe.`)} target="_blank" rel="noopener noreferrer">{t('plWantPack').replace('{n}', String(pc.n))}</a></Button>
+                </article>
+              ))}
+            </div>
+            <p className="text-sm mt-6 c-mute">{t('plNote')} {t('plGift')}: {t('plGiftD')}</p>
           </section>
 
           <section id="como-funciona" className="mb-24 scroll-mt-20" aria-labelledby="how-h">
@@ -2141,19 +2220,14 @@ export default function App() {
               <Reveal>
                 <Card className="card-flat p-6 sm:p-8">
                   <div className="w-16 h-16 rounded-full flex items-center justify-center mb-6 c-ok" style={{ background: 'color-mix(in srgb,var(--ok) 18%,transparent)' }}><Icon name="check" size={32} /></div>
-                  <h2 className="serif text-4xl font-light mb-4">{t('doneH')}</h2>
-                  <p className="leading-relaxed mb-4 c-mute">{t('doneP')}</p>
-                  <p className="font-bold mb-8">{t('doneSig')} {C.PIX_KEY} • <span className="num">{money(invoice.sinal)}</span></p>
+                  <h2 className="serif text-4xl font-light mb-4">{t(pixPago ? 'donePixH' : 'donePlanH')}</h2>
+                  <p className="leading-relaxed mb-4 c-mute">{t(pixPago ? 'donePixP' : 'donePlanP')}</p>
+                  {pixPago && pix && <p className="font-bold mb-8 numw">{pt.title} · {money(pix.total)} ({t('signal')}: {money(pix.sinal)} — pago)</p>}
                   <div className="btn-col max-w-sm">
                     <Button asChild className="btn-ui btn-p w-full">
-                      <a href={sentLink && sentLink !== '#' ? sentLink : whatsappLink()} target="_blank" rel="noopener noreferrer">{t('resend')}</a>
+                      <a href={sentLink || whatsappLink()} target="_blank" rel="noopener noreferrer">{t('confirmWa')}</a>
                     </Button>
-                    <Button asChild className="btn-ui btn-g w-full">
-                      <a href={C.PAY_LINK} target="_blank" rel="noopener noreferrer" onClick={() => safeTrack('sinal_mercadopago', { tela: 'final' })}><Icon name="card" size={16} /> {t('payLink').replace('{v}', money(invoice.sinal))}</a>
-                    </Button>
-                    <Button onClick={copyPix} className="btn-ui btn-g w-full"><Icon name="copy" size={16} /> {t('copyPix')}</Button>
-                    <p className="text-xs c-mute">{t('payHint').replace('{v}', money(invoice.sinal))}</p>
-                    {googleCalendarLink() && (
+                    {pixPago && googleCalendarLink() && (
                       <Button asChild className="btn-ui btn-g w-full">
                         <a href={googleCalendarLink()} target="_blank" rel="noopener noreferrer"><Icon name="cal" size={16} /> {t('addCal')}</a>
                       </Button>
@@ -2207,15 +2281,15 @@ export default function App() {
                     <div className="flex flex-wrap items-baseline justify-between gap-3 mb-3">
                       <h2 id="quiz-h" className="serif text-[30px] md:text-[38px] leading-tight">{quizResult.p.L[lang].title}</h2>
                       <span className="serif text-[26px] num" style={{ color: 'var(--acc)' }}>
-                        {quizResult.plan === 'biweekly'
-                          ? <>{money(quizResult.p.price * 2 - quizResult.planSave)} <span className="text-sm c-mute">/ 2x</span></>
+                        {quizResult.plan === 'monthly'
+                          ? <>{money(quizResult.monthly)} <span className="text-sm c-mute">{t('plPerMonth')}</span></>
                           : money(getVisualPrice(quizResult.p.price).finalPrice)}
                       </span>
                     </div>
                     <p className="leading-relaxed mb-3">{quizResult.p.L[lang].subtitle}</p>
                     <ul className="text-sm space-y-1 mb-6 c-mute">
                       <li className="flex items-center gap-2"><Icon name="clock" size={15} /> <span className="num">{dr(quizResult.p, lang)} {t('min')}</span></li>
-                      {quizResult.planSave > 0 && <li className="flex items-center gap-2 c-ok"><Icon name="check" size={15} /> {t('quizPlan').replace('{v}', money(quizResult.planSave))}</li>}
+                      {quizResult.plan === 'monthly' && <li className="flex items-center gap-2 c-ok"><Icon name="check" size={15} /> {t('quizPlan').replace('{v}', money(quizResult.monthly))}</li>}
                       {quizResult.plan === 'single' && !isReturning && quizResult.p.id !== 'aparo_solo' && <li className="flex items-center gap-2 c-ok"><Icon name="check" size={15} /> {t('quizFirst')}</li>}
                       {nextFree && <li className="flex items-center gap-2"><span className="dot" aria-hidden="true" /> {t('nextFree')}: <strong className="c-ink num">{nextLabel}</strong></li>}
                     </ul>
@@ -2228,7 +2302,7 @@ export default function App() {
                     </Card>
                   )}
                   <RadioGroup value={data.packageId} onValueChange={pickPkg} aria-label={t('s1')} className="pkg-grid">
-                    {PACKAGES.map((p, i) => {
+                    {PACKAGES.filter((p) => p.id !== 'aparo_solo').map((p, i) => {
                       const on = data.packageId === p.id;
                       const L = discreet
                         ? {
@@ -2305,12 +2379,10 @@ export default function App() {
                       <RadioGroup value={offerEff} onValueChange={(v) => { vibrate(15); setOffer(v as Offer); }} aria-label={t('s2')} className="grid sm:grid-cols-2 gap-3">
                         {(() => {
                           const vs = getVisualPrice(pkg.price);
-                          const bi = Math.round(pkg.price * 2 * (1 - C.BIWEEKLY_DISC));
+                          const monthly = MONTHLY_PRICE[pkg.id] ?? pkg.price;
                           const opts: { o: Offer; a: string; b: string; price: number; was: number; per: number; foot: string }[] = [
                             { o: 'single', a: t('oSingle'), b: t('oSingleD'), price: vs.finalPrice, was: vs.disc > 0 ? pkg.price : 0, per: 0, foot: vs.disc > 0 ? '' : t('withCoupon').replace('{v}', money(pkg.price - C.COUPONS.RELAX25)) },
-                            { o: 'combo', a: t('oCombo'), b: t('oComboD'), price: getVisualPrice(pkg.price + pkg.combo).finalPrice, was: pkg.price + C.APARO_FULL, per: 0, foot: '' },
-                            { o: 'biweekly', a: t('oBiweekly'), b: t('oBiweeklyD').replace('{n}', String(C.BIWEEKLY_DAYS)), price: bi, was: pkg.price * 2, per: Math.round(bi / 2), foot: '' },
-                            { o: 'pack', a: t('oPack'), b: t('oPackD').replace('{n}', String(C.PACK_DAYS)), price: pkg.price * C.PACK_PAY, was: pkg.price * C.PACK_TOTAL, per: Math.round((pkg.price * C.PACK_PAY) / C.PACK_TOTAL), foot: '' },
+                            { o: 'monthly', a: t('oMonthly'), b: t('oMonthlyD'), price: monthly, was: pkg.price, per: monthly, foot: '' },
                           ];
                           return opts.map(({ o, a, b, price, was, per, foot }) => (
                             <Label key={o} className={cn('opt-ui flex flex-col justify-between', offerEff === o && 'on')}>
@@ -2406,12 +2478,10 @@ export default function App() {
                             <RadioGroup aria-labelledby="time-lbl" value={data.time} onValueChange={(v) => { vibrate(15); set({ time: v }); }} className="grid grid-cols-3 sm:grid-cols-4 gap-3">
                               {slots.map(({ t: tm, ok }) => {
                                 const sel = data.time === tm;
-                                const peak = isHome && PEAK_HOURS.includes(tm);
                                 return (
                                   <Label key={tm} className={cn('chip-ui col num', sel && 'on', !ok && 'off')} style={{ padding: '12px 4px' }}>
-                                    <RadioGroupItem value={tm} disabled={!ok} aria-label={`${tm}${!ok ? ', ' + t('unavailable') : ''}${peak ? ', ' + t('peak') : ''}`} />
+                                    <RadioGroupItem value={tm} disabled={!ok} aria-label={`${tm}${!ok ? ', ' + t('unavailable') : ''}`} />
                                     <span aria-hidden="true">{tm}</span>
-                                    {peak && ok && <span aria-hidden="true" className="text-xs font-bold" style={{ color: sel ? 'inherit' : 'var(--warn)' }}>{t('peak')} +{C.PEAK_FEE}</span>}
                                   </Label>
                                 );
                               })}
@@ -2429,6 +2499,12 @@ export default function App() {
                           <Input id="nm" autoComplete="given-name" type="text" value={data.name} maxLength={60} placeholder={t('namePh')} onChange={(e) => set({ name: e.target.value })} aria-invalid={touched && !!errors.name} aria-describedby={touched && errors.name ? 'nm-err' : undefined} />
                           {touched && errors.name && <p id="nm-err" className="err" role="alert">{errors.name}</p>}
                           <input type="text" name="website" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="zap" className="lbl-ui">{t('waZap')}</Label>
+                          <Input id="zap" autoComplete="tel" type="tel" inputMode="tel" value={data.whatsapp} maxLength={16} placeholder={t('waZapPh')} onChange={(e) => set({ whatsapp: e.target.value })} aria-invalid={touched && !!errors.whatsapp} aria-describedby={touched && errors.whatsapp ? 'zap-err' : undefined} />
+                          {touched && errors.whatsapp && <p id="zap-err" className="err" role="alert">{errors.whatsapp}</p>}
                         </div>
 
                         <div>
@@ -2466,16 +2542,9 @@ export default function App() {
 
                         <Card className="p-6">
                           <div className="space-y-3 mb-5">
-                            <Row label={isPack ? t('lPack5') : isBiweekly ? t('lPack2') : t('lPack')} value={money(invoice.fullUnitsPrice)} />
-                            {aparoOn && <Row label={t('lCombo')} value={`+${money(C.APARO_FULL)}`} />}
-                            {invoice.timeAdd > 0 && <Row label={t('lTime')} value={`+${money(invoice.timeAdd)}`} />}
-                            {invoice.reqFee > 0 && <Row label={t('lReq')} value={`+${money(invoice.reqFee)}`} />}
-                            {invoice.peakFee > 0 && <Row label={t('lPeak')} value={`+${money(invoice.peakFee)}`} />}
-                            {invoice.saved > 0 && invoice.grossSubtotal !== invoice.fullUnitsPrice && <Row label={t('lSubtotal')} value={money(invoice.grossSubtotal)} />}
-                            {invoice.comboSave > 0 && <Row tone="ok" label={t('lCombo')} value={`-${money(invoice.comboSave)}`} />}
+                            <Row label={isMonthly ? t('lMonthly') : t('lPack')} value={money(invoice.fullUnitsPrice)} />
                             {invoice.planDiscount > 0 && <Row tone="ok" label={t('lPlanDisc')} value={`-${money(invoice.planDiscount)}`} />}
-                            {invoice.discount > 0 && <Row tone="ok" label={coupon.applied ? `${t('lCoupon')} ${coupon.applied}` : t('lFirst')} value={`-${money(invoice.discount)}`} />}
-                            {invoice.pixDiscount > 0 && <Row tone="ok" label={t('lPix')} value={`-${money(invoice.pixDiscount)}`} />}
+                            {invoice.discount > 0 && <Row tone="ok" label={`${t('lCoupon')} ${coupon.applied}`} value={`-${money(invoice.discount)}`} />}
                           </div>
                           {!isSolo && (hasPlan
                             ? <p className="text-sm mb-5 c-mute">{t('noCouponPlan')}</p>
@@ -2490,49 +2559,12 @@ export default function App() {
                           {invoice.saved > 0 && <p className="mt-4 text-[15px] font-extrabold px-4 py-2.5 rounded-2xl c-ok numw" style={{ background: 'color-mix(in srgb,var(--ok) 15%,transparent)' }}>{t('saved')}: -{money(invoice.saved)}</p>}
                         </Card>
 
-                        <div className="pay-step glass-ui" role="group" aria-labelledby="sinal-h">
-                          <p id="sinal-h" className="pay-h numw">{t('sinalH').replace('{v}', money(invoice.sinal))}</p>
-                          <p className="text-sm mb-4 c-mute">{t('sinalP')}</p>
-                          <div className="btn-col">
-                            <Button asChild className="btn-ui btn-g btn-md">
-                              <a href={C.PAY_LINK} target="_blank" rel="noopener noreferrer" onClick={() => safeTrack('sinal_mercadopago', { tela: 'resumo' })}><Icon name="card" size={17} /> {t('payLink').replace('{v}', money(invoice.sinal))}</a>
-                            </Button>
-                            <Button onClick={copyPix} className="btn-ui btn-g btn-md"><Icon name="copy" size={16} /> {t('copyPix')}</Button>
+                        {isMonthly && (
+                          <div className="pay-step glass-ui" role="group">
+                            <p className="pay-h numw">{t('plMensal')}: {money(monthlyPrice)}{t('plPerMonth')}</p>
+                            <p className="text-sm c-mute">{t('packNote')}</p>
                           </div>
-                          <p className="text-xs mt-3 c-mute">{t('payHint').replace('{v}', money(invoice.sinal))}</p>
-                        </div>
-
-                        <div className="pay-step card-ui" role="group" aria-labelledby="rest-h">
-                          <p id="rest-h" className="pay-h numw">{(hasPlan ? t('restH1') : t('restH')).replace('{v}', money(invoice.rest))}</p>
-                          <p className="text-sm c-mute">{t('restP')}</p>
-                        </div>
-
-                        <Card className="px-6">
-                          <button type="button" aria-expanded={extrasOpen} onClick={() => setExtrasOpen((v) => !v)} className="faq-btn">
-                            <span>{t('extras')}</span>
-                            <span className={cn('faq-icon', extrasOpen && 'open')} aria-hidden="true">+</span>
-                          </button>
-                          {extrasOpen && (
-                            <div className="pb-6 space-y-6 px-1 rise">
-                              <div className="flex items-center gap-3">
-                                <Checkbox id="add-time" checked={data.addTime} onCheckedChange={(c) => { vibrate(15); set({ addTime: c }); }} className="chk-mid" />
-                                <Label htmlFor="add-time" className="lbl-chk flex flex-1 justify-between gap-3 items-center" style={{ minHeight: 44, fontSize: 16 }}>
-                                  <span className="min-w-0 flex-1">{t('lTime')}</span><span className="font-bold num">+ {money(C.TIME_ADD)}</span>
-                                </Label>
-                              </div>
-                              <div>
-                                <p className="lbl-ui">{t('reqQ')}</p>
-                                <div className="flex items-start gap-3 text-sm leading-relaxed mb-3">
-                                  <Checkbox id="req-ok" checked={reqOk} onCheckedChange={(c) => { setReqOk(c); if (!c) set({ req: '' }); }} />
-                                  <p className="c-mute"><Label htmlFor="req-ok" className="lbl-chk">{t('reqConsent')} </Label><LinkBtn onClick={() => setDoc('privacy')}>{t('learn')}</LinkBtn></p>
-                                </div>
-                                <Label htmlFor="rq" className="sr-only">{t('reqPh')}</Label>
-                                <Input id="rq" type="text" disabled={!reqOk} placeholder={t('reqPh')} maxLength={140} value={data.req} onChange={(e) => set({ req: e.target.value })} />
-                                <p className="text-xs mt-3 c-mute">{t('reqNote')}</p>
-                              </div>
-                            </div>
-                          )}
-                        </Card>
+                        )}
 
                         <div className="space-y-4">
                           <div className="flex items-start gap-3 text-sm leading-relaxed">
@@ -2549,10 +2581,27 @@ export default function App() {
                         </div>
 
                         <div className="btn-col">
-                          <Button onClick={finish} className="btn-ui btn-p btn-xl">{t('send')}</Button>
+                          {isMonthly
+                            ? <Button onClick={fecharPlano} className="btn-ui btn-p btn-xl">{t('fecharWa')}</Button>
+                            : <Button onClick={gerarPix} disabled={pixGerando} className="btn-ui btn-p btn-xl">{pixGerando ? t('pixWait') : t('gerarPix')}</Button>}
                           {sendErr && <p className="err" role="alert">{sendErr}</p>}
+                          {pixErr && <p className="err" role="alert">{pixErr}</p>}
                           <Button onClick={() => setView(3)} className="btn-ui btn-g btn-md">{t('wizBack')}</Button>
                         </div>
+                        {pix && !pixPago && (
+                          <Card className="p-6 text-center">
+                            <p className="pay-h numw">{t('pixH')}</p>
+                            <p className="text-sm mb-4 c-mute">{t('pixP')}</p>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={`data:image/png;base64,${pix.qr}`} alt="QR Code Pix" width={240} height={240} className="mx-auto rounded-2xl" />
+                            <p className="mt-4 text-sm font-bold numw">{t('signal')}: {money(pix.sinal)} · Total: {money(pix.total)}</p>
+                            <div className="btn-col mt-4">
+                              <Button onClick={copyPixCode} className="btn-ui btn-g btn-md w-full"><Icon name="copy" size={16} /> {t('pixCopy')}</Button>
+                              <Button onClick={checarPix} disabled={pixVerificando} className="btn-ui btn-p btn-md w-full">{t('pixCheck')}</Button>
+                            </div>
+                            <p className="text-xs mt-3 c-mute">{t('pixWait')}</p>
+                          </Card>
+                        )}
                       </div>
                     </Reveal>
                   </div>
@@ -2577,9 +2626,11 @@ export default function App() {
                       <strong className="serif text-3xl num">{money(invoice.total)}</strong>
                     </div>
                     <p className="text-xs c-mute numw">
-                      {lang === 'en'
-                        ? `Deposit: ${money(invoice.sinal)} via Pix · Rest after: ${money(invoice.rest)}`
-                        : `Sinal: ${money(invoice.sinal)} via Pix · Restante após: ${money(invoice.rest)}`}
+                      {isMonthly
+                        ? `${t('plMensal')} · ${money(monthlyPrice)}${t('plPerMonth')} · ${lang === 'en' ? 'closes on WhatsApp' : 'fecha no WhatsApp'}`
+                        : lang === 'en'
+                          ? `Deposit: ${money(invoice.sinal)} via Pix · Rest after: ${money(invoice.rest)}`
+                          : `Sinal: ${money(invoice.sinal)} via Pix · Restante após: ${money(invoice.rest)}`}
                     </p>
                   </div>
                 </aside>
