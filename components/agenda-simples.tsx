@@ -42,6 +42,7 @@ const CUPOM_VALIDO_ATE = '2026-12-30' // último dia válido (inclusive)
 const DIAS_A_FRENTE = 14
 const POLL_INTERVAL_MS = 5000
 const POLL_MAX_TENTATIVAS = 60
+const AGEND_POLL_MAX_TENTATIVAS = 6
 
 type Dia = { iso: string; curto: string; num: number; longo: string; hoje: boolean }
 
@@ -75,6 +76,8 @@ type CheckoutResp = {
 
 type CheckoutStatus = { status?: string; pago?: boolean; aprovado?: boolean }
 
+type AgendamentoStatus = { agendado?: boolean; atendimentoId?: string | null; gcalEventId?: string | null }
+
 function pagamentoAprovado(j: CheckoutStatus): boolean {
   return j.status === 'approved' || j.status === 'paid' || j.pago === true || j.aprovado === true
 }
@@ -97,6 +100,7 @@ export default function AgendaSimples() {
   const [checkoutErro, setCheckoutErro] = useState('')
   const [gerandoPix, setGerandoPix] = useState(false)
   const [pago, setPago] = useState(false)
+  const [agendado, setAgendado] = useState<boolean | null>(null)
   const [pollMsg, setPollMsg] = useState('')
   const [copiado, setCopiado] = useState('')
 
@@ -105,6 +109,7 @@ export default function AgendaSimples() {
   const checkoutRef = useRef<HTMLDivElement>(null)
   const verifyRef = useRef<HTMLDivElement>(null)
   const tentativasRef = useRef(0)
+  const agendTentativasRef = useRef(0)
 
   const sessao = SESSOES.find((s) => s.slug === sessaoSlug)
   const dia = dias.find((d) => d.iso === diaIso)
@@ -276,6 +281,45 @@ export default function AgendaSimples() {
     }, POLL_INTERVAL_MS)
     return () => clearInterval(id)
   }, [checkout, pago, checarPagamento])
+
+  // Depois do Pix aprovado, o atendimento ainda não existe: quem cria é
+  // o webhook, de forma assíncrona. A página só afirma "horário é teu"
+  // quando esta rota confirma que o atendimento já foi criado — até lá,
+  // agendado === null (confirmando) e a mensagem de WhatsApp fica
+  // indisponível. Se em ~30 s nada aparecer, agendado === false e o
+  // cliente recebe o caminho do WhatsApp em vez de ficar sem resposta.
+  const checarAgendamento = useCallback(async () => {
+    if (!checkout || agendado !== null) return
+    agendTentativasRef.current += 1
+    const esgotou = agendTentativasRef.current >= AGEND_POLL_MAX_TENTATIVAS
+    try {
+      const r = await fetch(`/api/checkout/${encodeURIComponent(checkout.paymentId)}/agendamento`, {
+        cache: 'no-store',
+      })
+      if (!r.ok) {
+        if (esgotou) setAgendado(false)
+        return
+      }
+      const j = (await r.json()) as AgendamentoStatus
+      if (j.agendado === true) {
+        setAgendado(true)
+        return
+      }
+      if (esgotou) setAgendado(false)
+    } catch {
+      if (esgotou) setAgendado(false)
+    }
+  }, [checkout, agendado])
+
+  useEffect(() => {
+    if (!pago || !checkout || agendado !== null) return
+    agendTentativasRef.current = 0
+    void checarAgendamento()
+    const id = setInterval(() => {
+      void checarAgendamento()
+    }, POLL_INTERVAL_MS)
+    return () => clearInterval(id)
+  }, [pago, checkout, agendado, checarAgendamento])
 
   useEffect(() => {
     if (pago) verifyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -650,8 +694,20 @@ export default function AgendaSimples() {
             </div>
           )}
 
-          {/* Verificação — só depois do sinal confirmado */}
-          {pago && checkout && sessao && dia && (
+          {/* Verificação — o horário só é "teu" quando o atendimento
+              existe (agendado === true). Pagamento aprovado sozinho não
+              trava nada: o webhook cria o atendimento de forma assíncrona. */}
+          {pago && checkout && sessao && dia && agendado === null && (
+            <div className={styles.verify} ref={verifyRef}>
+              <h3>Sinal confirmado — tô travando teu horário...</h3>
+              <p className={styles.vsub}>
+                O pagamento caiu. Só um instante que eu tô confirmando teu horário na agenda — a mensagem pro
+                WhatsApp aparece aqui assim que travar.
+              </p>
+            </div>
+          )}
+
+          {pago && checkout && sessao && dia && agendado === true && (
             <div className={styles.verify} ref={verifyRef}>
               <h3>Sinal confirmado. Horário é teu.</h3>
               <p className={styles.vsub}>Copia a mensagem e me manda no WhatsApp pra eu travar teu horário.</p>
@@ -688,6 +744,28 @@ export default function AgendaSimples() {
               </div>
               <span className={styles.age}>18+</span>
               <p className={styles.remarca}>Avisando até 12 horas antes, devolvo o sinal no Pix ou troco o dia sem custo.</p>
+            </div>
+          )}
+
+          {pago && checkout && sessao && dia && agendado === false && (
+            <div className={styles.verify} ref={verifyRef}>
+              <h3>Pagamento confirmado. Tô travando teu horário e te confirmo no WhatsApp em instantes.</h3>
+              <p className={styles.vsub}>
+                O sinal caiu, mas a confirmação do horário demorou mais que o normal. Me manda a mensagem abaixo que
+                eu confirmo pra você.
+              </p>
+              <div className={styles.waBox}>
+                <p className={styles.waLabel}>Mensagem pro WhatsApp</p>
+                <p className={styles.waText}>{mensagemWa}</p>
+                <div className={styles.waActions}>
+                  <button type="button" className={styles.copyBtn} onClick={() => void copiar(mensagemWa, 'wa')}>
+                    {copiado === 'wa' ? 'Copiada!' : 'Copiar mensagem'}
+                  </button>
+                  <a className={styles.waOpen} href={waHref} target="_blank" rel="noreferrer">
+                    Abrir no WhatsApp
+                  </a>
+                </div>
+              </div>
             </div>
           )}
         </div>

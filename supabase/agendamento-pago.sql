@@ -14,11 +14,17 @@
 --      [gcal:<event_id>] na obs do atendimento, provando posse com o
 --      payment id (mesmo modelo do whatsapp no remarcar: só quem conhece
 --      o payment id do Mercado Pago consegue mexer na linha).
+--   3. public.buscar_atendimento_pago — leitura: devolve o atendimento
+--      (id + gcal_id) de um payment id, ou id null se o webhook ainda
+--      não criou. É o que a rota GET /api/checkout/[paymentId]/agendamento
+--      consulta p/ a página só afirmar "horário é teu" depois que o
+--      atendimento existe de verdade.
 --
 -- sem rodar este SQL, lib/agendamento-pago.ts lança
 -- "Não foi possível registrar o agendamento pago." (erro 42883 do
 -- Postgres, função inexistente) — o webhook deve tratar isso como erro
--- 500 e deixar o Mercado Pago retentar.
+-- 500 e deixar o Mercado Pago retentar. A rota de leitura /agendamento
+-- responde 503 nesse caso (nunca 500).
 --
 -- nada aqui altera a tabela atendimentos: nenhuma coluna é criada,
 -- alterada ou apagada. a única escrita é o insert do agendamento pago
@@ -133,4 +139,43 @@ end;
 $$;
 
 grant execute on function public.anexar_gcal_atendimento(uuid, text, text)
+  to anon, authenticated;
+
+-- 3. busca o atendimento de um pagamento (leitura p/ a página).
+create or replace function public.buscar_atendimento_pago(
+  p_payment_id text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_id uuid;
+  v_obs text;
+  v_gcal text;
+begin
+  if p_payment_id is null or p_payment_id !~ '^[A-Za-z0-9_-]{1,64}$' then
+    raise exception 'payment id inválido';
+  end if;
+
+  -- mesmo LIKE de criar_atendimento_pago: a tag [mp:<payment_id>] na obs
+  -- é o que liga o pagamento ao atendimento. o charset restrito do
+  -- payment id impede curingas no LIKE.
+  select id, obs into v_id, v_obs
+    from public.atendimentos
+    where obs like '%[mp:' || p_payment_id || ']%'
+    order by data_hora desc
+    limit 1;
+
+  if not found then
+    return jsonb_build_object('ok', true, 'id', null, 'gcal_id', null);
+  end if;
+
+  v_gcal := substring(coalesce(v_obs, '') from '\[gcal:([a-zA-Z0-9_-]+)\]');
+  return jsonb_build_object('ok', true, 'id', v_id, 'gcal_id', v_gcal);
+end;
+$$;
+
+grant execute on function public.buscar_atendimento_pago(text)
   to anon, authenticated;
