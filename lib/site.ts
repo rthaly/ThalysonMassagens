@@ -13,10 +13,10 @@ export const SITE_NAME = 'Relaxar hoje com Thalyson'
 
 // Nomes públicos (seguem a regra do marketing: nada explícito em canais indexados pelo Google).
 export const PUBLIC_SERVICES = [
-  { name: 'Massagem Terapêutica Relaxante', description: 'Massagem terapêutica do corpo todo, com pressão firme e pistola massageadora nos pontos mais tensos.', minutes: '40 a 60', price: 180 },
-  { name: 'Massagem Sensitiva', description: 'Massagem terapêutica com toques leves pelo corpo todo, para desligar a cabeça.', minutes: '60 a 80', price: 250 },
-  { name: 'Massagem Mix', description: 'Massagem terapêutica com toques variados e troca de massagem entre os dois, no seu ritmo.', minutes: '60 a 80', price: 390 },
-  { name: 'Aparo Masculino na Máquina', description: 'Aparo na máquina com pentes higienizados, sem lâmina, em até 3 regiões.', minutes: '40 a 60', price: 130 },
+  { name: 'Massagem Terapêutica Relaxante', description: 'Massagem terapêutica do corpo todo com pressão firme. Você me diz onde está mais travado e eu trabalho esses pontos, com a pistola massageadora nos nós mais duros. É a mais procurada pra tirar a tensão de costas, pescoço e ombros.', minutes: '40 a 60', price: 180 },
+  { name: 'Massagem Sensitiva', description: 'Começa com a terapêutica e segue com toques leves e lentos pelo corpo todo. Uma experiência sensorial pra desligar a cabeça, no seu ritmo: você pode falar ou ficar quieto, e pedir pra parar quando quiser. E se o corpo pedir pra soltar tudo, pode deixar — sem obrigação, sem pressa.', minutes: '60 a 80', price: 250 },
+  { name: 'Massagem Mix', description: 'Junta a terapêutica com os toques leves e a troca de massagem entre os dois, no seu ritmo. É a sessão mais completa, pra quem quer a experiência inteira — até onde o corpo quiser ir.', minutes: '60 a 80', price: 390 },
+  { name: 'Aparo Masculino na Máquina', description: 'Aparo na máquina com pentes higienizados, sem lâmina, em até 3 regiões. Rápido e prático.', minutes: '40 a 60', price: 130 },
 ]
 
 export const PUBLIC_FAQ = [

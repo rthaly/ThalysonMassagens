@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CUPONS_ATIVOS, SESSOES_CATALOGO } from '@/lib/pricing'
-import { PUBLIC_SERVICES } from '@/lib/site'
+import { PUBLIC_FAQ, PUBLIC_SERVICES } from '@/lib/site'
 import { addDays, freeSlots, spNow, type Busy } from '@/lib/slots'
 import { whatsapp } from '@/lib/content'
 import { HERO_IMAGE_DATA_URI } from '@/lib/hero-image'
@@ -15,25 +15,48 @@ import styles from './agenda-simples.module.css'
 //   O catálogo interno usa "Mix Tântrico" e "Apenas Aparo de Pelos" — esses
 //   nomes NUNCA aparecem na tela; o público vem de PUBLIC_SERVICES.
 // - SESSOES_CATALOGO[i] corresponde a PUBLIC_SERVICES[i] (mesma ordem, 4 itens).
+// - A ordem de exibição é por preço (Aparo → Relaxante → Sensitiva → Mix).
+//   O checkout usa o slug, nunca a posição — a ordem não afeta nada.
 // ---------------------------------------------------------------------------
 
 type SessaoExibicao = {
   slug: string
   nome: string
+  curto: string
+  descricao: string
   minutos: string
   preco: number
   duracao: number
   tag: string
+  dark: boolean
 }
 
-const SESSOES: SessaoExibicao[] = SESSOES_CATALOGO.map((c, i) => ({
-  slug: c.slug,
+const NOMES_CURTOS = ['Massagem Relaxante', 'Massagem Sensitiva', 'Massagem Mix', 'Aparo na máquina']
+const ORDEM_EXIBICAO = [3, 0, 1, 2] // por preço: 130, 180, 250, 390
+
+const SESSOES: SessaoExibicao[] = ORDEM_EXIBICAO.map((i) => ({
+  slug: SESSOES_CATALOGO[i].slug,
   nome: PUBLIC_SERVICES[i].name,
+  curto: NOMES_CURTOS[i],
+  descricao: PUBLIC_SERVICES[i].description,
   minutos: PUBLIC_SERVICES[i].minutes,
-  preco: c.valor,
-  duracao: c.duracao,
+  preco: SESSOES_CATALOGO[i].valor,
+  duracao: SESSOES_CATALOGO[i].duracao,
   tag: i === 0 ? 'A mais procurada' : '',
+  dark: i === 0,
 }))
+
+// FAQ visível ("Primeira vez?"), na ordem da prévia v5. A 5ª pergunta de
+// PUBLIC_FAQ (remarcar) já está coberta na seção "Depois de confirmar".
+const FAQ_ORDEM = [
+  'É minha primeira vez, tudo bem?',
+  'Como faço para reservar?',
+  'Onde fica o atendimento?',
+  'Preciso levar alguma coisa?',
+]
+const FAQ_V5 = FAQ_ORDEM.map((q) => PUBLIC_FAQ.find((f) => f.q === q)).filter(
+  (f): f is { q: string; a: string } => Boolean(f),
+)
 
 const SINAL = 40
 const CUPOM_CODIGO = 'RELAX25'
@@ -337,42 +360,53 @@ export default function AgendaSimples() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.siteHeader}>
-        <div className={styles.headerWrap}>
-          <a className={styles.brand} href="#">
-            Relaxe com Thalyson
-          </a>
-          <a className={styles.btn} href="#agenda">
-            Agende em 1 minuto
-          </a>
-        </div>
-      </header>
-
-      {/* HERO — faixa escura, assimétrico 42/58, foto 52–58% */}
-      <section className={styles.hero}>
+      {/* HERO EDITORIAL (v5) — creme, retrato vertical com bloco âmbar atrás */}
+      <section className={styles.hero} id="topo">
+        <header className={styles.siteHeader}>
+          <div className={styles.headerWrap}>
+            <a className={styles.brand} href="#topo">
+              Relaxe com Thalyson
+            </a>
+            <a className={styles.btn} href="#agenda">
+              Agende em 1 minuto
+            </a>
+          </div>
+        </header>
         <div className={styles.heroWrap}>
-          <div>
-            <p className={styles.eyebrow}>Terapeuta corporal</p>
-            <h1>Tire o peso do corpo. Desligue a cabeça.</h1>
+          <div className={styles.heroText}>
+            <p className={styles.kicker}>Terapeuta corporal · Bela Vista, São Paulo</p>
+            <h1>
+              Tire o peso
+              <br />
+              do corpo.
+              <br />
+              Desligue
+              <br />
+              a cabeça.
+            </h1>
             <p className={styles.heroSub}>
               Atendo com hora marcada, só uma pessoa por horário, na Bela Vista, perto do Metrô Anhangabaú — ou no seu
               endereço em SP.
             </p>
             <div className={styles.ctaRow}>
-              <a className={`${styles.btn} ${styles.btnLight}`} href="#agenda">
+              <a className={styles.btn} href="#agenda">
                 Agende em 1 minuto
               </a>
-              <span className={styles.ctaNote}>Você vê os valores antes de marcar</span>
+              <a className={styles.textlink} href="#agenda">
+                Ver sessões e valores
+              </a>
             </div>
+            <p className={styles.ctaNote}>09h às 22h, todos os dias</p>
           </div>
-          <figure className={styles.heroFigure}>
+          <figure className={styles.portrait}>
             <img
               src={HERO_IMAGE_DATA_URI}
-              alt="Thalyson fazendo massagem, de camiseta preta, em maca de madeira"
+              alt="Thalyson fazendo massagem nas costas de um cliente, de camiseta preta, em sala com parede branca e maca de madeira"
               width={1200}
               height={800}
               fetchPriority="high"
             />
+            <figcaption className={styles.caption}>Thalyson, terapeuta corporal — Bela Vista, São Paulo</figcaption>
           </figure>
         </div>
       </section>
@@ -380,10 +414,74 @@ export default function AgendaSimples() {
       {/* LINHA DA DOR */}
       <section className={styles.pain}>
         <div className={styles.wrap}>
-          <p className={styles.label}>O peso do dia</p>
           <h2>
-            O dia todo pesa. <em>Aqui desliga.</em>
+            O dia todo pesa.
+            <br />
+            <span className={styles.dim}>Aqui desliga.</span>
           </h2>
+        </div>
+      </section>
+
+      {/* POR QUE O RELAXE? — 4 cards, 1 escuro + 3 claros */}
+      <section className={styles.why}>
+        <div className={styles.wrap}>
+          <div className={styles.whyHead}>
+            <div>
+              <h2>Por que o Relaxe?</h2>
+              <p>O que importa é como você é atendido do começo ao fim.</p>
+            </div>
+            <a className={styles.btn} href="#agenda">
+              Agende em 1 minuto
+            </a>
+          </div>
+          <div className={styles.whyGrid}>
+            <div className={`${styles.whyCard} ${styles.dark}`}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5" />
+                <path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5" />
+              </svg>
+              <h3>Só você no horário</h3>
+              <p>Atendimento individual, uma experiência sensorial no seu ritmo, sem mais ninguém no espaço.</p>
+              <a className={styles.miniBtn} href="#agenda">
+                Agendar
+              </a>
+            </div>
+            <div className={styles.whyCard}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h9M19 7h1M4 17h3M13 17h7" />
+                <circle cx="16" cy="7" r="2.2" />
+                <circle cx="10" cy="17" r="2.2" />
+              </svg>
+              <h3>A gente alinha antes</h3>
+              <p>Antes de começar, a gente alinha pressão, música e o que você prefere.</p>
+              <a className={styles.miniBtn} href="#agenda">
+                Agendar
+              </a>
+            </div>
+            <div className={styles.whyCard}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </svg>
+              <h3>Perto do Metrô Anhangabaú</h3>
+              <p>Na Bela Vista, 09h às 22h, todos os dias; ou no seu endereço em SP.</p>
+              <a className={styles.miniBtn} href="#agenda">
+                Agendar
+              </a>
+            </div>
+            <div className={styles.whyCard}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="7" width="18" height="10" rx="2" />
+                <circle cx="12" cy="12" r="2.5" />
+                <path d="M6.5 10.5h.01M17.5 13.5h.01" />
+              </svg>
+              <h3>Sinal de R$ 40 no Pix</h3>
+              <p>Descontado do total. Remarque grátis até 12h antes.</p>
+              <a className={styles.miniBtn} href="#agenda">
+                Agendar
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -391,12 +489,8 @@ export default function AgendaSimples() {
       <section className={styles.agenda} id="agenda">
         <div className={styles.wrap}>
           <div className={styles.agendaHead}>
-            <p className={styles.label}>Agendamento</p>
             <h2>Marca o teu horário</h2>
-            <p>
-              A mais procurada para tirar a tensão de costas, pescoço e ombros é a Massagem Terapêutica Relaxante, por
-              R$ 180.
-            </p>
+            <p>Você vê o valor antes de marcar. Escolhe a sessão, o dia e o horário.</p>
           </div>
 
           <div className={styles.progress} aria-label="Progresso do agendamento">
@@ -412,49 +506,53 @@ export default function AgendaSimples() {
             })}
           </div>
 
+          {/* Passo 1: sessão — largura total, fileira de 4 cards de preço */}
+          <div className={styles.stepBlock}>
+            <div className={styles.stepHead}>
+              <span className={styles.num}>01</span>
+              <h3>Escolhe a sessão</h3>
+              <span className={styles.picked}>
+                {sessao && (
+                  <>
+                    {sessao.nome}{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSessaoSlug('')
+                        setDiaIso('')
+                        setHora('')
+                      }}
+                    >
+                      Trocar
+                    </button>
+                  </>
+                )}
+              </span>
+            </div>
+            <div className={styles.svcs} role="group" aria-label="Sessões">
+              {SESSOES.map((s) => (
+                <button
+                  key={s.slug}
+                  type="button"
+                  className={`${styles.svc} ${s.dark ? styles.dark : ''} ${sessaoSlug === s.slug ? styles.sel : ''}`}
+                  aria-pressed={sessaoSlug === s.slug}
+                  onClick={() => escolherSessao(s.slug)}
+                >
+                  {s.tag && <span className={styles.svcTag}>{s.tag}</span>}
+                  <span className={styles.svcName}>{s.curto}</span>
+                  <span className={styles.svcPrice}>
+                    <span className={styles.cur}>R$</span> {s.preco}
+                  </span>
+                  <span className={styles.svcMeta}>por sessão, {s.minutos.replace(' a ', '–')} min</span>
+                  <span className={styles.svcDesc}>{s.descricao}</span>
+                  <span className={styles.svcCta}>{sessaoSlug === s.slug ? 'Escolhida ✓' : 'Agendar'}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className={styles.booking}>
             <div>
-              {/* Passo 1: sessão */}
-              <div className={styles.stepBlock}>
-                <div className={styles.stepHead}>
-                  <span className={styles.num}>01</span>
-                  <h3>Escolhe a sessão</h3>
-                  <span className={styles.picked}>
-                    {sessao && (
-                      <>
-                        {sessao.nome}{' '}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSessaoSlug('')
-                            setDiaIso('')
-                            setHora('')
-                          }}
-                        >
-                          Trocar
-                        </button>
-                      </>
-                    )}
-                  </span>
-                </div>
-                <div className={styles.svcs} role="group" aria-label="Sessões">
-                  {SESSOES.map((s) => (
-                    <button
-                      key={s.slug}
-                      type="button"
-                      className={`${styles.svc} ${sessaoSlug === s.slug ? styles.sel : ''}`}
-                      aria-pressed={sessaoSlug === s.slug}
-                      onClick={() => escolherSessao(s.slug)}
-                    >
-                      {s.tag && <span className={styles.svcTag}>{s.tag}</span>}
-                      <span className={styles.svcName}>{s.nome}</span>
-                      <span className={styles.svcDur}>{s.minutos} min</span>
-                      <span className={styles.svcPrice}>{brl(s.preco)}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* Passo 2: dia */}
               <div ref={stepDayRef} className={`${styles.stepBlock} ${!sessao ? styles.locked : ''}`}>
                 <div className={styles.stepHead}>
@@ -771,21 +869,44 @@ export default function AgendaSimples() {
         </div>
       </section>
 
-      {/* CONFIANÇA */}
-      <section className={styles.trust}>
-        <div className={styles.trustWrap}>
-          <div className={styles.trustItem}>
-            <h3>Só você no horário</h3>
-            <p>Atendimento individual, uma experiência sensorial no seu ritmo, sem mais ninguém no espaço.</p>
+      {/* DEPOIS DE CONFIRMAR */}
+      <section className={styles.after}>
+        <div className={styles.wrap}>
+          <h2>Depois de confirmar</h2>
+          <div className={styles.afterGrid}>
+            <div className={styles.afterStep}>
+              <p className={styles.vn}>1</p>
+              <h3>Sinal confirmado</h3>
+              <p>R$ 40 no Pix, descontado do total. Teu horário fica travado pra você.</p>
+            </div>
+            <div className={styles.afterStep}>
+              <p className={styles.vn}>2</p>
+              <h3>Endereço 1h antes</h3>
+              <p>No dia da sessão, após o comprovante do sinal.</p>
+            </div>
+            <div className={styles.afterStep}>
+              <p className={styles.vn}>3</p>
+              <h3>Documento com foto</h3>
+              <p>Na chegada, pra confirmar tua identidade. O prédio tem recepção.</p>
+            </div>
           </div>
-          <div className={styles.trustItem}>
-            <h3>A gente alinha antes</h3>
-            <p>Antes de começar, a gente alinha pressão, música e o que você prefere.</p>
+          <div className={styles.afterNote}>
+            <p>Avisando até 12 horas antes, devolvo o sinal no Pix ou troco o dia sem custo.</p>
+            <span className={styles.age}>18+</span>
           </div>
-          <div className={styles.trustItem}>
-            <h3>O que trazer</h3>
-            <p>Venha de banho tomado e traga um documento com foto: o prédio tem recepção.</p>
-          </div>
+        </div>
+      </section>
+
+      {/* PRIMEIRA VEZ? — FAQ visível */}
+      <section className={styles.faq}>
+        <div className={styles.wrap}>
+          <h2>Primeira vez?</h2>
+          {FAQ_V5.map((f) => (
+            <div key={f.q} className={styles.faqItem}>
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -795,10 +916,17 @@ export default function AgendaSimples() {
             <h2>Relaxe com Thalyson</h2>
             <p>Terapeuta corporal · Bela Vista, perto do Metrô Anhangabaú</p>
             <p>Também atendo no seu endereço em SP.</p>
-          </div>
-          <div className={styles.fRight}>
             <p>09h às 22h, todos os dias</p>
             <p>Atendimento exclusivo para maiores de 18 anos</p>
+          </div>
+          <div className={styles.fRight}>
+            <a className={`${styles.btn} ${styles.btnLight}`} href="#agenda">
+              Agende em 1 minuto
+            </a>
+            <a className={styles.fPhone} href="tel:+5517991360413">
+              (17) 99136-0413
+            </a>
+            <p>Avenida 9 de Julho, São Paulo, SP 01313-000</p>
           </div>
         </div>
       </footer>

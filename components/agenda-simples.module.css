@@ -1,8 +1,10 @@
-/* Agenda simples — home pública do Relaxe.
-   Paleta da prévia v2: creme #F5F2EE liderando, faixa escura #121110 no hero,
-   âmbar #C98A5A EXATAMENTE 1x (só em .eyebrow). Secundário legível sobre
-   creme: #6E675C. Fraunces nos títulos (var(--serif)), Poppins no corpo
-   (var(--sans)) — as fontes já vêm do app/layout.tsx.
+/* Agenda simples — home pública do Relaxe, v5 (hero editorial + Inter).
+   Paleta: creme #F5F2EE liderando, tinta #121110, secundário #6E675C sobre
+   creme / #B0A99E sobre tinta, âmbar #C98A5A 1x por seção principal
+   (bloco atrás do retrato no hero; tag "A mais procurada" na Relaxante).
+   Inter 800 nos títulos, Inter no corpo — as fontes vêm de app/layout.tsx
+   (var(--sans) e var(--serif) apontam para a Inter).
+   Sem box-shadow, sem transition:all, foco visível 3px.
    CSS Module: não toca em app/globals.css nem nas classes do site antigo. */
 
 .page {
@@ -22,6 +24,16 @@
   outline-offset: 3px;
 }
 
+.page footer.siteFooter a:focus-visible,
+.page footer.siteFooter button:focus-visible,
+.page .verify a:focus-visible,
+.page .verify button:focus-visible,
+.page .svc.dark:focus-visible,
+.page .svc.sel:focus-visible,
+.page .whyCard.dark a:focus-visible {
+  outline-color: #f5f2ee;
+}
+
 .page button {
   font-family: inherit;
   cursor: pointer;
@@ -30,21 +42,14 @@
 .wrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 48px;
-}
-
-.label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: #6e675c;
-  margin-bottom: 18px;
+  padding: 0 20px;
 }
 
 /* Botões */
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: #121110;
   color: #f5f2ee;
   font-weight: 600;
@@ -54,7 +59,8 @@
   border-radius: 999px;
   border: none;
   transition: opacity 0.18s ease;
-  min-height: 48px;
+  min-height: 52px;
+  white-space: nowrap;
 }
 
 .btn:hover {
@@ -82,11 +88,16 @@
   margin-top: 20px;
 }
 
-/* HEADER */
+.textlink {
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: inherit;
+}
+
+/* HEADER (dentro do hero, creme, não fixo) */
 .siteHeader {
-  position: sticky;
-  top: 0;
-  z-index: 20;
   background: #f5f2ee;
   border-bottom: 1px solid #e4ded2;
 }
@@ -94,62 +105,66 @@
 .headerWrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 48px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 72px;
+  height: 68px;
   gap: 12px;
 }
 
 .brand {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-weight: 700;
-  font-size: 21px;
+  font-size: 17px;
   text-decoration: none;
   color: #121110;
   white-space: nowrap;
 }
 
-/* HERO — faixa escura, assimétrico 42/58 */
+.siteHeader .btn {
+  font-size: 13px;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+
+/* HERO EDITORIAL — creme, texto à esquerda, retrato vertical à direita */
 .hero {
-  background: #121110;
-  color: #f5f2ee;
+  background: #f5f2ee;
+  color: #121110;
 }
 
 .heroWrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 88px 48px 96px;
-  display: grid;
-  grid-template-columns: 42% 58%;
-  gap: 64px;
-  align-items: center;
+  padding: 8px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
 }
 
-.eyebrow {
-  color: #c98a5a;
+.kicker {
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  margin-bottom: 22px;
+  color: #6e675c;
+  margin: 0;
 }
 
 .hero h1 {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: clamp(46px, 5.4vw, 72px);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-  margin: 0 0 24px;
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(56px, 15vw, 96px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+  margin: 18px 0 0;
 }
 
 .heroSub {
-  color: #b0a99e;
+  color: #6e675c;
   font-size: 17px;
-  max-width: 420px;
-  margin: 0 0 36px;
+  max-width: 440px;
+  margin: 26px 0 30px;
 }
 
 .ctaRow {
@@ -160,64 +175,185 @@
 }
 
 .ctaNote {
-  color: #b0a99e;
+  color: #6e675c;
   font-size: 14px;
-  max-width: 200px;
+  margin: 18px 0 0;
 }
 
-.heroFigure {
-  border-radius: 24px;
-  overflow: hidden;
+.portrait {
+  position: relative;
   margin: 0;
 }
 
-.heroFigure img {
+.portrait::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 42%;
+  height: 34%;
+  background: #c98a5a;
+  border-radius: 24px;
+  z-index: 0;
+}
+
+.portrait img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  aspect-ratio: 3 / 2;
+  object-position: 35% 12%;
+  border-radius: 24px;
+}
+
+.caption {
+  font-size: 13px;
+  color: #6e675c;
+  margin: 14px 0 0;
 }
 
 /* LINHA DA DOR */
 .pain {
-  padding: 112px 0 96px;
-}
-
-.pain .label {
-  margin-bottom: 24px;
+  padding: 80px 0 64px;
 }
 
 .pain h2 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: clamp(40px, 6vw, 76px);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   max-width: 920px;
   margin: 0;
 }
 
-.pain h2 em {
-  font-style: normal;
+.pain h2 .dim {
   color: #6e675c;
+}
+
+/* POR QUE O RELAXE? — 4 cards, 1 escuro + 3 claros */
+.why {
+  padding: 0 0 80px;
+}
+
+.whyHead {
+  margin-bottom: 40px;
+}
+
+.whyHead h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.whyHead p {
+  color: #6e675c;
+  font-size: 17px;
+  margin: 12px 0 0;
+  max-width: 520px;
+}
+
+.whyHead .btn {
+  display: none;
+}
+
+.whyGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.whyCard {
+  background: #ffffff;
+  border: 1.5px solid #e4ded2;
+  border-radius: 24px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.whyCard.dark {
+  background: #121110;
+  border-color: #121110;
+  color: #f5f2ee;
+}
+
+.whyCard svg {
+  width: 28px;
+  height: 28px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 20px;
+}
+
+.whyCard h3 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+
+.whyCard p {
+  color: #6e675c;
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 0 0 24px;
+}
+
+.whyCard.dark p {
+  color: #b0a99e;
+}
+
+.miniBtn {
+  margin-top: auto;
+  display: block;
+  text-align: center;
+  background: #121110;
+  color: #f5f2ee;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  padding: 13px 20px;
+  border-radius: 999px;
+  transition: opacity 0.18s ease;
+  min-height: 48px;
+  line-height: 1.6;
+}
+
+.miniBtn:hover {
+  opacity: 0.88;
+}
+
+.whyCard.dark .miniBtn {
+  background: #f5f2ee;
+  color: #121110;
 }
 
 /* AGENDA */
 .agenda {
-  padding: 32px 0 112px;
+  padding: 32px 0 80px;
   scroll-margin-top: 80px;
 }
 
 .agendaHead {
-  margin-bottom: 48px;
+  margin-bottom: 40px;
 }
 
 .agendaHead h2 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: clamp(32px, 4vw, 44px);
   line-height: 1.1;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -231,7 +367,7 @@
 .progress {
   display: flex;
   gap: 0;
-  margin-bottom: 56px;
+  margin-bottom: 48px;
 }
 
 .pstep {
@@ -276,9 +412,13 @@
   margin-right: 12px;
 }
 
+.pstep .lbl {
+  display: none;
+}
+
 .booking {
   display: grid;
-  grid-template-columns: 1.9fr 1fr;
+  grid-template-columns: 1fr;
   gap: 40px;
   align-items: start;
 }
@@ -309,14 +449,14 @@
 }
 
 .stepHead .num {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 28px;
   line-height: 1;
 }
 
 .stepHead h3 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: 24px;
   line-height: 1.1;
   margin: 0;
@@ -341,10 +481,10 @@
   min-height: 0;
 }
 
-/* Serviços */
+/* Serviços — cards de preço (estrutura Serenium), fileira de 4 no desktop */
 .svcs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 16px;
 }
 
@@ -354,11 +494,10 @@
   background: #ffffff;
   border: 1.5px solid #e4ded2;
   border-radius: 24px;
-  padding: 28px 26px 24px;
+  padding: 30px 22px 22px;
   transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
   display: flex;
   flex-direction: column;
-  min-height: 168px;
   color: #121110;
 }
 
@@ -366,28 +505,93 @@
   border-color: #121110;
 }
 
-.svc.sel {
-  background: #121110;
-  border-color: #121110;
-  color: #f5f2ee;
+.svcTag {
+  position: absolute;
+  top: -12px;
+  left: 22px;
+  background: #c98a5a;
+  color: #121110;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
 }
 
-.svc.sel .svcDur {
+.svcName {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.svcPrice {
+  font-family: var(--sans);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+  white-space: nowrap;
+}
+
+.svcPrice .cur {
+  font-size: 0.55em;
+}
+
+.svcMeta {
+  color: #6e675c;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.svcDesc {
+  font-size: 15px;
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+
+.svcCta {
+  margin-top: auto;
+  display: block;
+  text-align: center;
+  background: #121110;
+  color: #f5f2ee;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 14px 20px;
+  border-radius: 999px;
+}
+
+.svc.dark {
+  background: #121110;
+  color: #f5f2ee;
+  border-color: #121110;
+}
+
+.svc.dark .svcMeta {
   color: #b0a99e;
 }
 
-.svcTag {
-  position: absolute;
-  top: -11px;
-  left: 22px;
+.svc.dark .svcCta {
+  background: #f5f2ee;
+  color: #121110;
+}
+
+.svc.sel {
   background: #121110;
   color: #f5f2ee;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: 999px;
+  border-color: #121110;
+  outline: 3px solid #121110;
+  outline-offset: 3px;
+}
+
+.svc.sel .svcMeta {
+  color: #b0a99e;
+}
+
+.svc.sel .svcCta {
+  background: #f5f2ee;
+  color: #121110;
 }
 
 .svc.sel .svcTag {
@@ -395,31 +599,10 @@
   color: #121110;
 }
 
-.svcName {
-  font-family: var(--serif);
-  font-size: 21px;
-  line-height: 1.25;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
-.svcDur {
-  color: #6e675c;
-  font-size: 14px;
-  margin-bottom: auto;
-  padding-bottom: 14px;
-}
-
-.svcPrice {
-  font-family: var(--serif);
-  font-size: 30px;
-  font-weight: 700;
-}
-
 /* Dias */
 .days {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
 }
 
@@ -450,8 +633,6 @@
 .dayWd {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: #6e675c;
 }
 
@@ -460,10 +641,11 @@
 }
 
 .dayNum {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 26px;
   font-weight: 700;
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .dayToday {
@@ -480,7 +662,7 @@
 /* Horários */
 .slots {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
 
@@ -491,6 +673,7 @@
   padding: 14px 0;
   font-size: 15px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
   min-height: 52px;
   color: #121110;
@@ -524,17 +707,15 @@
 
 /* Resumo */
 .summary {
-  position: sticky;
-  top: 96px;
   background: #ffffff;
   border: 1.5px solid #e4ded2;
   border-radius: 24px;
-  padding: 32px 28px;
+  padding: 28px 20px;
 }
 
 .summary h3 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: 24px;
   margin: 0 0 24px;
 }
@@ -563,7 +744,7 @@
 }
 
 .sumRow.total .v {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 30px;
   font-weight: 700;
 }
@@ -683,13 +864,13 @@
   background: #ffffff;
   border: 1.5px solid #e4ded2;
   border-radius: 24px;
-  padding: 36px 32px;
+  padding: 28px 20px;
   margin-top: 8px;
 }
 
 .checkout h3 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: 28px;
   margin: 0 0 10px;
 }
@@ -726,8 +907,6 @@
 .pixLabel {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: #6e675c;
   margin: 0 0 10px;
 }
@@ -750,13 +929,13 @@
   background: #121110;
   color: #f5f2ee;
   border-radius: 24px;
-  padding: 40px 36px;
+  padding: 28px 20px;
   margin-top: 8px;
 }
 
 .verify h3 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: 28px;
   margin: 0 0 10px;
 }
@@ -778,8 +957,6 @@
 .waLabel {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: #b0a99e;
   margin: 0 0 10px;
 }
@@ -823,7 +1000,7 @@
 
 .vsteps {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 16px;
 }
 
@@ -834,14 +1011,14 @@
 }
 
 .vstep .vn {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 26px;
   margin: 0 0 8px;
 }
 
 .vstep h4 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: 18px;
   margin: 0 0 6px;
 }
@@ -868,30 +1045,110 @@
   margin: 16px 0 0;
 }
 
-/* Faixa de confiança */
-.trust {
-  padding: 0 0 112px;
+/* DEPOIS DE CONFIRMAR */
+.after {
+  padding: 0 0 80px;
 }
 
-.trustWrap {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 48px;
+.after h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 40px;
+}
+
+.afterGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
+  grid-template-columns: 1fr;
+  gap: 28px;
 }
 
-.trustItem h3 {
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 21px;
-  margin: 0 0 8px;
+.afterStep {
+  border-top: 1.5px solid #121110;
+  padding-top: 20px;
 }
 
-.trustItem p {
+.afterStep .vn {
+  font-family: var(--sans);
+  font-size: 26px;
+  margin: 0 0 10px;
+}
+
+.afterStep h3 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+
+.afterStep p {
   color: #6e675c;
   font-size: 15px;
+  margin: 0;
+}
+
+.afterNote {
+  margin-top: 40px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.afterNote p {
+  font-size: 15px;
+  margin: 0;
+}
+
+.afterNote .age {
+  display: inline-block;
+  border: 1.5px solid #121110;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* PRIMEIRA VEZ? — FAQ visível */
+.faq {
+  padding: 0 0 80px;
+}
+
+.faq h2 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 40px;
+}
+
+.faqItem {
+  border-top: 1px solid #e4ded2;
+  padding: 28px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.faqItem:last-child {
+  border-bottom: 1px solid #e4ded2;
+}
+
+.faqItem h3 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.faqItem p {
+  color: #6e675c;
+  font-size: 15px;
+  line-height: 1.65;
+  max-width: 560px;
   margin: 0;
 }
 
@@ -904,7 +1161,7 @@
 .footerWrap {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 72px 48px;
+  padding: 64px 20px;
   display: flex;
   justify-content: space-between;
   gap: 40px;
@@ -912,8 +1169,8 @@
 }
 
 .siteFooter h2 {
-  font-family: var(--serif);
-  font-weight: 700;
+  font-family: var(--sans);
+  font-weight: 800;
   font-size: 32px;
   margin: 0 0 12px;
 }
@@ -925,84 +1182,173 @@
 }
 
 .siteFooter .fRight {
-  text-align: right;
+  text-align: left;
 }
 
-@media (max-width: 960px) {
+.siteFooter .fRight .btnLight {
+  margin-bottom: 20px;
+  font-size: 16px;
+  padding: 14px 28px;
+}
+
+.fPhone {
+  display: block;
+  color: #f5f2ee;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 6px;
+}
+
+/* DESKTOP */
+@media (min-width: 961px) {
   .wrap,
   .headerWrap,
   .heroWrap,
-  .trustWrap,
   .footerWrap {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  .headerWrap .brand {
+    font-size: 24px;
+  }
+
+  .headerWrap .btn {
+    font-size: 14px;
+    padding: 10px 18px;
   }
 
   .heroWrap {
-    grid-template-columns: 1fr;
-    gap: 40px;
-    padding-top: 64px;
-    padding-bottom: 72px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 64px;
+    align-items: start;
+    padding-top: 40px;
+    padding-bottom: 96px;
   }
 
-  .heroFigure {
-    order: -1;
+  .heroText {
+    padding-top: 24px;
   }
 
-  .booking {
-    grid-template-columns: 1fr;
+  .hero h1 {
+    font-size: clamp(64px, 7.2vw, 108px);
   }
 
-  .summary {
-    position: static;
+  .portrait img {
+    aspect-ratio: 3 / 4;
   }
 
-  .vsteps {
-    grid-template-columns: 1fr;
+  .pain {
+    padding: 112px 0 96px;
   }
 
-  .trustWrap {
-    grid-template-columns: 1fr;
-    gap: 28px;
+  .why {
+    padding: 0 0 112px;
   }
 
-  .slots {
+  .whyHead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .whyHead .btn {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .whyGrid {
     grid-template-columns: repeat(4, 1fr);
   }
 
+  .agenda {
+    padding: 32px 0 112px;
+  }
+
+  .progress .pstep .lbl {
+    display: inline;
+  }
+
+  .booking {
+    grid-template-columns: 1.9fr 1fr;
+  }
+
+  .summary {
+    position: sticky;
+    top: 96px;
+    padding: 32px 28px;
+  }
+
+  .svcs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .svc.dark {
+    transform: translateY(-12px);
+  }
+
+  .svcPrice {
+    font-size: 48px;
+  }
+
   .days {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .slots {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .checkout,
+  .verify {
+    padding: 40px 36px;
+  }
+
+  .vsteps {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .after {
+    padding: 0 0 112px;
+  }
+
+  .afterGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .faq {
+    padding: 0 0 112px;
+  }
+
+  .faqItem {
+    grid-template-columns: 1fr 1.6fr;
+    gap: 40px;
+    align-items: baseline;
+  }
+
+  .footerWrap {
+    padding-top: 72px;
+    padding-bottom: 72px;
+  }
+
+  .siteFooter .fRight {
+    text-align: right;
+  }
+}
+
+@media (max-width: 960px) {
+  .slots {
     grid-template-columns: repeat(4, 1fr);
   }
 }
 
 @media (max-width: 560px) {
-  .wrap,
-  .headerWrap,
-  .heroWrap,
-  .trustWrap,
-  .footerWrap {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  .svcs {
-    grid-template-columns: 1fr;
-  }
-
   .slots {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .days {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-  .pain {
-    padding: 80px 0 64px;
-  }
-
-  .siteFooter .fRight {
-    text-align: left;
   }
 
   .progress .pstep .lbl {
@@ -1011,25 +1357,6 @@
 
   .headerWrap {
     height: 60px;
-  }
-
-  .brand {
-    font-size: 17px;
-  }
-
-  .siteHeader .btn {
-    padding: 10px 14px;
-    font-size: 13px;
-    min-height: 40px;
-  }
-
-  .checkout,
-  .verify {
-    padding: 28px 20px;
-  }
-
-  .summary {
-    padding: 28px 20px;
   }
 }
 
