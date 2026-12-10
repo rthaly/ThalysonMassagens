@@ -133,7 +133,7 @@ async function lerJsonResposta(response: Response): Promise<unknown> {
 // ---------------------------------------------------------------------------
 // Preferência do Checkout Pro (POST /checkout/preferences).
 //
-// O valor é o da cobrança: o SINAL na avulsa, o TOTAL no plano — o campo
+// O valor é o da cobrança: o SINAL (ou o TOTAL, quando a cliente paga tudo de uma vez) na avulsa, o TOTAL no plano — o campo
 // se chama valorCobrado por isso (plano paga integral, sem resto).
 // O pagamento criado a partir da preferência herda o
 // external_reference e o metadata — o webhook e a tela de retorno leem
@@ -154,8 +154,8 @@ async function lerJsonResposta(response: Response): Promise<unknown> {
 
 export type CriarPreferenciaInput = {
   valorCobrado: number // em reais: 40 no sinal da avulsa; total integral no plano
-  titulo: string // ex.: 'Sinal — Sensitiva — 12/12/2026 14:00' (aparece no checkout do MP)
-  descricao: string // ex.: 'Sinal — Sensitiva — 12/12/2026 14:00'
+  titulo: string // ex.: 'Sinal — RLXHJ — 12/12/2026 14:00' (aparece no checkout do MP)
+  descricao: string // ex.: 'Sinal — RLXHJ — 12/12/2026 14:00'
   externalReference: string // ex.: 'relaxarhoje-sensitiva-20261212-1400'
   metadata: Record<string, string> // dados da reserva (tudo string)
   notificationUrl: string // https://relaxarhoje.com.br/api/webhook/mercadopago
@@ -203,7 +203,7 @@ export async function criarPreferenciaCheckoutPro(
       metadata: input.metadata,
       notification_url: input.notificationUrl,
       back_urls: input.backUrls,
-      auto_return: 'approved',
+      auto_return: 'approved', statement_descriptor: 'RLXHJ', // rótulo na fatura do cartão
       payment_methods: {
         excluded_payment_types: [{ id: 'ticket' }, { id: 'atm' }],
       },
