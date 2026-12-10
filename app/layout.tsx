@@ -48,5 +48,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       itemListElement: PUBLIC_SERVICES.map((s) => ({ '@type': 'Offer', price: s.price, priceCurrency: 'BRL', itemOffered: { '@type': 'Service', name: s.name, description: `${s.description} ${s.minutes} minutos.` } })),
     },
   }
-  return <html lang="pt-BR" data-theme="light" className={`${fraunces.variable} ${poppins.variable} ${inter.variable}`}><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }}/>{children}{process.env.NODE_ENV === 'production' && <Analytics/>}</body></html>
+  return <html lang="pt-BR" data-theme="light" className={`${fraunces.variable} ${poppins.variable} ${inter.variable}`}><head>{/* Google AdSense: só o carregador — nenhum bloco de anúncio neste site; os anúncios só aparecem depois da aprovação do Google no painel do AdSense. */}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3488116418770986" crossOrigin="anonymous"></script></head><body><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }}/>{children}{process.env.NODE_ENV === 'production' && <Analytics/>}</body></html>
 }
