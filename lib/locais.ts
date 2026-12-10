@@ -59,7 +59,7 @@ export const LOCAIS: Local[] = [
     faq: [
       { q: 'Qual estação de metrô fica mais perto?', a: 'O Metrô Anhangabaú. Passo o endereço exato pelo WhatsApp depois da reserva.' },
       { q: 'Posso pagar no cartão?', a: 'Pode, em até 12 vezes. As taxas do parcelamento eu informo antes, pelo WhatsApp.' },
-      { q: 'Tem plano para quem vem com frequência?', a: 'Tem. O plano mensal dá 10% de desconto (Relaxante R$ 162, Sensitiva R$ 225, Mix R$ 351 por mês) e os pacotes de 2, 4 ou 6 sessões dão 10%, 15% e 20% off.' },
+      { q: 'Tem plano para quem vem com frequência?', a: 'Tem. O plano mensal dá 15% de desconto (Relaxante R$ 153, Sensitiva R$ 212,50, Mix R$ 331,50 por mês) e os pacotes de 2, 4 ou 6 sessões dão 15%, 20% e 25% off.' },
     ],
   },
   {
