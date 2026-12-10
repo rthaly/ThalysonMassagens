@@ -1933,7 +1933,7 @@ export default function App() {
       const raw = store.get(DRAFT_KEY);
       if (!raw) return;
       const d = JSON.parse(raw) as Draft;
-      const stillValid = d && Date.now() - d.at < DRAFT_TTL && PACKAGES.some((p) => p.id === d.packageId) && (!d.date || d.date > dateKey(spNow()) || (d.date === dateKey(spNow()) && (!d.time || toMin(d.time) > spNow().minutes)));
+      const stillValid = d && Date.now() - d.at < DRAFT_TTL && PACKAGES.some((p) => p.id === d.packageId) && (!d.date || d.date > dateKey(spNow()) || (d.date === dateKey(spNow()) && (!d.time || toMin(d.time) > (spNow().getHours() * 60 + spNow().getMinutes()))));
       if (stillValid) setDraft(d); else store.del(DRAFT_KEY);
     } catch { store.del(DRAFT_KEY); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
