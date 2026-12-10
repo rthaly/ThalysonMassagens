@@ -33,14 +33,14 @@ export function isValidDate(date: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(new Date(`${date}T12:00:00-03:00`).getTime())
 }
 
-/** Horários livres de um dia para uma sessão com certa duração. */
+/** Horários livres de um dia para uma sessão com certa duração. O último início é 22:00 — a sessão das 22h termina 23h (Relaxante, 60 min) ou 23h20 (Sensitiva/Mix, 80 min). */
 export function freeSlots(date: string, duration: number, isHome: boolean, busy: Busy[], now = new Date()): string[] {
   const today = spNow(now)
   if (date < today.date || date > addDays(today.date, DAYS_AHEAD - 1)) return []
   const lead = isHome ? LEAD_HOME : LEAD_STUDIO
   const buf = isHome ? TRAVEL_BUFFER : 0
   const out: string[] = []
-  for (let m = OPEN; m + duration <= LAST_END; m += STEP) {
+  for (let m = OPEN; m <= LAST_END; m += STEP) {
     if (date === today.date && m < today.minutes + lead) continue
     const a = instant(date, m - buf).getTime()
     const b = instant(date, m + duration + buf).getTime()

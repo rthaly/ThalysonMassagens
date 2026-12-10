@@ -68,8 +68,8 @@ const C = {
   DAYS: 14,
 };
 // Preços dos planos vêm de lib/pricing.ts (fonte única; o servidor cobra os
-// mesmos valores). Mensal −10% (não acumula); pacotes P2 −10% / P4 −15% /
-// P6 −20%. A compra fecha no checkout do Mercado Pago — nunca no
+// mesmos valores). Mensal −15% (não acumula); pacotes P2 −15% / P4 −20% /
+// P6 −25%. A compra fecha no checkout do Mercado Pago — nunca no
 // WhatsApp. O mensal é pago mês a mês, sem cobrança automática (não é
 // assinatura recorrente).
 const MONTHLY_PRICE = PRECO_MENSAL;
@@ -153,7 +153,7 @@ const T: Record<Lang, Record<string, string>> = {
     plH: 'Planos e pacotes', plS: 'Vem sempre? Sai mais barato. Plano mensal por sessão e pacotes de 2, 4 ou 6 sessões — tudo pago no checkout do Mercado Pago.', plMensal: 'Plano mensal', plPerMonth: '/mês', plOnePerMonth: '1 sessão por mês', plNoAcc: 'Não acumula', plWantMonthly: 'Quero o Mensal', plPack: 'Pacote {n}', plValid: 'Vale por {m} meses', plWantPack: 'Quero o Pacote {n}', plNote: 'Mensal não acumula e é pago mês a mês no checkout do Mercado Pago, sem cobrança automática. Pacotes valem 2, 4 ou 6 meses a partir do pagamento. Avulsa: Relaxante R$ 180, Sensitiva R$ 250, Mix R$ 390.', plGift: 'Vale-presente', plGiftD: 'A partir de R$ 130, para qualquer sessão. Combinado no WhatsApp.',
     min: 'min', flowH: 'O que acontece', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'com cupom', pixHint: 'no Pix',
     oSingle: 'Só esta sessão', oSingleD: 'Paga uma vez, sem compromisso. Aceita o cupom RELAX25.',
-    oMonthly: 'Plano mensal', oMonthlyD: '1 sessão por mês, 10% off. Você marca a 1ª agora e paga mês a mês no checkout do Mercado Pago.',
+    oMonthly: 'Plano mensal', oMonthlyD: '1 sessão por mês, 15% off. Você marca a 1ª agora e paga mês a mês no checkout do Mercado Pago.',
     save: 'Economia de', was: 'De', listen: 'Ouvir descrição', pause: 'Pausar', resume: 'Continuar', stopA: 'Parar',
     noTts: 'Seu navegador não tem suporte para áudio.',
     skip: 'Ir para o conteúdo', legalNav: 'Documentos legais',
@@ -188,8 +188,7 @@ const T: Record<Lang, Record<string, string>> = {
     chatQ: 'Ficou com alguma dúvida antes de marcar?', chatBtn: 'Falar no WhatsApp', chatMsg: 'Oi Thalyson! Vi seu site e queria tirar uma dúvida sobre a massagem.',
     revH: 'Quem já passou por aqui', revS: 'Comentários enviados via WhatsApp de quem já relaxou comigo.', revMore: 'Ver mais avaliações ({n})', revLess: 'Mostrar menos', revBtn: 'Avaliar no Google',
     aboutH: 'Quem vai te atender', aboutR: 'Atendimento direto comigo, sem intermediários',
-    about1: 'Tenho 30 anos, sou do interior de SP e cheguei em São Paulo há menos de 1 ano. Ainda estou me instalando e conhecendo a cidade, então meu atendimento é bem direto e sem luxo de clínica: uma suíte residencial simples e reservada na Bela Vista para você desligar da correria.',
-    about2: 'Suíte simples e reservada, com maca de madeira e horário só seu.', seeProfile: 'Ver detalhes do espaço',
+    about1: 'Massoterapeuta em São Paulo. Atendimento direto comigo, sem intermediários e sem pressa.', about2: 'Suíte simples e reservada, com maca de madeira e horário só seu.', seeProfile: 'Ver detalhes do espaço',
     faqH: 'Dúvidas diretas', faqS: 'Toque em uma pergunta ou escreva a sua. O assistente responde na hora, com os avisos do dia.', faqOwn: 'Escrever minha dúvida',
     
     q2: 'E se eu precisar remarcar?',
@@ -282,10 +281,10 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Choose your session', s2: 'How you want it', s3: 'Day, time and your name', s4: 'Review and confirm',
-    payMpBtn: 'Pay with Mercado Pago', payMpNote: 'You pay in the Mercado Pago checkout — Pix, card in full or in installments. Then you come back here with everything confirmed.', payMpWait: 'Opening the Mercado Pago checkout...', payMpErr: 'Could not open the Mercado Pago checkout now. Try again or message me on WhatsApp.', payMpSignal: 'You pay the {v} deposit now; the remaining {r} only after the session.', payMpPlan: 'You pay the full {v} at once.', paidMp: 'paid with Mercado Pago', payCheck: 'I already paid — check now', payRetry: 'Try again', payReturnPendingH: 'Payment pending', payReturnPendingP: 'Mercado Pago has not confirmed the payment yet. If you already paid there, tap check now.', payReturnErrH: 'Payment not completed', payReturnErrP: 'Nothing was charged. You can try again.',
+    payMpBtn: 'Pay with Mercado Pago', payMpNote: 'You pay in the Mercado Pago checkout — Pix, card in full or in installments. Then you come back here with everything confirmed.', payMpWait: 'Opening the Mercado Pago checkout...', payMpErr: 'Could not open the Mercado Pago checkout now. Try again or message me on WhatsApp.', payMpSignal: 'You pay the {v} deposit now; the remaining {r} only after the session.', payMpTotal: 'You pay the full {v} now. Nothing to pay on the day.', payMpPlan: 'You pay the full {v} at once.', paidMp: 'paid with Mercado Pago', payCheck: 'I already paid — check now', payRetry: 'Try again', payReturnPendingH: 'Payment pending', payReturnPendingP: 'Mercado Pago has not confirmed the payment yet. If you already paid there, tap check now.', payReturnErrH: 'Payment not completed', payReturnErrP: 'Nothing was charged. You can try again.',
     min: 'min', flowH: 'What happens', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'with coupon', pixHint: 'on Pix',
     oSingle: 'Just this session', oSingleD: 'Pay once, no commitment. The RELAX25 coupon works.',
-    oMonthly: 'Monthly plan', oMonthlyD: '1 session a month, 10% off. Book the 1st now and pay month by month in the Mercado Pago checkout.',
+    oMonthly: 'Monthly plan', oMonthlyD: '1 session a month, 15% off. Book the 1st now and pay month by month in the Mercado Pago checkout.',
     save: 'You save', was: 'Was', listen: 'Listen to description', pause: 'Pause', resume: 'Resume', stopA: 'Stop',
     voiceLow: 'Adapted voice mode for this device', noTts: 'Your browser does not support audio narration.',
     skip: 'Skip to content', legalNav: 'Legal documents',
@@ -320,8 +319,7 @@ const T: Record<Lang, Record<string, string>> = {
     chatQ: 'Have a question before booking?', chatBtn: 'Chat on WhatsApp', chatMsg: 'Hi Thalyson! I saw your site and have a quick question about the massage.',
     revH: 'Client feedback', revS: 'Notes sent on WhatsApp by people who came for a session.', revMore: 'See more reviews ({n})', revLess: 'Show less', revBtn: 'Review on Google',
     aboutH: 'Who will see you', aboutR: 'Direct service with me, no middlemen',
-    about1: 'I’m 30, from upstate SP, and moved to São Paulo less than a year ago. I’m still settling in and getting to know the city, so my service is straightforward without fake clinic luxury—a simple, private suite in Bela Vista for you to unplug.',
-    about2: 'A simple, private suite with a wooden table and a time slot just for you.', seeProfile: 'See space details',
+    about1: 'Massage therapist in São Paulo. Direct care with me, no middlemen, no rush.', about2: 'A simple, private suite with a wooden table and a time slot just for you.', seeProfile: 'See space details',
     faqH: 'Straight answers', faqS: 'Tap a question or write your own. The assistant answers right away, with today\'s notices.', faqOwn: 'Write my question',
     
     q2: 'What if I need to reschedule?',
@@ -414,10 +412,10 @@ const T: Record<Lang, Record<string, string>> = {
     
     
     s1: 'Elige la sesión', s2: 'Cómo lo quieres', s3: 'Día, hora y tu nombre', s4: 'Revisa y confirma',
-    payMpBtn: 'Pagar con Mercado Pago', payMpNote: 'Pagas en el checkout de Mercado Pago — Pix, tarjeta al contado o en cuotas. Después vuelves aquí con todo confirmado.', payMpWait: 'Abriendo el checkout de Mercado Pago...', payMpErr: 'No pude abrir el checkout de Mercado Pago ahora. Intenta de nuevo o escríbeme por WhatsApp.', payMpSignal: 'Pagas la seña de {v} ahora; el resto, {r}, solo después de la sesión.', payMpPlan: 'Pagas el total de {v} de una vez.', paidMp: 'pagado con Mercado Pago', payCheck: 'Ya pagué — verificar ahora', payRetry: 'Intentar de nuevo', payReturnPendingH: 'Pago pendiente', payReturnPendingP: 'Mercado Pago aún no confirmó el pago. Si ya pagaste allí, toca verificar.', payReturnErrH: 'Pago no completado', payReturnErrP: 'No se cobró nada. Puedes intentar de nuevo.',
+    payMpBtn: 'Pagar con Mercado Pago', payMpNote: 'Pagas en el checkout de Mercado Pago — Pix, tarjeta al contado o en cuotas. Después vuelves aquí con todo confirmado.', payMpWait: 'Abriendo el checkout de Mercado Pago...', payMpErr: 'No pude abrir el checkout de Mercado Pago ahora. Intenta de nuevo o escríbeme por WhatsApp.', payMpSignal: 'Pagas la seña de {v} ahora; el resto, {r}, solo después de la sesión.', payMpTotal: 'Pagas el total de {v} ahora. Nada que pagar el día de la sesión.', payMpPlan: 'Pagas el total de {v} de una vez.', paidMp: 'pagado con Mercado Pago', payCheck: 'Ya pagué — verificar ahora', payRetry: 'Intentar de nuevo', payReturnPendingH: 'Pago pendiente', payReturnPendingP: 'Mercado Pago aún no confirmó el pago. Si ya pagaste allí, toca verificar.', payReturnErrH: 'Pago no completado', payReturnErrP: 'No se cobró nada. Puedes intentar de nuevo.',
     min: 'min', flowH: 'Qué pasa', firstBadge: 'RELAX25: R$ 25 off', firstShort: 'con cupón', pixHint: 'en Pix',
     oSingle: 'Solo esta sesión', oSingleD: 'Pagas una vez, sin compromiso. Acepta el cupón RELAX25.',
-    oMonthly: 'Plan mensual', oMonthlyD: '1 sesión por mes, 10% dto. Reservas la 1ª ahora y pagas mes a mes en el checkout de Mercado Pago.',
+    oMonthly: 'Plan mensual', oMonthlyD: '1 sesión por mes, 15% dto. Reservas la 1ª ahora y pagas mes a mes en el checkout de Mercado Pago.',
     save: 'Ahorro de', was: 'Antes', listen: 'Oír descripción', pause: 'Pausar', resume: 'Continuar', stopA: 'Detener',
     voiceLow: 'Audio adaptado para este dispositivo', noTts: 'Tu navegador no soporta narración en audio.',
     skip: 'Ir al contenido', legalNav: 'Documentos legales',
@@ -452,8 +450,7 @@ const T: Record<Lang, Record<string, string>> = {
     chatQ: '¿Te quedó alguna duda antes de reservar?', chatBtn: 'Hablar por WhatsApp', chatMsg: '¡Hola Thalyson! Vi tu sitio y quería hacerte una consulta sobre el masaje.',
     revH: 'Quienes ya pasaron por aquí', revS: 'Comentarios enviados por WhatsApp de quienes ya vinieron a una sesión.', revMore: 'Ver más reseñas ({n})', revLess: 'Mostrar menos', revBtn: 'Reseñar en Google',
     aboutH: 'Quién te atiende', aboutR: 'Atención directa conmigo, sin intermediarios',
-    about1: 'Tengo 30 años, soy del interior de SP y llegué a São Paulo hace menos de 1 año. Todavía me estoy instalando y conociendo la ciudad, así que mi atención es directa y sin lujo falso de clínica: una suite residencial simple y reservada en Bela Vista para desconectar.',
-    about2: 'Suite simple y reservada, con camilla de madera y horario solo para ti.', seeProfile: 'Ver detalles del espacio',
+    about1: 'Masoterapeuta en São Paulo. Atención directa conmigo, sin intermediarios y sin prisa.', about2: 'Suite simple y reservada, con camilla de madera y horario solo para ti.', seeProfile: 'Ver detalles del espacio',
     faqH: 'Dudas directas', faqS: 'Toca una pregunta o escribe la tuya. El asistente responde al instante, con los avisos del día.', faqOwn: 'Escribir mi duda',
     
     q2: '¿Y si necesito reprogramar?',
@@ -599,8 +596,8 @@ export const REVIEWS: Record<Lang, ReviewItem[]> = HOME_REVIEWS;
 
 const dr = (p: { min: number; max: number }, l?: Lang) => (p.max > p.min ? `${p.min} ${l === 'en' ? 'to' : 'a'} ${p.max}` : `${p.min}`);
 const MASSAGES = PACKAGES.filter((p) => p.combo > 0);
-// Planos RASSAMA por sessão (decisão do dono, 2026-12-09): mensal −10% (não acumula),
-// pacotes P2 −10% / P4 −15% / P6 −20%, válidos 2/4/6 meses. Pagos no checkout do Mercado Pago.
+// Planos RASSAMA por sessão (decisão do dono, 2026-12-09): mensal −15% (não acumula),
+// pacotes P2 −15% / P4 −20% / P6 −25%, válidos 2/4/6 meses. Pagos no checkout do Mercado Pago.
 const PLANOS_MENSAIS = (['classica', 'sensitiva', 'completa'] as const).map((id) => ({
   id, mensal: PRECO_MENSAL[id], avulsa: SESSOES_CATALOGO.find((x) => x.slug === id)?.valor ?? 0,
 }));
@@ -685,7 +682,7 @@ function buildSlots(date: Date, dur: number, isHome: boolean, now: Date, busy: B
   const spMidnight = new Date(`${dateKey(date)}T00:00:00-03:00`).getTime();
   const buf = isHome ? TRAVEL_BUFFER : 0;
   const out: Slot[] = [];
-  for (let m = C.OPEN; m + dur <= C.LAST_END; m += C.STEP) {
+  for (let m = C.OPEN; m <= C.LAST_END; m += C.STEP) {
     const a = spMidnight + (m - buf) * 60000;
     const b = spMidnight + (m + dur + buf) * 60000;
     const clash = busy.some(([s, e]) => s < b && e > a);
@@ -1273,8 +1270,8 @@ const CSS = `
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
 .hero-side{display:none}.hero-photo-m{width:76px;height:76px;padding:3px;border-radius:50%;margin-bottom:18px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(22,20,18,.12)}.hero-photo-m img{object-position:50% 30%}@media(min-width:960px){.hero-photo-m{display:none}}
 @media(min-width:960px){.hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;align-items:center}.hero-side{display:block}}
-.pkg-grid{display:grid;grid-template-columns:1fr;gap:12px}
-@media(min-width:860px){.pkg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.pkg-grid{display:grid;grid-template-columns:1fr;gap:12px}/* Ajustes dez/2026: preços em Inter, centralização e celular com uma mão só */.font-inter{font-family:var(--f-inter),'Inter',system-ui,sans-serif}section[id] .ttl{text-align:center}#avaliacoes .btn-row{max-width:560px;margin-inline:auto}.pay-opt{display:flex;flex-direction:column;gap:4px;width:100%;min-height:56px;padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;background:transparent;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}.pay-opt strong{font-size:16px}.pay-opt span{font-size:13px;color:var(--mute)}.pay-opt-on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}.bar .btn-ui{min-height:56px}@media (max-width:640px){.hero-chips{display:grid;grid-template-columns:1fr 1fr}.hero-chips li:last-child{grid-column:1/-1;justify-self:center}.wiz-nav{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;background:var(--bg);padding:12px 0}}
+@media(min-width:860px){.pkg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 .wiz-shell{display:grid;grid-template-columns:1fr;gap:28px}
 .wiz-aside{display:none}
 @media(min-width:960px){.wiz-shell.with-aside{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:start;gap:32px}.wiz-aside{display:block;position:sticky;top:88px}}
@@ -1421,7 +1418,7 @@ export default function App() {
   const [retorno, setRetorno] = useState<{ tipo: 'sucesso' | 'pendente' | 'erro'; paymentId: string } | null>(null);
   const retornoRef = useRef<{ tipo: 'sucesso' | 'pendente' | 'erro'; paymentId: string } | null>(null);
   const [payErr, setPayErr] = useState('');
-  const [payGerando, setPayGerando] = useState(false);
+  const [payGerando, setPayGerando] = useState(false); const [payChoice, setPayChoice] = useState<'sinal' | 'total'>('sinal');
   const [payVerificando, setPayVerificando] = useState(false);  const [gateErr, setGateErr] = useState('');
   const [optIn, setOptIn] = useState(false);
   const [hp, setHp] = useState('');
@@ -1558,7 +1555,7 @@ export default function App() {
 
   const invoice = useMemo(() => {
     const dur = pkg.min;
-    // Avulsa: preço da sessão menos cupom (só RELAX25). Plano: preço fixo do
+    // Avulsa: preço da sessão menos cupom (só RELAX25); sinal R$ 40 ou total, conforme a escolha. Plano: preço fixo do
     // plano, sem cupom — pago integral no Pix (sinal = total, resto 0).
     const fullUnitsPrice = hasPlan ? planPrice : pkg.price;
     const planDiscount = hasPlan ? planSessions * pkg.price - planPrice : 0;
@@ -1568,7 +1565,7 @@ export default function App() {
     }
     discount = Math.min(discount, pkg.price);
     const total = fullUnitsPrice - discount;
-    const sinal = hasPlan ? total : Math.min(C.SIGNAL, total);
+    const sinal = hasPlan || payChoice === 'total' ? total : Math.min(C.SIGNAL, total);
     const rest = total - sinal;
     const saved = planDiscount + discount;
     return {
@@ -1583,7 +1580,7 @@ export default function App() {
       durMax: dur + (pkg.max - pkg.min),
       saved,
     };
-  }, [pkg, isMonthly, planPrice, planSessions, hasPlan, isSolo, coupon.applied, coupon.value]);
+  }, [pkg, isMonthly, planPrice, planSessions, hasPlan, isSolo, coupon.applied, coupon.value, payChoice]);
 
   const todayKey = dateKey(now);
   const days = useMemo(() => {
@@ -1776,7 +1773,7 @@ export default function App() {
           nome: data.name.trim(),
           whatsapp: zapDigitos,
           ...(hasPlan ? { plano: planId } : {}),
-          ...(!hasPlan && coupon.applied ? { cupom: coupon.applied } : {}),
+          ...(!hasPlan && coupon.applied ? { cupom: coupon.applied } : {}), ...(!hasPlan ? { pagamento: payChoice } : {}),
         }),
       });
       const j = (await r.json()) as { preferenceId?: string; initPoint?: string; erro?: string };
@@ -1936,7 +1933,7 @@ export default function App() {
       const raw = store.get(DRAFT_KEY);
       if (!raw) return;
       const d = JSON.parse(raw) as Draft;
-      const stillValid = d && Date.now() - d.at < DRAFT_TTL && PACKAGES.some((p) => p.id === d.packageId) && (!d.date || d.date >= dateKey(spNow()));
+      const stillValid = d && Date.now() - d.at < DRAFT_TTL && PACKAGES.some((p) => p.id === d.packageId) && (!d.date || d.date > dateKey(spNow()) || (d.date === dateKey(spNow()) && (!d.time || toMin(d.time) > spNow().minutes)));
       if (stillValid) setDraft(d); else store.del(DRAFT_KEY);
     } catch { store.del(DRAFT_KEY); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2030,7 +2027,7 @@ export default function App() {
   }
 
   return (
-    <div className="app" data-theme={theme} style={{ paddingBottom: showBar ? 96 : 24 }}>
+    <div className="app" data-theme={theme} style={{ paddingBottom: showBar ? 128 : 24 }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
 
       {toast && <div role="status" aria-live="polite" className="fixed left-1/2 -translate-x-1/2 px-6 py-3 rounded-full text-sm font-semibold text-center shadow-xl" style={{ top: 80, zIndex: 200, maxWidth: '90vw', background: 'var(--ink)', color: 'var(--bg)' }}>{toast}</div>}
@@ -2080,7 +2077,7 @@ export default function App() {
                 <Reveal delay={200}><p className="text-lg leading-relaxed mb-6 max-w-md c-mute">{isReturning ? t('smartSub') : t('sub')}</p></Reveal>
                 <Reveal delay={300}>
                   <ul className="hero-chips">
-                    <li><Icon name="tag" size={16} /> <span className="numw">{t('fromM')} {money(minMassagePrice)}</span></li>
+                    <li><Icon name="tag" size={16} /> <span className="font-inter numw">{t('fromM')} {money(minMassagePrice)}</span></li>
                     <li><Icon name="clock" size={16} /> {t('heroHours')}</li>
                     <li><Icon name="star" size={16} /> <span className="numw">{allReviews.length} {t('heroRev')}</span></li>
                   </ul>
@@ -2110,38 +2107,7 @@ export default function App() {
             </div>
           </section>
 
-          <section id="avaliacoes" className="mb-24 scroll-mt-20" aria-labelledby="rv-sec">
-            <Title id="rv-sec" className="text-[30px] md:text-[38px] mb-1">{t('revH')}</Title>
-            <Reveal delay={100}><p className="text-sm mb-6 c-mute">{t('revS')}</p></Reveal>
-            <div className="rev-grid">
-              {visibleReviews.map((r, i) => (
-                <Reveal key={`${r.name}-${i}`} delay={(i % 3) * 80} className="h-full">
-                  <figure className="glass-rev rev-card h-full">
-                    <div className="rev-stars" role="img" aria-label={`${r.stars}/5`}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <svg key={n} width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ opacity: n <= r.stars ? 1 : 0.25 }}><path d={ICONS.star} /></svg>
-                      ))}
-                    </div>
-                    <blockquote className="text-[15px] leading-relaxed c-ink">{r.text}</blockquote>
-                    <figcaption className="rev-by">
-                      <span className="glass-avatar" aria-hidden="true">{r.initials}</span>
-                      <span className="min-w-0"><strong className="block text-sm leading-tight c-ink">{r.name}</strong><span className="block text-xs c-mute">{r.tag}, {r.when}</span></span>
-                    </figcaption>
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
-            <div className="btn-row mt-6">
-              {allReviews.length > 3 && (
-                <Button onClick={() => { vibrate(10); setShowAllReviews((v) => !v); }} className="btn-ui btn-g btn-md">
-                  {showAllReviews ? t('revLess') : t('revMore').replace('{n}', String(allReviews.length))}
-                </Button>
-              )}
-              <Button asChild className="btn-ui btn-g btn-md">
-                <a href={C.REVIEW_LINK} target="_blank" rel="noopener noreferrer"><Icon name="star" size={16} /> {t('revBtn')}</a>
-              </Button>
-            </div>
-          </section>
+          
 
           <section id="sessoes" className="mb-24 scroll-mt-20" aria-labelledby="ss-h">
             <Title id="ss-h" className="text-[30px] md:text-[40px] mb-2">{t('ssH')}</Title>
@@ -2166,7 +2132,7 @@ export default function App() {
                       <p className="show-for">{t(`ssFor_${p.id}`)}</p>
                       <ol className="show-flow">{L.flow.map((st) => <li key={st}><Icon name="check" size={15} /><span>{st}</span></li>)}</ol>
                       <div className="show-price">
-                        <span className="serif text-[30px] leading-none num">{money(p.price)}</span>
+                        <span className="font-inter text-[30px] leading-none num">{money(p.price)}</span>
                         <span className="text-xs c-ok font-bold num">{t('withCoupon').replace('{v}', money(p.price - C.COUPONS.RELAX25))}</span>
                       </div>
                       <Button onClick={() => chooseFromShow(p.id)} className="btn-ui btn-p w-full">{t('ssPick')}</Button>
@@ -2178,69 +2144,9 @@ export default function App() {
             <p className="text-sm mt-6 c-mute">{t('ssAparo')} <a href={aparoWa()} target="_blank" rel="noopener noreferrer" className="lnk-ui" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>{t('ssAparoBtn')}</a></p>
           </section>
 
-          <section id="planos" className="mb-24 scroll-mt-20" aria-labelledby="pl-h">
-            <Title id="pl-h" className="text-[30px] md:text-[40px] mb-2">{t('plH')}</Title>
-            <Reveal delay={100}><p className="mb-8 c-mute max-w-xl">{t('plS')}</p></Reveal>
-            <div className="show-grid">
-              {PLANOS_MENSAIS.map((pl) => {
-                const pkgName = (PACKAGES.find((p) => p.id === pl.id) || PACKAGES[1]).L[lang].title;
-                return (
-                  <article key={pl.id} className="show-card glass-ui">
-                    <div>
-                      <h3 className="serif text-[26px] leading-tight">{t('plMensal')}</h3>
-                      <p className="text-sm c-mute">{pkgName}</p>
-                    </div>
-                    <div className="show-price">
-                      <span className="serif text-[30px] leading-none num">{money(pl.mensal)}<span className="text-[16px]"> {t('plPerMonth')}</span></span>
-                      <span className="text-xs c-mute num"><s>{money(pl.avulsa)}</s></span>
-                      <span className="text-xs c-ok font-bold num">−10%</span>
-                    </div>
-                    <ul className="text-sm space-y-1 c-mute">
-                      <li className="flex items-center gap-2"><Icon name="check" size={15} /> {t('plOnePerMonth')}</li>
-                      <li className="flex items-center gap-2"><Icon name="check" size={15} /> {t('plNoAcc')}</li>
-                    </ul>
-                    <Button onClick={() => openPlan(pl.id, 'monthly')} className="btn-ui btn-p w-full">{t('plWantMonthly')}</Button>
-                  </article>
-                );
-              })}
-            </div>
-            <div className="show-grid mt-6">
-              {PACOTES.map((pc) => (
-                <article key={pc.n} className="show-card glass-ui">
-                  <div>
-                    <h3 className="serif text-[26px] leading-tight">{t('plPack').replace('{n}', String(pc.n))}</h3>
-                    <p className="text-sm c-mute">{t('plValid').replace('{m}', String(pc.meses))} · −{Math.round(pc.desc * 100)}%</p>
-                  </div>
-                  <ul className="text-sm space-y-1 c-mute">
-                    {PLANOS_MENSAIS.map((pl) => {
-                      const pkgName = (PACKAGES.find((p) => p.id === pl.id) || PACKAGES[1]).L[lang].title;
-                      return <li key={pl.id} className="flex items-center justify-between gap-2"><span>{pkgName}</span><strong className="num c-ink">{money(pc.precos[pl.id])}</strong></li>;
-                    })}
-                  </ul>
-                  <Button onClick={() => openPlan(null, packIdForN(pc.n))} className="btn-ui btn-g w-full">{t('plWantPack').replace('{n}', String(pc.n))}</Button>
-                </article>
-              ))}
-            </div>
-            <p className="text-sm mt-6 c-mute">{t('plNote')} {t('plGift')}: {t('plGiftD')}</p>
-          </section>
+          <section id="planos" className="mb-24 scroll-mt-20" aria-labelledby="pl-h"><Title id="pl-h" className="text-[30px] md:text-[40px] mb-2">{t('plH')}</Title><Reveal delay={100}><p className="mb-6 c-mute max-w-xl">{t('plS')}</p></Reveal><div className="card-flat p-6"><p className="leading-relaxed mb-2">Mensal: a partir de <strong className="font-inter num">{money(PRECO_MENSAL.classica)}</strong> por sessão (−15%).</p><p className="leading-relaxed mb-4 c-mute">Pacotes de 2, 4 e 6 sessões com 15%, 20% e 25% off — tudo pago no checkout do Mercado Pago.</p><Button onClick={() => { vibrate(10); goBook(); }} className="btn-ui btn-p btn-md">Ver planos e pacotes</Button></div></section>
 
-          <section id="como-funciona" className="mb-24 scroll-mt-20" aria-labelledby="how-h">
-            <Title id="how-h" className="text-[30px] md:text-[40px] mb-2">{t('howH')}</Title>
-            <Reveal delay={100}><p className="mb-8 c-mute">{t('howS')}</p></Reveal>
-            <ul className="arrive-grid">
-              {([['map', 'ar1'], ['idcard', 'ar2'], ['droplet', 'ar3'], ['card', 'ar4']] as [IconName, string][]).map(([ic, k], i) => (
-                <li key={k}>
-                  <Reveal delay={i * 70} className="arrive-item glass-ui h-full">
-                    <span className="arrive-ico" aria-hidden="true"><Icon name={ic} size={20} /></span>
-                    <div className="min-w-0">
-                      <p className="font-semibold mb-1">{t(`${k}T`)}</p>
-                      <p className="text-sm leading-relaxed c-mute">{t(`${k}D`)}</p>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {/* Seção "Antes de vir" removida na limpeza da home (dez/2026). */}
 
           <section id="sobre" className="mb-24 scroll-mt-20" aria-labelledby="ab">
             <Reveal>
@@ -2263,24 +2169,7 @@ export default function App() {
             </Reveal>
           </section>
 
-          <section className="mb-20" aria-labelledby="fq">
-            <Title id="fq" className="text-[30px] md:text-[38px] mb-2">{t('faqH')}</Title>
-            <Reveal delay={100}><p className="mb-5 c-mute">{t('faqS')}</p></Reveal>
-            <Reveal>
-              <div className="ask-list">
-                {(['q2', 'q3', 'q5', 'q6'] as const).map((q) => (
-                  <button key={q} type="button" className="ask-ui" onClick={() => { vibrate(10); safeTrack('duvida_pergunta', { q }); setAsk({ q: t(q), k: Date.now() }); }}>
-                    <span className="min-w-0">{t(q)}</span>
-                    <Icon name="chat" size={16} />
-                  </button>
-                ))}
-                <button type="button" className="ask-ui ask-own" onClick={() => { vibrate(10); setAsk({ q: '', k: Date.now() }); }}>
-                  <span className="min-w-0 font-semibold">{t('faqOwn')}</span>
-                  <Icon name="chat" size={16} />
-                </button>
-              </div>
-            </Reveal>
-          </section>
+          {/* Seção "Dúvidas diretas" removida na limpeza da home (dez/2026); o chat flutuante cobre as dúvidas. */}
 
           {draft && !chosen && (
             <Reveal className="mb-10">
@@ -2336,60 +2225,7 @@ export default function App() {
                   <StepHead n={1} title={t('s1')} done={chosen} />
                   <p className="text-sm mb-5 -mt-3 c-mute">{t('sessS')}</p>
                   {!chosen && data.date && data.time && <p className="pre-pick" role="status"><span className="dot" aria-hidden="true" /> {t('prePick').replace('{d}', `${dayName(data.date, days.findIndex((x) => sameDay(x.d, data.date as Date)))} ${data.time}`)}</p>}
-                  {quiz.step === 0 ? (
-                    <div className="quiz-inline glass-ui">
-                      <div className="min-w-0">
-                        <p className="font-semibold leading-snug">{t('quizH')}</p>
-                        <p className="text-sm c-mute">{t('quizS')}</p>
-                      </div>
-                      <Button onClick={() => { vibrate(10); setQuiz({ step: 1, need: '', first: '', freq: '' }); safeTrack('quiz_iniciado'); }} className="btn-ui btn-g btn-sm"><Icon name="sparkle" size={16} /> {t('quizStart')}</Button>
-                    </div>
-                  ) : (
-                    <Card className="p-5 sm:p-7 mb-5">
-                {quiz.step >= 1 && quiz.step <= 2 && (
-                  <div className="rise" key={quiz.step} aria-live="polite">
-                    <p className="text-xs font-bold uppercase tracking-wider c-mute mb-2 numw">{t('quizStep').replace('{a}', String(quiz.step)).replace('{b}', '2')}</p>
-                    <div className="h-1 rounded-full mb-5 overflow-hidden" style={{ background: 'var(--line)' }}><div className="h-full" style={{ width: `${(quiz.step / 2) * 100}%`, background: 'var(--acc)', transition: 'width .3s' }} /></div>
-                    <h2 id="quiz-h" className="serif text-[24px] md:text-[30px] leading-tight mb-5">{t(quiz.step === 1 ? 'quizQ1' : 'quizQ3')}</h2>
-                    <div className="grid sm:grid-cols-2 gap-3">
-                      {(quiz.step === 1
-                        ? [['muscle', 'quizA1a'], ['relax', 'quizA1b'], ['intense', 'quizA1c'], ['aparo', 'quizA1d']]
-                        : [['once', 'quizA3a'], ['routine', 'quizA3b']]
-                      ).map(([v, k]) => (
-                        <button key={v} type="button" className="chip-ui" style={{ justifyContent: 'flex-start', textAlign: 'left', padding: '16px 18px', fontSize: 15.5 }}
-                          onClick={() => answerQuiz(quiz.step === 1 ? { need: v } : { freq: v })}>
-                          {t(k)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {quizResult && (
-                  <div className="rise" aria-live="polite">
-                    <p className="text-xs font-bold uppercase tracking-wider c-ok mb-2">{t('quizRes')}</p>
-                    <div className="flex flex-wrap items-baseline justify-between gap-3 mb-3">
-                      <h2 id="quiz-h" className="serif text-[30px] md:text-[38px] leading-tight">{quizResult.p.L[lang].title}</h2>
-                      <span className="serif text-[26px] num" style={{ color: 'var(--acc)' }}>
-                        {quizResult.plan === 'monthly'
-                          ? <>{money(quizResult.monthly)} <span className="text-sm c-mute">{t('plPerMonth')}</span></>
-                          : money(getVisualPrice(quizResult.p.price).finalPrice)}
-                      </span>
-                    </div>
-                    <p className="leading-relaxed mb-3">{quizResult.p.L[lang].subtitle}</p>
-                    <ul className="text-sm space-y-1 mb-6 c-mute">
-                      <li className="flex items-center gap-2"><Icon name="clock" size={15} /> <span className="num">{dr(quizResult.p, lang)} {t('min')}</span></li>
-                      {quizResult.plan === 'monthly' && <li className="flex items-center gap-2 c-ok"><Icon name="check" size={15} /> {t('quizPlan').replace('{v}', money(quizResult.monthly))}</li>}
-                      {quizResult.plan === 'single' && !isReturning && quizResult.p.id !== 'aparo_solo' && <li className="flex items-center gap-2 c-ok"><Icon name="check" size={15} /> {t('quizFirst')}</li>}
-                      {nextFree && <li className="flex items-center gap-2"><span className="dot" aria-hidden="true" /> {t('nextFree')}: <strong className="c-ink num">{nextLabel}</strong></li>}
-                    </ul>
-                    <div className="btn-row">
-                      <Button onClick={applyQuiz} className="btn-ui btn-p btn-md">{t('quizGo')}</Button>
-                      <Button onClick={() => setQuiz({ step: 0, need: '', first: '', freq: '' })} className="btn-ui btn-g btn-md">{t('close')}</Button>
-                    </div>
-                  </div>
-                )}
-                    </Card>
-                  )}
+                  {/* Quiz "Descobrir minha sessão" removido na limpeza da home (dez/2026). */}
                   <RadioGroup value={data.packageId} onValueChange={pickPkg} aria-label={t('s1')} className="pkg-grid">
                     {PACKAGES.filter((p) => p.id !== 'aparo_solo').map((p, i) => {
                       const on = data.packageId === p.id;
@@ -2425,7 +2261,7 @@ export default function App() {
                                   <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-s2 num">{dr(p, lang)} {t('min')}</span>
                                 </div>
                                 <div className="pkg-price num">
-                                  <span className="serif text-[22px] sm:text-[24px] leading-none font-semibold" style={{ color: on ? `rgb(${rgb})` : 'var(--acc)' }}>{money(p.price)}</span>
+                                  <span className="font-inter text-[22px] sm:text-[24px] leading-none font-semibold" style={{ color: on ? `rgb(${rgb})` : 'var(--acc)' }}>{money(p.price)}</span>
                                   {p.id !== 'aparo_solo' && <span className="text-xs c-ok font-bold">{t('withCoupon').replace('{v}', money(p.price - C.COUPONS.RELAX25))}</span>}
                                 </div>
                               </div>
@@ -2486,7 +2322,7 @@ export default function App() {
                                 <div className="flex justify-between items-start gap-3">
                                   <span className="font-bold leading-snug min-w-0 flex-1">{a}</span>
                                   <span className="text-right num">
-                                    <span className="serif text-[21px] sm:text-[22px] block leading-none font-semibold" style={{ color: 'var(--acc)' }}>{money(price)}</span>
+                                    <span className="font-inter text-[21px] sm:text-[22px] block leading-none font-semibold" style={{ color: 'var(--acc)' }}>{money(price)}</span>
                                     {was > price && <span className="block text-xs mt-1"><s className="c-mute">{money(was)}</s></span>}
                                   </span>
                                 </div>
@@ -2650,7 +2486,7 @@ export default function App() {
                           <Separator />
                           <div className="flex justify-between items-baseline gap-3 pt-5">
                             <span className="c-mute min-w-0">{t('total')}</span>
-                            <span className="serif text-[34px] sm:text-[46px] leading-none font-light num">{money(invoice.total)}</span>
+                            <span className="font-inter text-[34px] sm:text-[46px] leading-none font-light num">{money(invoice.total)}</span>
                           </div>
                           {invoice.saved > 0 && <p className="mt-4 text-[15px] font-extrabold px-4 py-2.5 rounded-2xl c-ok numw" style={{ background: 'color-mix(in srgb,var(--ok) 15%,transparent)' }}>{t('saved')}: -{money(invoice.saved)}</p>}
                         </Card>
@@ -2676,7 +2512,7 @@ export default function App() {
                           {!ageOk && renderAge('age-ok')}
                         </div>
 
-                        {/* Pagamento: UM botão — Checkout Pro do Mercado
+                        {!hasPlan && (<div className="pay-step glass-ui" role="group" aria-label="Como quer pagar?"><p className="pay-h numw">Como quer pagar?</p><button type="button" onClick={() => setPayChoice('sinal')} aria-pressed={payChoice === 'sinal'} className={payChoice === 'sinal' ? 'pay-opt pay-opt-on' : 'pay-opt'}><strong>Só o sinal — {money(Math.min(C.SIGNAL, invoice.total))}</strong><span>Restante {money(invoice.total - Math.min(C.SIGNAL, invoice.total))} no dia, em Pix ou cartão</span></button><button type="button" onClick={() => setPayChoice('total')} aria-pressed={payChoice === 'total'} className={payChoice === 'total' ? 'pay-opt pay-opt-on' : 'pay-opt'}><strong>Valor total — {money(invoice.total)}</strong><span>Quitado agora, nada a pagar no dia</span></button></div>)} {/* Pagamento: UM botão — Checkout Pro do Mercado
                             Pago. A cliente paga lá dentro (Pix, cartão à
                             vista ou parcelado) e volta para o site. */}
                         <div className="btn-col">
@@ -2686,7 +2522,7 @@ export default function App() {
                           <p className="text-sm text-center c-mute">
                             {hasPlan
                               ? t('payMpPlan').replace('{v}', money(invoice.total))
-                              : t('payMpSignal').replace('{v}', money(invoice.sinal)).replace('{r}', money(invoice.rest))}
+                              : payChoice === 'total' ? t('payMpTotal').replace('{v}', money(invoice.total)) : t('payMpSignal').replace('{v}', money(invoice.sinal)).replace('{r}', money(invoice.rest))}
                           </p>
                           <p className="text-xs text-center c-mute">{t('payMpNote')}</p>
                           {sendErr && <p className="err" role="alert">{sendErr}</p>}
@@ -2732,7 +2568,7 @@ export default function App() {
                     <div className="sep-ui" />
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-sm c-mute">Total</span>
-                      <strong className="serif text-3xl num">{money(invoice.total)}</strong>
+                      <strong className="font-inter text-3xl num">{money(invoice.total)}</strong>
                     </div>
                     <p className="text-xs c-mute numw">
                       {hasPlan
@@ -2748,6 +2584,37 @@ export default function App() {
               )}
               </div>
             )}
+          </section><section id="avaliacoes" className="mb-24 scroll-mt-20" aria-labelledby="rv-sec">
+            <Title id="rv-sec" className="text-[30px] md:text-[38px] mb-1">{t('revH')}</Title>
+            <Reveal delay={100}><p className="text-sm mb-6 c-mute">{t('revS')}</p></Reveal>
+            <div className="rev-grid">
+              {visibleReviews.map((r, i) => (
+                <Reveal key={`${r.name}-${i}`} delay={(i % 3) * 80} className="h-full">
+                  <figure className="glass-rev rev-card h-full">
+                    <div className="rev-stars" role="img" aria-label={`${r.stars}/5`}>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <svg key={n} width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ opacity: n <= r.stars ? 1 : 0.25 }}><path d={ICONS.star} /></svg>
+                      ))}
+                    </div>
+                    <blockquote className="text-[15px] leading-relaxed c-ink">{r.text}</blockquote>
+                    <figcaption className="rev-by">
+                      <span className="glass-avatar" aria-hidden="true">{r.initials}</span>
+                      <span className="min-w-0"><strong className="block text-sm leading-tight c-ink">{r.name}</strong><span className="block text-xs c-mute">{r.tag}, {r.when}</span></span>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
+            <div className="btn-row mt-6">
+              {allReviews.length > 3 && (
+                <Button onClick={() => { vibrate(10); setShowAllReviews((v) => !v); }} className="btn-ui btn-g btn-md">
+                  {showAllReviews ? t('revLess') : t('revMore').replace('{n}', String(allReviews.length))}
+                </Button>
+              )}
+              <Button asChild className="btn-ui btn-g btn-md">
+                <a href={C.REVIEW_LINK} target="_blank" rel="noopener noreferrer"><Icon name="star" size={16} /> {t('revBtn')}</a>
+              </Button>
+            </div>
           </section>
 
         </>)}
@@ -2763,11 +2630,11 @@ export default function App() {
           {SITE_NAME} • Bela Vista, São Paulo - SP<br />
           <span style={{ overflowWrap: 'anywhere' }}>{LEGAL.EMAIL}</span>
         </p>
-        <p className="mt-2 font-semibold">{t('adults')}</p>
+        {/* Aviso de 18+ removido do rodapé: a confirmação de idade fica só no agendamento. */}
         <p className="mt-5 pt-4" style={{ borderTop: '1px solid var(--line)' }}>
           {t('builtBy')}{' '}
-          <a href={C.PORTFOLIO} target="_blank" rel="noopener noreferrer" className="lnk-ui c-ink" style={{ display: 'inline-block', padding: '13px 6px' }}>
-            Thalyson Design
+          <a href="https://wemake.app.br" target="_blank" rel="noopener noreferrer" className="lnk-ui c-ink" style={{ display: 'inline-block', padding: '13px 6px' }}>
+            wemake.app.br
           </a>
         </p>
       </footer>
@@ -2777,7 +2644,7 @@ export default function App() {
           <div className="max-w-5xl mx-auto flex items-center gap-4">
             <div className="flex-1 min-w-0">
               <p className="text-xs leading-tight c-mute truncate">{chosen ? pt.title : t('fromM')}</p>
-              <p className="serif text-xl sm:text-2xl leading-none num">
+              <p className="font-inter text-xl sm:text-2xl leading-none num">
                 {money(chosen ? (view >= 2 ? invoice.total : getVisualPrice(pkg.price).finalPrice) : minVisual.finalPrice)}
               </p>
             </div>

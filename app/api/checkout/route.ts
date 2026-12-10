@@ -7,7 +7,7 @@
 // Nada de formulário de cartão no site, nada de QR Pix no site.
 //
 // Dois tipos de compra, mesmo mecanismo:
-//   - avulsa: cobra SÓ o sinal (R$ 40); resto depois da sessão.
+//   - avulsa: cobra SÓ o sinal (R$ 40) ou o TOTAL, se a cliente pagar tudo; resto depois da sessão.
 //   - plano (monthly/pack2/pack4/pack6): cobra o TOTAL do plano, pago de
 //     uma vez. O mensal NÃO é assinatura recorrente — é pago mês a mês,
 //     uma compra por mês, sem cobrança automática.
@@ -28,7 +28,7 @@
 //     completa R$ 390 (80 min), aparo_solo R$ 130 (45 min)
 //   - cupom RELAX25 = −R$ 25 nas 4 sessões, válido até 30/12/2026 —
 //     NÃO vale para planos (já têm desconto)
-//   - avulsa: sinal = min(40, total com desconto); resto = total − sinal
+//   - avulsa: sinal = min(40, total com desconto) ou total integral (pagamento='total'); resto = total − sinal
 //   - plano: sinal = total (pagamento integral); resto = 0
 //   - horários 09h–22h, de hora em hora; agenda com até 14 dias de
 //     antecedência (mesma janela de lib/slots.ts)
@@ -133,14 +133,14 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (data < hoje) return erro('escolha uma data de hoje em diante', 400)
   if (data > addDays(hoje, 13)) return erro('agendamos com até 14 dias de antecedência', 400)
 
-  // 3. Hora — 09:00 às 21:00, de hora em hora (os slots são horários).
-  //    O fim da sessão (hora + duração) nunca passa das 22h — quem garante
-  //    isso é o freeSlots no passo 6; aqui só entra o formato e a faixa.
+  // 3. Hora — 09:00 às 22:00, de hora em hora (os slots são horários).
+  //    A sessão pode terminar depois das 22h (início às 22h termina 23h ou 23h20);
+  //    quem decide os horários livres é o freeSlots adiante — aqui só entra o formato e a faixa.
   const hora = typeof b.hora === 'string' ? b.hora : ''
   if (!HORA_RE.test(hora)) return erro('hora inválida', 400)
   const [horaH, horaM] = hora.split(':').map(Number)
-  if (horaH < 9 || horaH > 21 || horaM !== 0) {
-    return erro('os horários são de hora em hora, das 9h às 21h', 400)
+  if (horaH < 9 || horaH > 22 || horaM !== 0) {
+    return erro('os horários são de hora em hora, das 9h às 22h', 400)
   }
 
   // 4. Nome (obrigatório) e WhatsApp (OPCIONAL — vazio passa; preenchido
@@ -177,12 +177,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   // 7. Valores — calculados no servidor, nunca lidos do cliente.
-  //    Avulsa: total com desconto, sinal de R$ 40, resto depois da sessão.
+  //    Avulsa: total com desconto; sinal de R$ 40 e resto depois da sessão, ou total integral quando pagamento='total'.
   //    Plano: total do plano, pago integral (sinal = total, resto 0).
   const precoDoPlano = plano ? precoPlano(plano, item.slug) : null
   if (plano && precoDoPlano === null) return erro('plano inválido para esta sessão', 400)
-  const total = plano ? (precoDoPlano as number) : item.valor - desconto
-  const sinal = plano ? total : Math.min(SINAL_MAXIMO, total)
+  const total = plano ? (precoDoPlano as number) : item.valor - desconto; if (b.pagamento !== undefined && b.pagamento !== 'sinal' && b.pagamento !== 'total') return erro('pagamento inválido', 400); const pagamento: 'sinal' | 'total' = b.pagamento === 'total' ? 'total' : 'sinal'
+  const sinal = plano || pagamento === 'total' ? total : Math.min(SINAL_MAXIMO, total)
   const resto = total - sinal
 
   // 8. Sem token, checkout indisponível — antes de tocar na agenda.
@@ -213,8 +213,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   //     atendimento.
   const dataBR = `${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}`
   const descricao = plano
-    ? `${PLANOS[plano].nome} — ${item.nome} — ${dataBR} ${hora}`
-    : `Sinal — ${item.nome} — ${dataBR} ${hora}`
+    ? `${PLANOS[plano].nome} — RLXHJ — ${dataBR} ${hora}`
+    : pagamento === 'total' ? `Pagamento integral — RLXHJ — ${dataBR} ${hora}` : `Sinal — RLXHJ — ${dataBR} ${hora}`
   const externalReference = plano
     ? `relaxarhoje-plano-${plano}-${item.slug}-${data.replace(/-/g, '')}-${hora.replace(':', '')}`
     : `relaxarhoje-${item.slug}-${data.replace(/-/g, '')}-${hora.replace(':', '')}`

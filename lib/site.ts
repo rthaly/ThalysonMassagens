@@ -13,7 +13,7 @@ export const SITE_NAME = 'Relaxar hoje com Thalyson'
 
 // Nomes públicos (seguem a regra do marketing: nada explícito em canais indexados pelo Google).
 export const PUBLIC_SERVICES = [
-  { name: 'Massagem Terapêutica Relaxante', description: 'Massagem terapêutica do corpo todo com pressão firme. Você me diz onde está mais travado e eu trabalho esses pontos, com a pistola massageadora nos nós mais duros. É a mais procurada pra tirar a tensão de costas, pescoço e ombros.', minutes: '40 a 60', price: 180 },
+  { name: 'Massagem Clássica', description: 'Massagem terapêutica do corpo todo com pressão firme. Você me diz onde está mais travado e eu trabalho esses pontos, com a pistola massageadora nos nós mais duros. É a mais procurada pra tirar a tensão de costas, pescoço e ombros.', minutes: '40 a 60', price: 180 },
   { name: 'Massagem Sensitiva', description: 'Começa com a terapêutica e segue com toques leves e lentos pelo corpo todo. Uma experiência sensorial pra desligar a cabeça, no seu ritmo: você pode falar ou ficar quieto, e pedir pra parar quando quiser. E se o corpo pedir pra soltar tudo, pode deixar — sem obrigação, sem pressa.', minutes: '60 a 80', price: 250 },
   { name: 'Massagem Mix', description: 'Junta a terapêutica com os toques leves e a troca de massagem entre os dois, no seu ritmo. É a sessão mais completa, pra quem quer a experiência inteira — até onde o corpo quiser ir.', minutes: '60 a 80', price: 390 },
   { name: 'Aparo Masculino na Máquina', description: 'Aparo na máquina com pentes higienizados, sem lâmina, em até 3 regiões. Rápido e prático.', minutes: '40 a 60', price: 130 },
@@ -22,7 +22,7 @@ export const PUBLIC_SERVICES = [
 export const PUBLIC_FAQ = [
   { q: 'Onde fica o atendimento?', a: 'Na Bela Vista, em São Paulo, perto do Metrô Anhangabaú. O endereço exato vai pelo WhatsApp depois da reserva. Também atendo no seu endereço em SP.' },
   { q: 'Como faço para reservar?', a: 'Escolha a sessão e o horário no site, gere o Pix do sinal de R$ 40 e confirme no WhatsApp. O sinal é descontado do valor total.' },
-  { q: 'Como funcionam os planos?', a: 'O Plano Mensal dá 1 sessão por mês com 10% off (Relaxante R$ 162, Sensitiva R$ 225, Mix R$ 351). Os pacotes dão 2, 4 ou 6 sessões com 10%, 15% e 20% off. Tudo é pago no site via Pix, com o total de uma vez — o mensal é pago mês a mês, sem cobrança automática. Depois do pagamento, você confirma no WhatsApp.' },
+  { q: 'Como funcionam os planos?', a: 'O Plano Mensal dá 1 sessão por mês com 15% off (Relaxante R$ 153, Sensitiva R$ 212,50, Mix R$ 331,50). Os pacotes dão 2, 4 ou 6 sessões com 15%, 20% e 25% off. Tudo é pago no site via Pix, com o total de uma vez — o mensal é pago mês a mês, sem cobrança automática. Depois do pagamento, você confirma no WhatsApp.' },
   { q: 'E se eu precisar remarcar?', a: 'Avisando até 12 horas antes, devolvo o sinal no Pix ou troco o dia sem custo.' },
   { q: 'É minha primeira vez, tudo bem?', a: 'Sim. Antes de começar a gente alinha pressão, música e o que você prefere. Tudo acontece no seu ritmo.' },
   { q: 'Preciso levar alguma coisa?', a: 'Venha de banho tomado e traga um documento com foto: o prédio tem recepção.' },
