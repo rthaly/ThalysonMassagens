@@ -1427,7 +1427,7 @@ export default function App() {
   const [quiz, setQuiz] = useState<{ step: number; need: string; first: string; freq: string }>({ step: 0, need: '', first: '', freq: '' });
   const [draft, setDraft] = useState<Draft | null>(null);
   const [nudge, setNudge] = useState(false);
-  const deepLink = useRef<{ pkg: string; coupon: string; book: boolean } | null>(null);
+  const deepLink = useRef<{ pkg: string; coupon: string; book: boolean; date: string; time: string } | null>(null);
   const [data, setData] = useState<Booking>({
     name: '', whatsapp: '', locType: 'studio', cep: '', street: '', number: '', comp: '', bairro: '',
     date: null, time: '', packageId: '',
@@ -1460,7 +1460,9 @@ export default function App() {
       const q = new URLSearchParams(window.location.search);
       const pkgQ = SLUG_TO_PKG[(q.get('sessao') || '').toLowerCase()] || '';
       const couponQ = (q.get('cupom') || '').trim().toUpperCase();
-      if (pkgQ || couponQ || q.has('agendar')) deepLink.current = { pkg: pkgQ, coupon: couponQ, book: true };
+      const diaQ = q.get('dia') || '';
+      const horaQ = q.get('hora') || '';
+      if (pkgQ || couponQ || q.has('agendar')) deepLink.current = { pkg: pkgQ, coupon: couponQ, book: true, date: /^\d{4}-\d{2}-\d{2}$/.test(diaQ) ? diaQ : '', time: /^\d{2}:\d{2}$/.test(horaQ) ? horaQ : '' };
       // Volta do Mercado Pago: back_urls trazem ?checkout=sucesso|pendente
       // |erro + payment_id. Guarda para o efeito de retorno aplicar
       // quando o site abrir (sem passar pela tela de boas-vindas).
@@ -1915,11 +1917,16 @@ export default function App() {
     scrollToRef(bookRef, 400);
   }, [phase]);
 
-  // ---- Deep links (?sessao=, ?cupom=, ?agendar) aplicados quando o site abre ----
+  // ---- Deep links (?sessao=, ?cupom=, ?agendar, ?dia=, ?hora=) aplicados quando o site abre ----
   useEffect(() => {
     if (phase !== 'site' || !deepLink.current) return;
     const dl = deepLink.current; deepLink.current = null;
-    if (dl.pkg && dl.pkg !== 'aparo_solo') { pickPkg(dl.pkg); setView(2); }
+    if (dl.pkg && dl.pkg !== 'aparo_solo') {
+      // Com ?dia= e ?hora= (link do atendimento), cai direto no passo de confirmar. Horário já ocupado é limpo pelo efeito dos horários.
+      const day = dl.date ? days.find((x) => dateKey(x.d) === dl.date)?.d : undefined;
+      if (day && dl.time) { set({ packageId: dl.pkg, date: day, time: dl.time }); setView(3); }
+      else { pickPkg(dl.pkg); setView(2); }
+    }
     if (dl.coupon && C.COUPONS[dl.coupon]) setCoupon({ input: '', applied: dl.coupon, value: C.COUPONS[dl.coupon], error: '' });
     safeTrack('link_direto', { sessao: dl.pkg || 'nenhuma', cupom: dl.coupon || 'nenhum' });
     if (dl.book) scrollToRef(bookRef, 400);
