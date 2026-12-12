@@ -64,12 +64,12 @@ function tokenAgenda() {
 async function criarEventoGoogle(token: string, input: { nome: string; telefone: string; sessao: string; inicio: Date; fim: Date; total: number; sinal: number }) {
   const inicio = input.inicio
   const fim = input.fim
-  const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+  const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=0&sendUpdates=none', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       summary: `${input.sessao} · ${input.nome}`,
-      description: `WhatsApp: ${input.telefone}\nTotal: R$ ${input.total.toFixed(2)}\nSinal: R$ ${input.sinal.toFixed(2)}`,
+      description: `Atendimento presencial.\nWhatsApp: ${input.telefone}\nTotal: R$ ${input.total.toFixed(2)}\nSinal: R$ ${input.sinal.toFixed(2)}`,
       location: LOCAL_PADRAO,
       visibility: 'private',
       start: { dateTime: inicio.toISOString(), timeZone: 'America/Sao_Paulo' },

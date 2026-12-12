@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { GestaoPainel, type GestaoAba } from '@/components/gestao-painel'
 import { AdminBottomNav, type AdminNavItem } from '@/components/admin-bottomnav'
 import { calendarStatus, cancelCalendarEvent, createCalendarEvent, listUpcomingEvents, readCalendarAvailability, startCalendarAuthorization } from '@/app/gestao/actions'
+import { dentroDoExpediente, fromMin, ultimoInicio } from '@/lib/slots'
 
 const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
 
@@ -109,7 +110,9 @@ export function CalendarAdmin({ email }: { email: string }) {
   async function submitEvent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setStatus('')
     const start = new Date(`${form.date}T${form.time}:00-03:00`)
-    const end = new Date(start.getTime() + Number(form.duration) * 60_000)
+    const dur = Number(form.duration) || 60
+    const end = new Date(start.getTime() + dur * 60_000)
+    if (!dentroDoExpediente(start, end)) { setBusy(false); setStatus(`Fora do expediente: sessão de ${dur} min precisa começar até às ${fromMin(ultimoInicio(dur))} para terminar às 22h.`); return }
     try {
       await createCalendarEvent({ name: form.name, phone: form.phone, session: form.session, start: start.toISOString(), end: end.toISOString(), location: form.location, total: Number(form.total), deposit: Number(form.deposit) })
       setStatus('Evento criado no Google Calendar.')

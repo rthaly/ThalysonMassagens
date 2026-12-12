@@ -14,6 +14,7 @@
 import 'server-only'
 import { getToken } from '@vercel/connect'
 import { LOCAL_PADRAO } from '@/lib/pricing'
+import { dentroDoExpediente } from '@/lib/slots'
 
 export const CONNECTOR_UID = 'google/agenda-relaxar-hoje'
 export const CALENDAR_SCOPES = ['https://www.googleapis.com/auth/calendar.freebusy', 'https://www.googleapis.com/auth/calendar.events']
@@ -85,6 +86,7 @@ export async function createOwnerCalendarEvent(input: OwnerCalendarEventInput): 
   if (!Number.isFinite(inicio.getTime()) || !Number.isFinite(fim.getTime()) || fim <= inicio || fim.getTime() - inicio.getTime() > 180 * 60 * 1000) {
     throw new Error('Horário inválido.')
   }
+  if (!dentroDoExpediente(inicio, fim)) throw new Error('Fora do expediente: termina depois das 22h.')
   const nome = input.nome.trim().slice(0, 100)
   const telefone = input.telefone.replace(/[^+0-9()\- ]/g, '').slice(0, 32)
   const sessao = input.sessao.trim().slice(0, 100)
@@ -98,12 +100,14 @@ export async function createOwnerCalendarEvent(input: OwnerCalendarEventInput): 
   try {
     const token = await getToken(CONNECTOR_UID, { subject: { type: 'user', id: ownerId }, scopes: CALENDAR_SCOPES })
     const descricao = [
+      'Atendimento presencial.',
       `WhatsApp: ${telefone || 'sem contato'}`,
       `Total: R$ ${input.total.toFixed(2)}`,
       `Sinal: R$ ${input.sinal.toFixed(2)}`,
       ...(cupom ? [`Cupom: ${cupom}`] : []),
     ].join('\n')
-    const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+    // Presencial: sem convidados/conferência (nada de Meet) e sem e-mail de convite.
+    const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=0&sendUpdates=none', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({

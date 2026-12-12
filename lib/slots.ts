@@ -33,14 +33,24 @@ export function isValidDate(date: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(new Date(`${date}T12:00:00-03:00`).getTime())
 }
 
-/** Horários livres de um dia para uma sessão com certa duração. O último início é 22:00 — a sessão das 22h termina 23h (Relaxante, 60 min) ou 23h20 (Sensitiva/Mix, 80 min). */
+/** Um agendamento só vale dentro do expediente (9h às 22h, São Paulo): começa a partir das 9h e termina até às 22h do mesmo dia. Sessão de 80 min começa no máximo às 20h40. */
+export function dentroDoExpediente(start: Date, end: Date): boolean {
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) return false
+  const s = spNow(start)
+  return start.getTime() >= instant(s.date, OPEN).getTime() && end.getTime() <= instant(s.date, LAST_END).getTime()
+}
+
+/** Último horário de início (minutos) para uma duração caber até às 22h. */
+export const ultimoInicio = (duration: number) => LAST_END - duration
+
+/** Horários livres de um dia para uma sessão com certa duração. Nada termina depois das 22h: o último início respeita a duração (60 min até 21h, 80 min até 20h40). */
 export function freeSlots(date: string, duration: number, isHome: boolean, busy: Busy[], now = new Date()): string[] {
   const today = spNow(now)
   if (date < today.date || date > addDays(today.date, DAYS_AHEAD - 1)) return []
   const lead = isHome ? LEAD_HOME : LEAD_STUDIO
   const buf = isHome ? TRAVEL_BUFFER : 0
   const out: string[] = []
-  for (let m = OPEN; m <= LAST_END; m += STEP) {
+  for (let m = OPEN; m + duration <= LAST_END; m += STEP) {
     if (date === today.date && m < today.minutes + lead) continue
     const a = instant(date, m - buf).getTime()
     const b = instant(date, m + duration + buf).getTime()
