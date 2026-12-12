@@ -30,6 +30,7 @@ import { createClient } from '@/lib/supabase/server'
 import { PLANOS, SESSOES_CATALOGO, isPlanoId, type PlanoId } from '@/lib/pricing'
 import { digits } from '@/lib/gestao-inteligente'
 import { createOwnerCalendarEvent } from '@/lib/calendar'
+import { dentroDoExpediente } from '@/lib/slots'
 
 export type SessaoSlug = (typeof SESSOES_CATALOGO)[number]['slug']
 
@@ -114,6 +115,7 @@ function validar(input: CriarAgendamentoPagoInput): {
   const inicio = new Date(`${input.dataISO}T${input.horaInicio}:00-03:00`)
   if (!Number.isFinite(inicio.getTime())) throw new Error('Data/hora inválida.')
   const fim = new Date(inicio.getTime() + input.duracaoMin * 60_000)
+  if (!dentroDoExpediente(inicio, fim)) throw new Error('Horário fora do expediente (9h às 22h).')
 
   const nome = input.nome.trim().slice(0, 100)
   if (!nome) throw new Error('Nome inválido.')

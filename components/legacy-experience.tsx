@@ -682,7 +682,7 @@ function buildSlots(date: Date, dur: number, isHome: boolean, now: Date, busy: B
   const spMidnight = new Date(`${dateKey(date)}T00:00:00-03:00`).getTime();
   const buf = isHome ? TRAVEL_BUFFER : 0;
   const out: Slot[] = [];
-  for (let m = C.OPEN; m <= C.LAST_END; m += C.STEP) {
+  for (let m = C.OPEN; m + dur <= C.LAST_END; m += C.STEP) {
     const a = spMidnight + (m - buf) * 60000;
     const b = spMidnight + (m + dur + buf) * 60000;
     const clash = busy.some(([s, e]) => s < b && e > a);

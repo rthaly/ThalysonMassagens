@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cancelCalendarEvent, createCalendarEvent, readCalendarAvailability } from '@/app/gestao/actions'
 import { CUPONS_ATIVOS, FORMAS_PAGAMENTO, LOCAL_PADRAO, SESSOES_CATALOGO, SITE_URL_PUBLIC } from '@/lib/pricing'
+import { dentroDoExpediente, fromMin, ultimoInicio } from '@/lib/slots'
 import { AlertasPainel } from './alertas-painel'
 import { FilaPainel } from './fila-painel'
 import { LembretesPainel } from './lembretes-painel'
@@ -92,7 +93,7 @@ function clientCalendarLink(a: { data_hora: string; sessao: string; valor: numbe
   }
   const rest = Math.max(0, a.valor - a.sinal)
   const text = encodeURIComponent(`${a.sessao} - Thalyson`)
-  const details = encodeURIComponent(`Total: ${money(a.valor)}. Sinal pago: ${money(a.sinal)}. Restante após a sessão: ${money(rest)}.`)
+  const details = encodeURIComponent(`Atendimento presencial, sem videochamada. Total: ${money(a.valor)}. Sinal pago: ${money(a.sinal)}. Restante após a sessão: ${money(rest)}.`)
   const location = encodeURIComponent(local)
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${fmt(start)}/${fmt(end)}&details=${details}&location=${location}&ctz=America/Sao_Paulo`
 }
@@ -596,6 +597,10 @@ function Atendimentos({
       setDispAviso('Data ou horário inválido.')
       return
     }
+    if (!dentroDoExpediente(start, end)) {
+      setDispAviso(`Fora do expediente: ${dur} min precisa começar até às ${fromMin(ultimoInicio(dur))} para terminar às 22h.`)
+      return
+    }
     setConferindo(true)
     setDispAviso('')
     try {
@@ -724,6 +729,10 @@ function Atendimentos({
     }
     const dur = Math.max(20, Math.min(180, Number(f.duracao) || 60))
     const fim = new Date(quando.getTime() + dur * 60_000)
+    if (!dentroDoExpediente(quando, fim)) {
+      setAviso(`Não salvei: fora do expediente. Sessão de ${dur} min precisa começar até às ${fromMin(ultimoInicio(dur))} para terminar às 22h.`)
+      return
+    }
     const valorNum = Number(f.valor) || 0
     const sinalNum = Number(f.sinal) || 0
     const clienteClean = f.cliente.trim().slice(0, 100)

@@ -5,6 +5,7 @@ import { getToken, startAuthorization, UserAuthorizationRequiredError } from '@v
 import { createClient } from '@/lib/supabase/server'
 import { headers } from 'next/headers'
 import { CALENDAR_SCOPES, CONNECTOR_UID } from '@/lib/calendar'
+import { dentroDoExpediente } from '@/lib/slots'
 
 const OWNER_EMAIL = 'relaxecomthalyson@gmail.com'
 
@@ -67,15 +68,16 @@ export async function createCalendarEvent(input: { name: string; phone: string; 
   const start = new Date(input.start)
   const end = new Date(input.end)
   if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start || end.getTime() - start.getTime() > 180 * 60 * 1000) throw new Error('Horário inválido.')
+  if (!dentroDoExpediente(start, end)) throw new Error('Fora do expediente: o atendimento precisa começar a partir das 9h e terminar até às 22h.')
   const name = input.name.trim().slice(0, 100)
   const phone = input.phone.replace(/[^+0-9()\- ]/g, '').slice(0, 32)
   const session = input.session.trim().slice(0, 100)
   if (!name || !phone || !session || !Number.isFinite(input.total) || input.total < 0 || !Number.isFinite(input.deposit) || input.deposit < 0 || input.deposit > input.total) throw new Error('Dados do agendamento inválidos.')
   const token = await getToken(CONNECTOR_UID, { subject: { type: 'user', id: user.id }, scopes: CALENDAR_SCOPES })
-  const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+  const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=0&sendUpdates=none', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ summary: `${session} · ${name}`, description: `WhatsApp: ${phone}\nTotal: R$ ${input.total.toFixed(2)}\nSinal: R$ ${input.deposit.toFixed(2)}`, location: input.location.trim().slice(0, 300), visibility: 'private', start: { dateTime: start.toISOString(), timeZone: 'America/Sao_Paulo' }, end: { dateTime: end.toISOString(), timeZone: 'America/Sao_Paulo' } }),
+    body: JSON.stringify({ summary: `${session} · ${name}`, description: `Atendimento presencial.\nWhatsApp: ${phone}\nTotal: R$ ${input.total.toFixed(2)}\nSinal: R$ ${input.deposit.toFixed(2)}`, location: input.location.trim().slice(0, 300), visibility: 'private', start: { dateTime: start.toISOString(), timeZone: 'America/Sao_Paulo' }, end: { dateTime: end.toISOString(), timeZone: 'America/Sao_Paulo' } }),
     cache: 'no-store',
   })
   if (!response.ok) throw new Error('Não foi possível criar o evento no Google Calendar.')
