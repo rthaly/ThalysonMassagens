@@ -42,7 +42,7 @@
 import { NextResponse } from 'next/server'
 import crypto from 'node:crypto'
 import { MercadoPagoError, buscarPagamento, type PagamentoBuscado } from '@/lib/mercadopago'
-import { PLANOS, SESSOES_CATALOGO, isPlanoId, precoPlano, type PlanoId } from '@/lib/pricing'
+import { CUPONS_ATIVOS, PLANOS, SESSOES_CATALOGO, isPlanoId, precoPlano, type PlanoId } from '@/lib/pricing'
 import { freeSlots, isValidDate } from '@/lib/slots'
 import { readPublicBusy } from '@/lib/calendar'
 import { criarAgendamentoPago, type CriarAgendamentoPagoInput } from '@/lib/agendamento-pago'
@@ -148,13 +148,26 @@ function metadataParaAgendamento(
 
   let plano: PlanoId | null = null
   const planoBruto = (metadata.plano ?? '').trim()
+  const cupom = (metadata.cupom ?? '').trim().toUpperCase()
   if (planoBruto !== '') {
     if (!isPlanoId(planoBruto)) return null
     if (item.slug === 'aparo_solo') return null
-    if ((metadata.cupom ?? '') !== '') return null
+    if (cupom !== '') return null
     const esperado = precoPlano(planoBruto, item.slug)
     if (esperado === null || total !== esperado || sinal !== total) return null
+    if (duracaoMin !== item.duracao) return null
     plano = planoBruto
+  } else {
+    // Avulsa: total, sinal, cupom e duração são RECALCULADOS do catálogo,
+    // nunca aceitos do metadata (auditoria 2026-12-16: antes, total/sinal
+    // arbitrários e qualquer cupom passavam, ex. sinal R$ 0). Mesmas
+    // regras de app/api/checkout/route.ts: sinal de R$ 40 ou, quando o
+    // cliente paga tudo (pagamento='total'), o total integral.
+    if (cupom !== '' && !(CUPONS_ATIVOS as readonly string[]).includes(cupom)) return null
+    const totalEsperado = item.valor - (cupom === '' ? 0 : 25)
+    if (total !== totalEsperado) return null
+    if (sinal !== Math.min(40, totalEsperado) && sinal !== totalEsperado) return null
+    if (duracaoMin !== item.duracao) return null
   }
 
   return {
@@ -164,7 +177,7 @@ function metadataParaAgendamento(
     duracaoMin,
     nome,
     whatsapp: zap,
-    cupom: metadata.cupom && metadata.cupom !== '' ? metadata.cupom : null,
+    cupom: cupom !== '' ? cupom : null,
     total,
     sinal,
     paymentId,
@@ -276,6 +289,19 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!input) {
     console.error(`webhook mercadopago: pagamento ${paymentId} aprovado com metadata inválida/incompleta`)
     return NextResponse.json({ ok: true, ignorado: 'metadata inválida' })
+  }
+
+  // 6b. O valor realmente pago tem que ser o sinal esperado. Sem esta
+  //     checagem, um pagamento aprovado de outro valor com metadata
+  //     plausível criaria o agendamento como se o sinal tivesse entrado.
+  if (
+    pagamento.transactionAmount === null ||
+    Math.abs(pagamento.transactionAmount - input.sinal) > 0.005
+  ) {
+    console.error(
+      `webhook mercadopago: pagamento ${paymentId} aprovado com valor ${pagamento.transactionAmount} diferente do sinal esperado ${input.sinal} — não cria agendamento`,
+    )
+    return NextResponse.json({ ok: true, ignorado: 'valor divergente' })
   }
 
   // 7. Re-checa o slot: entre o checkout e o pagamento, o horário pode

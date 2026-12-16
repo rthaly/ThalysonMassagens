@@ -13,7 +13,6 @@ const money = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'curren
 export function AdminAccess() {
   const [email, setEmail] = useState('relaxecomthalyson@gmail.com')
   const [password, setPassword] = useState('')
-  const [isSignUp, setIsSignUp] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const router = useRouter()
@@ -23,11 +22,13 @@ export function AdminAccess() {
     setMessage('')
     if (email.trim().toLowerCase() !== 'relaxecomthalyson@gmail.com') { setMessage('Este acesso está reservado ao responsável pelo atendimento.'); return }
     setBusy(true)
+    // Sem cadastro público nesta tela (auditoria 2026-12-16): a conta do
+    // dono já existe; "criar conta" aqui só servia para um estranho se
+    // registrar no Supabase e virar usuário autenticado. Desligar também
+    // o signup no painel do Supabase (Authentication > Sign In / Up).
     let result
     try {
-      result = isSignUp
-      ? await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback` } })
-      : await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
+      result = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password })
     } catch {
       setBusy(false); setMessage('O servidor de login não respondeu. Tente de novo em alguns minutos.'); return
     }
@@ -37,11 +38,9 @@ export function AdminAccess() {
       if (err.status === 429) setMessage('Muitas tentativas. Aguarde alguns minutos e tente de novo.')
       else if (!err.status || err.status >= 500 || err.name === 'AuthRetryableFetchError') setMessage('O servidor de login não respondeu. Tente de novo em alguns minutos.')
       else if (err.code === 'email_not_confirmed') setMessage('Seu e-mail ainda não foi confirmado. Abra o e-mail de confirmação e toque no link.')
-      else if (isSignUp && err.code === 'user_already_exists') setMessage('Esse acesso já existe. Volte e entre com a sua senha, ou use "Esqueci a senha".')
-      else setMessage(isSignUp ? 'Não foi possível criar o acesso. Confira os dados e tente novamente.' : 'E-mail ou senha incorretos. Se não lembrar a senha, use "Esqueci a senha".')
+      else setMessage('E-mail ou senha incorretos. Se não lembrar a senha, use "Esqueci a senha".')
       return
     }
-    if (isSignUp && !result.data.session) { setMessage('Confira o e-mail e confirme o endereço antes de entrar.'); return }
     router.replace('/gestao')
     router.refresh()
   }
@@ -54,13 +53,12 @@ export function AdminAccess() {
     finally { setBusy(false) }
   }
   return <form className="admin-auth-card" onSubmit={submit}>
-    <p className="admin-eyebrow">ÁREA PRIVADA</p><h1>{isSignUp ? 'Criar acesso do responsável' : 'Entrar na gestão'}</h1><p>Esta área é exclusiva de Thalyson e protegida por autenticação.</p>
+    <p className="admin-eyebrow">ÁREA PRIVADA</p><h1>Entrar na gestão</h1><p>Esta área é exclusiva de Thalyson e protegida por autenticação.</p>
     <label htmlFor="admin-email">E-mail</label><input id="admin-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
-    <label htmlFor="admin-password">Senha</label><input id="admin-password" type="password" autoComplete={isSignUp ? 'new-password' : 'current-password'} minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
+    <label htmlFor="admin-password">Senha</label><input id="admin-password" type="password" autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
     {message && <p className="admin-message" role="status">{message}</p>}
-    <button className="admin-primary" disabled={busy}>{busy ? 'Aguarde…' : isSignUp ? 'Criar acesso' : 'Entrar'}</button>
-    {!isSignUp && <button type="button" className="admin-secondary" disabled={busy} onClick={forgot}>Esqueci a senha</button>}
-    <button type="button" className="admin-secondary" onClick={() => { setIsSignUp(!isSignUp); setMessage('') }}>{isSignUp ? 'Já tenho acesso' : 'Primeiro acesso? Criar conta'}</button>
+    <button className="admin-primary" disabled={busy}>{busy ? 'Aguarde…' : 'Entrar'}</button>
+    <button type="button" className="admin-secondary" disabled={busy} onClick={forgot}>Esqueci a senha</button>
   </form>
 }
 

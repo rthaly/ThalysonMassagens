@@ -3,13 +3,12 @@
 // Cria o atendimento de um agendamento JÁ PAGO (webhook do Mercado Pago)
 // e o evento privado no Google Calendar do dono.
 //
-// Padrão de escrita pública reutilizado de app/api/remarcar/route.ts:
-// o cliente anon do Supabase (lib/supabase/server.ts) NÃO insere direto
-// em `atendimentos` — a escrita passa por funções Postgres
-// SECURITY DEFINER com `grant execute ... to anon` (ver
-// supabase/agendamento-pago.sql, mesmo modelo de `remarcar_atendimento`
-// em supabase/fila-gestao.sql). Não existe service role no repo e nenhuma
-// credencial nova é necessária.
+// A escrita passa por funções Postgres SECURITY DEFINER, mas SOMENTE o
+// servidor pode executá-las: o cliente aqui é o service_role
+// (lib/supabase/admin.ts) e supabase/seguranca-2026-12-16.sql revoga o
+// execute de anon/authenticated. Antes o grant era para anon — e como a
+// anon key é pública, qualquer pessoa podia gravar um atendimento "pago"
+// sem pagar (auditoria 2026-12-16).
 //
 // Fluxo (idempotente por paymentId):
 //   1. RPC `criar_atendimento_pago` — se já existir atendimento com a tag
@@ -26,7 +25,7 @@
 
 import 'server-only'
 
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { PLANOS, SESSOES_CATALOGO, isPlanoId, type PlanoId } from '@/lib/pricing'
 import { digits } from '@/lib/gestao-inteligente'
 import { createOwnerCalendarEvent } from '@/lib/calendar'
@@ -166,7 +165,7 @@ export async function criarAgendamentoPago(
   input: CriarAgendamentoPagoInput,
 ): Promise<CriarAgendamentoPagoResult> {
   const { item, inicio, fim, nome, zap, cupom, plano, planoNome } = validar(input)
-  const supabase = await createClient()
+  const supabase = createAdminClient()
   // O plano vai no campo pagamento ('Mercado Pago Pix — Plano Mensal'):
   // o painel mostra o texto como está (fallback do PAGAMENTO_LABEL) e a
   // sessão continua limpa. O evento no Google leva o plano no título.

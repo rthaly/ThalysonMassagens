@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getToken } from '@vercel/connect'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient, supabaseAdminConfigurado } from '@/lib/supabase/admin'
+import { ipDaRequisicao, rateLimited } from '@/lib/rate-limit'
 import { CALENDAR_SCOPES, CONNECTOR_UID, readPublicBusy } from '@/lib/calendar'
 import { freeSlots } from '@/lib/slots'
 import { LOCAL_PADRAO, SESSOES_CATALOGO } from '@/lib/pricing'
@@ -33,7 +34,7 @@ type RemarcarResult = {
 
 const GCAL_ID_RE = /^[a-zA-Z0-9_-]{5,1024}$/
 
-async function buscarAtendimento(supabase: Awaited<ReturnType<typeof createClient>>, id: string) {
+async function buscarAtendimento(supabase: ReturnType<typeof createAdminClient>, id: string) {
   const { data, error } = await supabase
     .from('atendimentos')
     .select('id, data_hora, cliente, whatsapp, sessao, valor, sinal, status')
@@ -96,11 +97,17 @@ async function apagarEventoGoogle(token: string, eventId: string) {
 }
 
 export async function GET(request: Request) {
+  // Sem limite, dava para chutar o whatsapp de um atendimento conhecido
+  // até acertar (a resposta confirma nome/sessão/valor). 20/10min por IP.
+  if (rateLimited(`remarcar:${ipDaRequisicao(request)}`, 20, 10 * 60_000)) {
+    return NextResponse.json({ erro: 'muitas tentativas, aguarde alguns minutos' }, { status: 429 })
+  }
   const url = new URL(request.url)
   const id = url.searchParams.get('id') ?? ''
   const whatsapp = url.searchParams.get('whatsapp') ?? ''
   if (!id || !whatsapp) return NextResponse.json(NAO_ENCONTRADO, { status: 404 })
-  const supabase = await createClient()
+  if (!supabaseAdminConfigurado()) return NextResponse.json(NAO_ENCONTRADO, { status: 404 })
+  const supabase = createAdminClient()
   const a = await buscarAtendimento(supabase, id)
   if (!a || !confereDono(a, whatsapp)) return NextResponse.json(NAO_ENCONTRADO, { status: 404 })
   return NextResponse.json({
@@ -113,6 +120,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (rateLimited(`remarcar:${ipDaRequisicao(request)}`, 20, 10 * 60_000)) {
+    return NextResponse.json({ erro: 'muitas tentativas, aguarde alguns minutos' }, { status: 429 })
+  }
   let body: { id?: unknown; whatsapp?: unknown; nova_data_hora?: unknown }
   try {
     body = (await request.json()) as typeof body
@@ -133,7 +143,8 @@ export async function POST(request: Request) {
   const ownerId = process.env.AGENDA_OWNER_USER_ID?.trim()
   if (!ownerId) return NextResponse.json({ erro: 'agenda não configurada' }, { status: 500 })
 
-  const supabase = await createClient()
+  if (!supabaseAdminConfigurado()) return NextResponse.json({ erro: 'agenda não configurada' }, { status: 500 })
+  const supabase = createAdminClient()
   const a = await buscarAtendimento(supabase, id)
   if (!a || !confereDono(a, whatsapp)) return NextResponse.json(NAO_ENCONTRADO, { status: 404 })
 

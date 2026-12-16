@@ -38,6 +38,7 @@ import { CUPONS_ATIVOS, PLANOS, SESSOES_CATALOGO, SITE_URL_PUBLIC, isPlanoId, pr
 import { addDays, freeSlots, isValidDate, spNow } from '@/lib/slots'
 import { readPublicBusy } from '@/lib/calendar'
 import { digits } from '@/lib/gestao-inteligente'
+import { ipDaRequisicao, rateLimited } from '@/lib/rate-limit'
 import {
   MercadoPagoError,
   criarPreferenciaCheckoutPro,
@@ -98,6 +99,11 @@ function erro(mensagem: string, status: number): NextResponse {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  // Sem limite, um script gerava Pix em massa (spam no Mercado Pago e na
+  // agenda). 10 checkouts/10min por IP é folga para um cliente de verdade.
+  if (rateLimited(`checkout:${ipDaRequisicao(request)}`, 10, 10 * 60_000)) {
+    return erro('muitas tentativas, aguarde alguns minutos', 429)
+  }
   let body: unknown
   try {
     body = (await request.json()) as unknown
