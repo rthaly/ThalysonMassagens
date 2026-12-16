@@ -9,7 +9,9 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/gestao'
+      // '/\\evil.com' também vira host externo no parser de URL — só
+      // caminho interno simples vale.
+      const safeNext = /^\/(?![/\\])/.test(next) ? next : '/gestao'
       return NextResponse.redirect(new URL(safeNext, origin))
     }
   }

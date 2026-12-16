@@ -12,7 +12,7 @@
 // não parecer erro do Mercado Pago nem sugerir retentativa do webhook.
 
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient, supabaseAdminConfigurado } from '@/lib/supabase/admin'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +43,10 @@ export async function GET(
     return NextResponse.json({ erro: 'pagamento inválido' }, { status: 400 })
   }
 
-  const supabase = await createClient()
+  if (!supabaseAdminConfigurado()) {
+    return NextResponse.json({ erro: 'não foi possível confirmar o agendamento agora' }, { status: 503 })
+  }
+  const supabase = createAdminClient()
   const { data, error } = await supabase.rpc('buscar_atendimento_pago', {
     p_payment_id: paymentId,
   })
