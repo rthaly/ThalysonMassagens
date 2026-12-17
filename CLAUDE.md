@@ -1,3 +1,8 @@
+Antes de qualquer tarefa, leia e siga `AGENTS.md` e `PASSAGEM.md`: são a fonte compartilhada entre Claude Code e Muse.
+
+@AGENTS.md
+@PASSAGEM.md
+
 # Relaxar hoje com Thalyson
 
 Site Next.js de massagem individual na Bela Vista, São Paulo (https://relaxarhoje.com.br). Objetivo: o cliente entender a sessão e mandar o pedido pelo WhatsApp.
